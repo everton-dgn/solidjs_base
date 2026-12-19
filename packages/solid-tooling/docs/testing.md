@@ -86,7 +86,8 @@ preset's `tsconfig.app.json`, to the files that the tsconfig includes. The
 the `.jsx` source of the router. So an import of a package whose `exports`
 declare `solid` is resolved again without the tsconfig, with the conditions of
 the project, as Vite did before 8.4. That file is taken when it is in the same
-package, so an alias of the tsconfig `paths` stays as Vite resolves it.
+package, so an alias of the tsconfig `paths` into another package stays as Vite
+resolves it.
 
 `definePlaywrightConfig` builds the Playwright config from the application root:
 

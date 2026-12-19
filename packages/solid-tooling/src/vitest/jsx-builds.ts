@@ -35,20 +35,21 @@ async function readManifest(folder: string): Promise<unknown> {
 // cannot run the source a package publishes under that condition, such as the
 // JSX of the router. An import of a package that declares the condition is
 // resolved again without the tsconfig, as Vite 8.3 did, and that file is taken
-// when it is in the same package, so an alias of the tsconfig paths stays.
+// when it is in the same package, so an alias of the tsconfig paths into
+// another package stays.
 export function nodeJsxBuilds(): Plugin {
   let resolveWithoutTsconfig: IdResolver | undefined
   const owners = new Map<string, OwnerPackage | undefined>()
 
-  // The package of a folder is the closest one whose package.json has a name,
-  // which skips the package.json of a build folder that only sets the module
-  // type. It finds a linked workspace package outside node_modules too.
+  // The package of a folder is the closest one whose package.json has exports,
+  // which skips a package.json inside the build folder. It finds a linked
+  // workspace package outside node_modules too.
   async function ownerOf(folder: string): Promise<OwnerPackage | undefined> {
     if (owners.has(folder)) return owners.get(folder)
     const manifest = await readManifest(folder)
     const parent = path.dirname(folder)
     let owner: OwnerPackage | undefined
-    if (isRecord(manifest) && typeof manifest.name === 'string') {
+    if (isRecord(manifest) && manifest.exports !== undefined) {
       owner = { folder, declaresSolid: hasSolidCondition(manifest.exports) }
     } else if (parent !== folder) {
       owner = await ownerOf(parent)

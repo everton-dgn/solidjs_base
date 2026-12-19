@@ -95,22 +95,34 @@ const JSX_ALIAS = 'aliased-lib'
 const JSX_ALIAS_TARGET = 'node_modules/default-lib/dist/index.jsx'
 // A workspace package outside node_modules, reached by a link.
 const LINKED_JSX_PACKAGE = 'linked-lib'
+// A package with a named package.json inside its build folder.
+const NESTED_JSX_PACKAGE = 'nested-lib'
 // A package without a build, whose file stays so the error names it.
 const SOLID_ONLY_PACKAGE = 'solid-only-lib'
+// A tsconfig alias into the package of the same name, which gives way to the
+// build of that package.
+const SELF_ALIAS = 'self-aliased-lib'
+const SELF_ALIAS_TARGET = 'node_modules/self-aliased-lib/dist/alias.jsx'
 const JSX_NAMES = [
   ...Object.keys(JSX_PACKAGES),
   LINKED_JSX_PACKAGE,
+  NESTED_JSX_PACKAGE,
   SOLID_ONLY_PACKAGE,
+  SELF_ALIAS,
   JSX_ALIAS
 ]
+const JSX_BUILD: JsxExports = {
+  solid: './dist/index.jsx',
+  default: './dist/index.js'
+}
 
 // A Vite server applies the tsconfig of the root, which plugin hooks alone do
-// not, so the script resolves through one with and without the preset plugin.
+// not, so the script resolves through one without plugins and with those of
+// the node project.
 const jsxScript = (root: string): string => `
 const { createServer } = await import(${JSON.stringify(VITE)})
 const { solidTest } = await import(${JSON.stringify(PRESET)})
 const [node] = solidTest({ root: ${JSON.stringify(root)}, plugins: () => [] }).projects
-const plugin = node.plugins.find(plugin => plugin.name === 'solid-tooling:node-jsx-builds')
 async function resolve(plugins) {
   const server = await createServer({
     root: ${JSON.stringify(root)},
@@ -129,7 +141,7 @@ async function resolve(plugins) {
   await server.close()
   return ids
 }
-process.stdout.write(JSON.stringify({ vite: await resolve([]), preset: await resolve([plugin]) }))
+process.stdout.write(JSON.stringify({ vite: await resolve([]), preset: await resolve(node.plugins) }))
 `
 
 const summarySchema = v.object({
@@ -225,7 +237,10 @@ async function installJsxPackages(root: string) {
     JSON.stringify({
       compilerOptions: {
         customConditions: ['solid'],
-        paths: { [JSX_ALIAS]: [`./${JSX_ALIAS_TARGET}`] }
+        paths: {
+          [JSX_ALIAS]: [`./${JSX_ALIAS_TARGET}`],
+          [SELF_ALIAS]: [`./${SELF_ALIAS_TARGET}`]
+        }
       },
       include: ['src']
     })
@@ -242,11 +257,23 @@ async function installJsxPackages(root: string) {
   await writeJsxPackage({
     folder: linked,
     name: LINKED_JSX_PACKAGE,
-    exports: { solid: './dist/index.jsx', default: './dist/index.js' }
+    exports: JSX_BUILD
   })
   await symlink(linked, path.join(root, 'node_modules', LINKED_JSX_PACKAGE))
   source.push(await realpath(path.join(linked, 'dist/index.jsx')))
   build.push(await realpath(path.join(linked, 'dist/index.js')))
+  const nested = path.join(root, 'node_modules', NESTED_JSX_PACKAGE)
+  await writeJsxPackage({
+    folder: nested,
+    name: NESTED_JSX_PACKAGE,
+    exports: JSX_BUILD
+  })
+  await writeFile(
+    path.join(nested, 'dist/package.json'),
+    JSON.stringify({ name: `${NESTED_JSX_PACKAGE}-build`, type: 'module' })
+  )
+  source.push(await realpath(path.join(nested, 'dist/index.jsx')))
+  build.push(await realpath(path.join(nested, 'dist/index.js')))
   const solidOnly = path.join(root, 'node_modules', SOLID_ONLY_PACKAGE)
   await writeJsxPackage({
     folder: solidOnly,
@@ -256,6 +283,18 @@ async function installJsxPackages(root: string) {
   const kept = await realpath(path.join(solidOnly, 'dist/index.jsx'))
   source.push(kept)
   build.push(kept)
+  const selfAliased = path.join(root, 'node_modules', SELF_ALIAS)
+  await writeJsxPackage({
+    folder: selfAliased,
+    name: SELF_ALIAS,
+    exports: JSX_BUILD
+  })
+  await writeFile(
+    path.join(root, SELF_ALIAS_TARGET),
+    'export const view = null\n'
+  )
+  source.push(await realpath(path.join(root, SELF_ALIAS_TARGET)))
+  build.push(await realpath(path.join(selfAliased, 'dist/index.js')))
   // A package with the name of the alias, which the alias hides.
   const hidden = path.join(root, 'node_modules', JSX_ALIAS)
   await mkdir(path.join(hidden, 'dist'), { recursive: true })

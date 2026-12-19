@@ -25,6 +25,7 @@ describe('css filenames', () => {
       assert.ok(cssFilenameError(file))
     }
   })
+
   it('checks imports, reexports and dynamic imports through the Oxlint rule', () => {
     const rule = plugin.rules['css-filename']
     assert.ok(rule)

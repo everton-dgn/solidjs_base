@@ -15,9 +15,11 @@ test('the no-server guide shows the plugin of the scenario', async () => {
   const guide = path.join(ROOT, 'docs/tooling/no-server.md')
   assertGuidePlugin(await readFile(guide, 'utf8'))
 })
+
 test('the applications pin the versions of the workspace', () => {
   checkApplicationVersions({ root: ROOT, scenarios: SCENARIOS })
 })
+
 test('the packages require the Node version of the workspace', () => {
   checkPackageEngines(ROOT)
 })

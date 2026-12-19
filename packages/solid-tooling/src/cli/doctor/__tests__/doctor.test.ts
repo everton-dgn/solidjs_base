@@ -21,6 +21,7 @@ async function write({ file, value }: FixtureFile) {
   await mkdir(path.dirname(file), { recursive: true })
   await writeFile(file, value)
 }
+
 test('resolves each application and its peers from their declaring manifests', async t => {
   const temporary = await mkdtemp(path.join(tmpdir(), 'solid-doctor-'))
   const workspace = await realpath(temporary)
@@ -161,6 +162,7 @@ test('resolves each application and its peers from their declaring manifests', a
     assert.ok(report.checks.every(item => item.id !== 'icon-collection'))
   }
 })
+
 test('classifies optional features from the preset and application files', async t => {
   const root = await mkdtemp(path.join(tmpdir(), 'solid-features-'))
   t.after(() => rm(root, { recursive: true, force: true }))

@@ -530,21 +530,25 @@ function assertBuild({ app, scenario }: Target): void {
 }
 
 test('the no-server server serves nothing outside dist', checkServerContainment)
+
 test(
   'the no-server server closes when the browser does not launch',
   checkLaunchFailure
 )
+
 // A limit, so a handler that never answers fails instead of holding the run.
 test(
   'the no-server server answers and closes when a request throws',
   { timeout: CHECK_TIMEOUT },
   checkHandlerFailure
 )
+
 test(
   'the no-server server closes when the browser does not close',
   { timeout: CHECK_TIMEOUT },
   checkBrowserCloseFailure
 )
+
 test(
   'the no-server profile folder is removed when the profile does not open',
   { timeout: CHECK_TIMEOUT },

@@ -123,13 +123,11 @@ async function resolvePackage({
     }
   } catch (error) {
     if (error instanceof ManifestError) throw error
-    if (
-      !(
-        error instanceof Error &&
-        'code' in error &&
-        error.code === 'ERR_INVALID_PACKAGE_CONFIG'
-      )
-    ) {
+    if (!(
+      error instanceof Error &&
+      'code' in error &&
+      error.code === 'ERR_INVALID_PACKAGE_CONFIG'
+    )) {
       return undefined
     }
     for (const dir of createRequire(source).resolve.paths(name) ?? []) {

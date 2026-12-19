@@ -45,6 +45,7 @@ for (const lines of [
   ['<!-- SOLID BASE START -->']
 ]) {
   const contents = lines.join('\n')
+
   test(`rejects ambiguous markers in ${JSON.stringify(contents)}`, async t => {
     const { root, file } = await fixture(t)
     await writeFile(file, contents)
@@ -52,6 +53,7 @@ for (const lines of [
     assert.equal(await readFile(file, 'utf8'), contents)
   })
 }
+
 test('creates the instructions when only CLAUDE.md exists', async t => {
   const { root, file } = await fixture(t)
   const claude = path.join(root, 'CLAUDE.md')
@@ -62,6 +64,7 @@ test('creates the instructions when only CLAUDE.md exists', async t => {
   assert.ok(generated.startsWith(START))
   assert.equal(await readFile(claude, 'utf8'), '@AGENTS.md')
 })
+
 for (const lines of [
   [VITE_START, '~~~', VITE_END, 'original', '~~~'],
   ['~~~', 'example', '~~~', VITE_END],
@@ -69,6 +72,7 @@ for (const lines of [
   ['# Notes', '```sh', 'vp run dev', '```', VITE_START, VITE_END, '']
 ]) {
   const existing = lines.join('\n')
+
   test(`inserts at the top of ${JSON.stringify(existing)}`, async t => {
     const block = await generatedBlock(t)
     const { root, file } = await fixture(t)
@@ -78,6 +82,7 @@ for (const lines of [
     assert.equal(await agents({ root, shouldWrite: true }), 'current')
   })
 }
+
 test('keeps a byte order mark first', async t => {
   const block = await generatedBlock(t)
   const { root, file } = await fixture(t)
@@ -87,6 +92,7 @@ test('keeps a byte order mark first', async t => {
   assert.equal(await agents({ root, shouldWrite: true }), 'current')
   assert.equal(await readFile(file, 'utf8'), `﻿${block}\n# App`)
 })
+
 test('keeps the byte order mark when updating an outdated block', async t => {
   const block = await generatedBlock(t)
   const { root, file } = await fixture(t)
@@ -99,6 +105,7 @@ test('keeps the byte order mark when updating an outdated block', async t => {
     `\uFEFF${block.replaceAll('\n', eol)}${eol}# App`
   )
 })
+
 test('replaces the block in place, preserving CRLF and surrounding text', async t => {
   const block = await generatedBlock(t)
   const { root, file } = await fixture(t)
@@ -111,6 +118,7 @@ test('replaces the block in place, preserving CRLF and surrounding text', async 
   assert.equal(await agents({ root, shouldWrite: true }), 'current')
   assert.equal(await readFile(file, 'utf8'), current)
 })
+
 test('accepts raw HTML that closes on its own line above the block', async t => {
   const { root, file } = await fixture(t)
   const above = ['<!-- note -->', '<pre>x</pre>', '<!DOCTYPE html>', '']
@@ -119,6 +127,7 @@ test('accepts raw HTML that closes on its own line above the block', async t => 
   const current = await readFile(file, 'utf8')
   assert.ok(current.startsWith(above.join('\n') + START))
 })
+
 test('names the line that blocks a marker', async t => {
   const { root, file } = await fixture(t)
   await writeFile(file, ['# App', '~~~sh', '~~~', START, END].join('\n'))
@@ -127,6 +136,7 @@ test('names the line that blocks a marker', async t => {
     /AGENTS\.md:4: SOLID BASE marker below line 2/u
   )
 })
+
 test('updates the block and keeps the code fences below it', async t => {
   const { root, file } = await fixture(t)
   const below = ['', '```sh', 'vp run doctor', '```'].join('\n')

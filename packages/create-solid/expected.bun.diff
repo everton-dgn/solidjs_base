@@ -941,31 +941,31 @@ diff --git a/source/package.json b/example/package.json
    "dependencies": {
 -    "@evertondgn/solid-runtime": "workspace:*",
 +    "@evertondgn/solid-runtime": "{version}",
-     "@inlang/paraglide-js": "3.2.2",
+     "@inlang/paraglide-js": "3.5.1",
      "@solidjs/router": "2.0.1",
-     "@solidjs/web": "2.0.3",
+     "@solidjs/web": "2.0.5",
 @@ -47,15 +46,18 @@
-     "valibot": "1.5.0"
+     "valibot": "1.6.0"
    },
    "devDependencies": {
 -    "@evertondgn/solid-tooling": "workspace:*",
 +    "@evertondgn/solid-tooling": "{version}",
-     "@iconify-json/hugeicons": "1.2.36",
-     "@inlang/plugin-message-format": "4.6.0",
-     "@playwright/test": "1.65.1",
-     "@solidjs/diagnostics": "2.0.3",
+     "@iconify-json/hugeicons": "1.2.37",
+     "@inlang/plugin-message-format": "4.6.4",
+     "@playwright/test": "1.66.1",
+     "@solidjs/diagnostics": "2.0.5",
 -    "schema-dts": "catalog:",
 -    "vite": "catalog:",
 -    "vite-plus": "catalog:"
 +    "schema-dts": "2.1.0",
-+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
-+    "vite-plus": "1.7.0",
-+    "lefthook": "2.2.2"
++    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
++    "vite-plus": "1.11.1",
++    "lefthook": "2.3.3"
    },
 +  "private": true,
 +  "type": "module",
    "engines": {
-     "node": ">=26.13.1 <27"
+     "node": ">=26.15.1 <27"
    },
 @@ -66,5 +68,15 @@
        "onFail": "download"
@@ -975,13 +975,13 @@ diff --git a/source/package.json b/example/package.json
 +  "trustedDependencies": [],
 +  "packageManager": "bun@1.4.5",
 +  "overrides": {
-+    "@solidjs/compiler": "2.0.2",
-+    "@solidjs/signals": "2.0.3",
-+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
-+    "vitest": "5.1.0"
++    "@solidjs/compiler": "2.0.4",
++    "@solidjs/signals": "2.0.5",
++    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
++    "vitest": "5.1.2"
 +  },
 +  "patchedDependencies": {
-+    "@mdream/js@2.2.0": "patches/@mdream%2Fjs@2.2.0.patch"
++    "@mdream/js@2.3.0": "patches/@mdream%2Fjs@2.3.0.patch"
 +  }
  }
 diff --git a/source/src/Document.tsx b/example/src/Document.tsx

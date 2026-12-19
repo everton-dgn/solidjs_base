@@ -249,6 +249,7 @@
     "test:tarball": "node --test --test-timeout=120000 tooling/tarball/__tests__/tarball.test.ts"
   },
   "peerDependencies": {
+    "@solidjs/router": "2.0.1",
     "@solidjs/web": "2.0.5"
   },
   "devDependencies": {

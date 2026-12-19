@@ -22,9 +22,9 @@ and backend adapters.
 > The runtime runs under `defineSolidApp`, the preset of
 > [`@evertondgn/solid-tooling`](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/README.md):
 > 27 of its 64 entries read modules that only the preset serves, and it is not
-> tested without it. It pins its `@solidjs/web` peer dependency to the version
-> it is tested with, so update both together. Below 1.0.0, a breaking change
-> raises the minor version.
+> tested without it. It pins its `@solidjs/web` and `@solidjs/router` peer
+> dependencies to the versions it is tested with, so update them together. Below
+> 1.0.0, a breaking change raises the minor version.
 
 ## Requirements
 
@@ -32,7 +32,7 @@ and backend adapters.
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Node           | The range in `engines.node` of the [package manifest](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/package.json), shown by the Node badge above                                                                                                                                              |
 | The tooling    | `@evertondgn/solid-tooling` as a dev dependency: its `defineSolidApp` sets the `solid` export condition and serves the `virtual:solid-app/*` modules. The packages share one version number ([requirements](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/entry-points.md#requirements)) |
-| Solid          | `@solidjs/web` at the exact version of the `peerDependencies` in the manifest, with `solid-js` at the same version                                                                                                                                                                                                           |
+| Solid          | `@solidjs/web` and `@solidjs/router` at the exact versions of the `peerDependencies` in the manifest, with `solid-js` at the version of `@solidjs/web`                                                                                                                                                                       |
 | A host for SSR | Vercel's output format for the server features: the preset's Nitro uses its `vercel` preset, or prerenders the pages for a static host with `output: 'static'`. A client-only build (`ssr: false`) writes a static `dist/` with no server                                                                                    |
 
 ## Install

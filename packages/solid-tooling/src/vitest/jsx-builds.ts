@@ -4,12 +4,9 @@ import path from 'node:path'
 import { createIdResolver, type Plugin } from 'vite-plus'
 
 type IdResolver = ReturnType<typeof createIdResolver>
+type OwnerPackage = { folder: string; declaresSolid: boolean }
 
 const NOT_BARE = /^(?:[./\\\0]|[a-z][\d+.a-z-]*:)/iu
-// The folder of the package that holds a file: the last node_modules folder
-// of the path and the package name after it, with its scope.
-const PACKAGE_FOLDER =
-  /^(?<folder>.*[/\\]node_modules[/\\](?:@[^/\\]+[/\\])?[^/\\]+)[/\\]/u
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -24,14 +21,11 @@ function hasSolidCondition(exports: unknown): boolean {
   )
 }
 
-async function readsSolidCondition(folder: string): Promise<boolean> {
+async function readManifest(folder: string): Promise<unknown> {
   try {
-    const manifest: unknown = JSON.parse(
-      await readFile(path.join(folder, 'package.json'), 'utf8')
-    )
-    return isRecord(manifest) && hasSolidCondition(manifest.exports)
+    return JSON.parse(await readFile(path.join(folder, 'package.json'), 'utf8'))
   } catch {
-    return false
+    return undefined
   }
 }
 
@@ -44,15 +38,28 @@ async function readsSolidCondition(folder: string): Promise<boolean> {
 // when it is in the same package, so an alias of the tsconfig paths stays.
 export function nodeJsxBuilds(): Plugin {
   let resolveWithoutTsconfig: IdResolver | undefined
-  const solidPackages = new Map<string, Promise<boolean>>()
+  const owners = new Map<string, OwnerPackage | undefined>()
 
-  function declaresSolid(folder: string): Promise<boolean> {
-    let known = solidPackages.get(folder)
-    if (!known) {
-      known = readsSolidCondition(folder)
-      solidPackages.set(folder, known)
+  // The package of a folder is the closest one whose package.json has a name,
+  // which skips the package.json of a build folder that only sets the module
+  // type. It finds a linked workspace package outside node_modules too.
+  async function ownerOf(folder: string): Promise<OwnerPackage | undefined> {
+    if (owners.has(folder)) return owners.get(folder)
+    const manifest = await readManifest(folder)
+    const parent = path.dirname(folder)
+    let owner: OwnerPackage | undefined
+    if (isRecord(manifest) && typeof manifest.name === 'string') {
+      owner = { folder, declaresSolid: hasSolidCondition(manifest.exports) }
+    } else if (parent !== folder) {
+      owner = await ownerOf(parent)
     }
-    return known
+    owners.set(folder, owner)
+    return owner
+  }
+
+  async function ownerOfFile(id: string): Promise<OwnerPackage | undefined> {
+    const [file = ''] = id.split('?')
+    return path.isAbsolute(file) ? ownerOf(path.dirname(file)) : undefined
   }
 
   return {
@@ -70,17 +77,21 @@ export function nodeJsxBuilds(): Plugin {
         ...options,
         skipSelf: true
       })
-      const folder =
-        resolved && PACKAGE_FOLDER.exec(resolved.id)?.groups?.folder
-      if (!folder || !(await declaresSolid(folder))) return resolved
-      const build = await resolveWithoutTsconfig?.(
-        this.environment,
-        source,
-        importer
-      )
-      return build && PACKAGE_FOLDER.exec(build)?.groups?.folder === folder
-        ? build
-        : resolved
+      const owner = resolved && (await ownerOfFile(resolved.id))
+      if (!owner?.declaresSolid) return resolved
+      let build: string | undefined
+      try {
+        build = await resolveWithoutTsconfig?.(
+          this.environment,
+          source,
+          importer
+        )
+      } catch {
+        // A subpath exported only under the solid condition has no build.
+        return resolved
+      }
+      const buildOwner = build ? await ownerOfFile(build) : undefined
+      return build && buildOwner?.folder === owner.folder ? build : resolved
     }
   }
 }

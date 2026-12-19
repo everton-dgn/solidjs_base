@@ -48,9 +48,9 @@
   },
   "devDependencies": {
     "@evertondgn/solid-tooling": "workspace:*",
-    "@iconify-json/hugeicons": "1.2.36",
+    "@iconify-json/hugeicons": "1.2.37",
     "@inlang/plugin-message-format": "4.6.4",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.66.1",
     "@solidjs/diagnostics": "2.0.5",
     "schema-dts": "catalog:",
     "vite": "catalog:",

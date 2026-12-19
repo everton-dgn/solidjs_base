@@ -39,7 +39,7 @@
   },
   "dependencies": {
     "@evertondgn/solid-runtime": "workspace:*",
-    "@inlang/paraglide-js": "3.2.2",
+    "@inlang/paraglide-js": "3.5.1",
     "@solidjs/router": "2.0.1",
     "@solidjs/web": "2.0.5",
     "filesystem-routing": "0.5.0",
@@ -49,7 +49,7 @@
   "devDependencies": {
     "@evertondgn/solid-tooling": "workspace:*",
     "@iconify-json/hugeicons": "1.2.36",
-    "@inlang/plugin-message-format": "4.6.0",
+    "@inlang/plugin-message-format": "4.6.4",
     "@playwright/test": "1.65.1",
     "@solidjs/diagnostics": "2.0.5",
     "schema-dts": "catalog:",

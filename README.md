@@ -290,8 +290,9 @@ npm view @evertondgn/solid-runtime peerDependencies
 npm view @evertondgn/solid-tooling peerDependencies
 ```
 
-- Set `solid-js`, `@solidjs/web` and the `@solidjs/signals` and
-  `@solidjs/compiler` overrides to the runtime's `@solidjs/web` version.
+- Set `solid-js`, `@solidjs/web` and the `@solidjs/signals` override to the
+  runtime's `@solidjs/web` version. The `@solidjs/compiler` override has
+  versions of its own: take it from the closest fixture below.
 - Set `vite-plus` to the tooling's version, and the `vite` alias and override to
   the Vite+ core of that version, which has a version of its own: `vp migrate`
   sets both, and `npm view vite-plus@<version> dependencies.vite` prints the

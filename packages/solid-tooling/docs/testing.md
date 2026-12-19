@@ -80,6 +80,13 @@ takes only an entry that points `solid` straight to a file, such as
 `{ "solid": "./src/index.ts" }`; an entry that nests other conditions under
 `solid` is resolved by Vite, without the condition.
 
+Vite also applies the `customConditions` of the tsconfig, `["solid"]` in the
+preset's `tsconfig.app.json`, to the files that the tsconfig includes. When an
+import of those files resolves to a `.jsx` file in `node_modules`, as the router
+does, the `node` project takes the file that Node resolves from the importer,
+because it cannot compile JSX. Vite's file stays when Node cannot resolve the
+import.
+
 `definePlaywrightConfig` builds the Playwright config from the application root:
 
 ```ts

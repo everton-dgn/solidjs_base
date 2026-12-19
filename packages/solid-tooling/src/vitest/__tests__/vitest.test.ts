@@ -23,6 +23,7 @@ type ResolveOptions = { root: string; ids: string[]; sourcePackages?: string[] }
 type InstallOptions = { context: TestContext; folder: string; name: string }
 
 const PRESET = new URL('../../../dist/vitest.mjs', import.meta.url).href
+const VITE = import.meta.resolve('vite-plus')
 const RUNTIME = '@evertondgn/solid-runtime'
 const SETTINGS = JSON.stringify({ baseLocale: 'en', locales: ['en', 'pt'] })
 const exec = promisify(execFile)
@@ -67,6 +68,32 @@ process.stdout.write(JSON.stringify(await Promise.all(ids.map(id => resolver.res
 `
 
 const resolvedSchema = v.array(v.nullable(v.string()))
+const jsxResolutionSchema = v.object({ vite: v.string(), preset: v.string() })
+
+// A Vite server applies the tsconfig of the root, which plugin hooks alone do
+// not, so the script resolves through one with and without the preset plugin.
+const jsxScript = (root: string): string => `
+const { createServer } = await import(${JSON.stringify(VITE)})
+const { solidTest } = await import(${JSON.stringify(PRESET)})
+const [node] = solidTest({ root: ${JSON.stringify(root)}, plugins: () => [] }).projects
+const plugin = node.plugins.find(plugin => plugin.name === 'solid-tooling:node-jsx-builds')
+async function resolve(plugins) {
+  const server = await createServer({
+    root: ${JSON.stringify(root)},
+    configFile: false,
+    logLevel: 'silent',
+    resolve: { tsconfigPaths: true },
+    optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true, ws: false },
+    plugins
+  })
+  const importer = ${JSON.stringify(path.join(root, 'src/entry.ts'))}
+  const resolved = await server.environments.ssr.pluginContainer.resolveId('jsx-lib', importer)
+  await server.close()
+  return resolved.id
+}
+process.stdout.write(JSON.stringify({ vite: await resolve([]), preset: await resolve([plugin]) }))
+`
 
 const summarySchema = v.object({
   names: v.array(v.string()),
@@ -137,6 +164,46 @@ async function resolveIds(options: ResolveOptions) {
     resolveScript(options)
   ])
   return v.parse(resolvedSchema, JSON.parse(stdout))
+}
+
+// The package publishes JSX under the solid condition and compiled JavaScript
+// as the default, as the router does, and the tsconfig adds the condition.
+async function installJsxPackage(root: string): Promise<string[]> {
+  const dist = path.join(root, 'node_modules/jsx-lib/dist')
+  await mkdir(dist, { recursive: true })
+  await mkdir(path.join(root, 'src'))
+  await writeFile(path.join(root, 'src/entry.ts'), 'export {}\n')
+  await writeFile(
+    path.join(root, 'tsconfig.json'),
+    JSON.stringify({
+      compilerOptions: { customConditions: ['solid'] },
+      include: ['src']
+    })
+  )
+  await writeFile(
+    path.join(root, 'node_modules/jsx-lib/package.json'),
+    JSON.stringify({
+      name: 'jsx-lib',
+      type: 'module',
+      exports: {
+        '.': { solid: './dist/index.jsx', default: './dist/index.js' }
+      }
+    })
+  )
+  await writeFile(path.join(dist, 'index.jsx'), 'export const view = <p />\n')
+  await writeFile(path.join(dist, 'index.js'), 'export const view = null\n')
+  return Promise.all(
+    ['index.jsx', 'index.js'].map(file => realpath(path.join(dist, file)))
+  )
+}
+
+async function readJsxResolution(root: string) {
+  const { stdout } = await exec(execPath, [
+    '--input-type=module',
+    '--eval',
+    jsxScript(root)
+  ])
+  return v.parse(jsxResolutionSchema, JSON.parse(stdout))
 }
 
 async function readSummary(run: SummaryRun) {
@@ -302,6 +369,15 @@ it('resolves nothing when the source package is not installed', async context =>
   const root = await createRoot(context)
   const resolved = await resolveIds({ root, ids: [`${RUNTIME}/headers`] })
   assert.deepEqual(resolved, [null])
+})
+
+it('gives the node project the Node file of a package that publishes JSX under the solid condition', async context => {
+  const root = await createRoot(context, { hasI18n: false })
+  const [jsx, javascript] = await installJsxPackage(root)
+  const resolved = await readJsxResolution(root)
+  // Vite takes the condition from the tsconfig, which is why the plugin exists.
+  assert.equal(resolved.vite, jsx)
+  assert.equal(resolved.preset, javascript)
 })
 
 it('takes the list of source packages as an option', async context => {

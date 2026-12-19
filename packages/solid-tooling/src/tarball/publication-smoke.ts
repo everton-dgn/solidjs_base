@@ -15,6 +15,10 @@ const FeaturesSchema = v.object({
 })
 const REQUEST_TIMEOUT = 5000
 const HTTP_OK = 200
+const HTTP_SERVER_ERROR = 500
+// The value of LLMS_DESCRIBEDBY_LINK in the runtime, which the tooling does not
+// depend on.
+const LLMS_DESCRIBEDBY_LINK = '</llms.txt>; rel="describedby"'
 const LINK_PARAM =
   /;\s*(?<name>[^\s;=]+)\s*(?:=\s*(?:"(?<quoted>[^"]*)"|(?<bare>[^\s;]*)))?/gu
 
@@ -28,12 +32,12 @@ function relationsOf(value: string): string[] {
   return (rel?.quoted ?? rel?.bare ?? '').toLowerCase().split(/\s+/u)
 }
 
-// Whether a value of the Link header has the describedby relation, in any
+// The values of the Link header with the describedby relation, in any
 // spelling, among the preloads that Solid writes there.
-function hasDescribedBy(link: string | null): boolean {
+function describedBy(link: string | null): string[] {
   return (link ?? '')
     .split(/,\s*(?=<)/u)
-    .some(value => relationsOf(value).includes('describedby'))
+    .filter(value => relationsOf(value).includes('describedby'))
 }
 
 function readFeatures(app: string): v.InferOutput<typeof FeaturesSchema> {
@@ -135,9 +139,11 @@ export async function smokePublication({
       } else {
         assert.match(response.headers.get('content-type') ?? '', /text\/html/u)
       }
-      assert.equal(
-        hasDescribedBy(response.headers.get('link')),
+      const announcesIndex =
         features.llms && features.markdown && !features.static
+      assert.deepEqual(
+        describedBy(response.headers.get('link')),
+        announcesIndex ? [LLMS_DESCRIBEDBY_LINK] : []
       )
     }
     const response = await fetch(`${origin}/llms.txt`, {
@@ -158,9 +164,11 @@ export async function smokePublication({
         assert.equal(text.includes('/llms-full.txt'), features.full)
       }
     } else {
+      // The fixtures have no not-found route, so the app shell answers 200.
+      assert.ok(response.status < HTTP_SERVER_ERROR, `${response.status}`)
       assert.doesNotMatch(text, /^# Scenario application\n/u)
       // The 404 page keeps the preload values that Solid writes in Link.
-      assert.equal(hasDescribedBy(response.headers.get('link')), false)
+      assert.deepEqual(describedBy(response.headers.get('link')), [])
     }
     const full = await fetch(`${origin}/llms-full.txt`, {
       method,
@@ -172,6 +180,7 @@ export async function smokePublication({
       if (method === 'HEAD') assert.equal(body, '')
       else assert.ok(body.includes('Scenario application'))
     } else {
+      assert.ok(full.status < HTTP_SERVER_ERROR, `${full.status}`)
       assert.doesNotMatch(
         full.headers.get('content-type') ?? '',
         /text\/(?:plain|markdown)/u

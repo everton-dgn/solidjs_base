@@ -72,20 +72,22 @@ alias and `vitest` in the catalog. The rest goes by hand:
   `vite-plus`: `vp migrate` does not touch it, and the tarball scenarios fail
   when it diverges ([ADR 0039](ADRs/0039-tsrs-type-checker.md));
 - the exact `vite-plus` peers of the tooling and of the icons plugin;
-- `vite-plus` and the `vite` alias of the four fixtures, outside the workspace.
+- `vite-plus`, the `vite` alias and the `vitest` override of the four fixtures,
+  outside the workspace.
 
-Then review the rest of its diff. In the update to Vite+ 1.7.0, `vp migrate`
-also proposed three changes that the workspace did not take, because the build,
-the tests, the tarball scenarios and the validation of the copy passed without
-them:
+Then review the rest of its diff. The `.gitignore` with `.vitest/` that it
+writes in the tooling and in the runtime stays: Vitest 5 writes its reports and
+test attachments to that folder. In the updates to Vite+ 1.7.0 and 1.11.1,
+`vp migrate` also proposed changes that the workspace did not take, because the
+build, the tests, the tarball scenarios and the validation of the copy passed
+without them:
 
-- `deps.resolveDepSubpath: true` in the `pack` blocks of the tooling and of the
-  icons plugin, which keeps the subpath resolution of the tsdown versions before
-  0.23, while the packages are built and tested with the current default;
-- a `.gitignore` with `.vitest/` in the tooling and in the runtime; no run of
-  that update wrote the folder;
 - `vite` and `vitest` in the `devDependencies` of the tooling, and `vitest` in
-  those of the copy, which already declares `vite`.
+  those of the copy, which already declares `vite`;
+- in 1.7.0 only, `deps.resolveDepSubpath: true` in the `pack` blocks of the
+  tooling and of the icons plugin, which keeps the subpath resolution of the
+  tsdown versions before 0.23, while the packages are built and tested with the
+  current default.
 
 A later version can need one of them: take it when a check fails without it.
 

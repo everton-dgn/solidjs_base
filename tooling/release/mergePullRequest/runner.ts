@@ -26,15 +26,12 @@ function isExitFailure(error: unknown): error is ExitFailure {
   )
 }
 
-// A command that execFile stops at the timeout has no exit code.
 function isTimeout(error: unknown): boolean {
   return (
     typeof error === 'object' &&
     error !== null &&
-    'killed' in error &&
-    error.killed === true &&
-    'code' in error &&
-    error.code === null
+    'timedOut' in error &&
+    error.timedOut === true
   )
 }
 

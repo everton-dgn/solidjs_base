@@ -313,9 +313,9 @@ vp update -L @evertondgn/vite-plugin-solid-icons
 `peerDependencies` of the new version, which
 `npm view @evertondgn/vite-plugin-solid-icons peerDependencies` prints, with the
 `vite` alias that `vp migrate` writes for that `vite-plus`, and align `solid-js`
-and the Solid overrides with `@solidjs/web` as the root README describes. Do not
-raise `solid-js` with `-L`: the newest Solid release can be newer than the one
-the plugin was tested with. The
+and the Solid overrides as the root README describes. Do not raise `solid-js`
+with `-L`: the newest Solid release can be newer than the one the plugin was
+tested with. The
 [release notes](https://github.com/everton-dgn/solidjs_base/releases) list the
 breaking changes.
 

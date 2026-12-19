@@ -117,14 +117,14 @@ public assets and static paths, without forking the preset. See the
 > read the [release notes](https://github.com/everton-dgn/solidjs_base/releases)
 > first ([versions](packages/solid-tooling/docs/limits.md#versions)).
 
-| You need               | Solid Base expects                                                                                                                                                                                  |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Node                   | The range in `engines.node` of each package manifest, shown by the Node badge above                                                                                                                 |
-| Vite+                  | `vite-plus` at the exact version of the peer in the [tooling](packages/solid-tooling/package.json) and [icons plugin](packages/vite-plugin-solid-icons/package.json) manifests                      |
-| Solid                  | `@solidjs/web` at the exact version of the peer in the [runtime](packages/solid-runtime/package.json) and icons plugin manifests                                                                    |
-| A host for SSR         | Vercel's output format: Nitro always uses its `vercel` preset. A client-only build (`ssr: false`) writes a static `dist/` with no server ([applications with no server](docs/tooling/no-server.md)) |
-| A folder layout        | The boilerplate layout, for the full preset, the test presets, Knip and the CSS policy. The lint and format presets need none ([known limits](packages/solid-tooling/docs/limits.md#known-limits))  |
-| Room in `node_modules` | The tooling installs the tools of features you do not use: 8.41% more `node_modules` with Bun's hoisted linker, in the [ADR 0027 measurement](docs/ADRs/0027-packaged-tool-dependencies.md)         |
+| You need               | Solid Base expects                                                                                                                                                                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node                   | The range in `engines.node` of each package manifest, shown by the Node badge above                                                                                                                                                                             |
+| Vite+                  | `vite-plus` at the exact version of the peer in the [tooling](packages/solid-tooling/package.json) and [icons plugin](packages/vite-plugin-solid-icons/package.json) manifests                                                                                  |
+| Solid                  | `@solidjs/web` at the exact version of the peer in the [runtime](packages/solid-runtime/package.json) and icons plugin manifests                                                                                                                                |
+| A host for SSR         | Vercel's output format: Nitro uses its `vercel` preset, or prerenders the pages for a static host with `output: 'static'`. A client-only build (`ssr: false`) writes a static `dist/` with no server ([applications with no server](docs/tooling/no-server.md)) |
+| A folder layout        | The boilerplate layout, for the full preset, the test presets, Knip and the CSS policy. The lint and format presets need none ([known limits](packages/solid-tooling/docs/limits.md#known-limits))                                                              |
+| Room in `node_modules` | The tooling installs the tools of features you do not use: 8.41% more `node_modules` with Bun's hoisted linker, in the [ADR 0027 measurement](docs/ADRs/0027-packaged-tool-dependencies.md)                                                                     |
 
 There is no eject command. Each runtime feature is a separate import, so you can
 replace one at a time with your own code. More answers are in

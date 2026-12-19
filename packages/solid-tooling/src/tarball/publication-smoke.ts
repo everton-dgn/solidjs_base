@@ -106,12 +106,9 @@ export async function smokePublication({
       assert.equal(response.status, HTTP_OK)
       const text = await response.text()
       if (features.markdown) {
-        // The local preview serves static .md files as binary; dynamic responses carry their MIME type.
         assert.equal(
           response.headers.get('content-type'),
-          features.static
-            ? 'application/octet-stream'
-            : 'text/markdown; charset=utf-8'
+          'text/markdown; charset=utf-8'
         )
         assert.equal(text.includes('Scenario application'), method === 'GET')
         assert.equal(text.includes('<html'), false)

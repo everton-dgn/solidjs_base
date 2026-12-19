@@ -12,7 +12,6 @@ const commitlint: CommitlintConfig = {
   ...conventional,
   rules: {
     ...conventional.rules,
-    'header-max-length': [ERROR, 'always', MAX_LINE_LENGTH],
     'body-max-line-length': [WARNING, 'always', MAX_LINE_LENGTH],
     'footer-leading-blank': [ERROR, 'always'],
     'footer-max-line-length': [WARNING, 'always', MAX_LINE_LENGTH]

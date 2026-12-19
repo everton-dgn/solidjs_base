@@ -445,6 +445,7 @@ describe('loadIconSvg of a folder', () => {
       /star\.svg in the folder "[^"]+" of the collection "own" is not a regular file, and the plugin reads regular files only\./u
     )
   })
+
   it('reads the files of a folder that is a link', async context => {
     const folder = await iconFolder(context)
     const linked = `${folder}-link`

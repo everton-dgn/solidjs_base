@@ -66,6 +66,18 @@ async function writeInParts({ file, content }: PartsOptions): Promise<void> {
 }
 
 describe('i18n dev updates', () => {
+  it('prepares the catalogs before the official plugin reads the same change', () => {
+    const [preparation] = i18nPlugin()
+
+    // WHY: the dev server runs watchChange in parallel unless a hook sets
+    // sequential, and a test that saves files cannot see the order when the
+    // watcher joins the writes.
+    assert.partialDeepStrictEqual(preparation, {
+      name: 'project:i18n-catalogs',
+      watchChange: { sequential: true }
+    })
+  })
+
   it('blocks requests while a catalog is invalid and recovers after the fix', async context => {
     const server = await startServer({ context })
     assert.notEqual(await server.status(), HTTP_ERROR)

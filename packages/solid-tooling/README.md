@@ -327,8 +327,8 @@ vp update -L @evertondgn/solid-tooling @evertondgn/solid-runtime
 `-L` is needed while the packages are `0.x`: a range such as `^0.8.0` stops
 below 0.9.0. Then align the versions the packages were tested with: `vite-plus`
 to the exact peer of this package, `@inlang/paraglide-js` to its optional exact
-peer if your app has translations, `solid-js`, `@solidjs/web` and the
-`@solidjs/signals` override to the peer of the runtime, and the
+peer if your app has translations, `solid-js`, `@solidjs/web`, `@solidjs/router`
+and the `@solidjs/signals` override to the peers of the runtime, and the
 `@solidjs/compiler` override, which has versions of its own, as the fixtures set
 it.
 [Update the packages](https://github.com/everton-dgn/solidjs_base/blob/main/README.md#update-the-packages)

@@ -15,16 +15,25 @@ const FeaturesSchema = v.object({
 })
 const REQUEST_TIMEOUT = 5000
 const HTTP_OK = 200
-const REL = /;\s*rel\s*=\s*(?:"(?<quoted>[^"]*)"|(?<bare>[^\s,;]+))/iu
+const LINK_PARAM =
+  /;\s*(?<name>[^\s;=]+)\s*(?:=\s*(?:"(?<quoted>[^"]*)"|(?<bare>[^\s;]*)))?/gu
+
+// The relations of a Link value, from its first rel parameter. The parameters
+// are read in order, so a "; rel=" inside a quoted value does not count.
+function relationsOf(value: string): string[] {
+  const parameters = value.replace(/^\s*<[^>]*>/u, '')
+  const rel = [...parameters.matchAll(LINK_PARAM)].find(
+    ({ groups }) => groups?.name?.toLowerCase() === 'rel'
+  )?.groups
+  return (rel?.quoted ?? rel?.bare ?? '').toLowerCase().split(/\s+/u)
+}
 
 // Whether a value of the Link header has the describedby relation, in any
 // spelling, among the preloads that Solid writes there.
 function hasDescribedBy(link: string | null): boolean {
-  return (link ?? '').split(/,\s*(?=<)/u).some(value => {
-    const { quoted, bare } = REL.exec(value)?.groups ?? {}
-    const relations = (quoted ?? bare ?? '').toLowerCase().split(/\s+/u)
-    return relations.includes('describedby')
-  })
+  return (link ?? '')
+    .split(/,\s*(?=<)/u)
+    .some(value => relationsOf(value).includes('describedby'))
 }
 
 function readFeatures(app: string): v.InferOutput<typeof FeaturesSchema> {

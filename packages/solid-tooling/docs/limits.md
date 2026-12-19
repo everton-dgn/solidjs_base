@@ -160,10 +160,10 @@ include `node_modules/@evertondgn/solid-tooling/node-env.d.ts`.
   locales. No incremental or per-request generation is provided.
 - `./vite` expects the same layout: its CSS and Knip tasks run scripts in
   `tooling/`. With i18n, Markdown rules need the locale prefix of the Paraglide
-  `urlPatterns` in every URL; without i18n, the preset uses `/**.md`. Nitro
-  always uses the `vercel` preset. The plugin packages are pinned, so a new
-  version of Solid, Nitro, the router or the icons plugin needs a package
-  version tested with it.
+  `urlPatterns` in every URL; without i18n, the preset uses `/**.md`. Nitro uses
+  the `vercel` preset unless `output: 'static'` prerenders the pages for a
+  static host. The plugin packages are pinned, so a new version of Solid, Nitro,
+  the router or the icons plugin needs a package version tested with it.
 - `tsrs` is a port of a prerelease TypeScript compiler and the only compiler the
   package ships: it has no `--init`, and its `--watch` does not run on Windows.
   pnpm with `trustPolicy: no-downgrade` rejects it until `trustPolicyExclude`

@@ -558,7 +558,7 @@ export function resolveGroup(
 }
 export function configureInstaller(context: GenerationContext): void {
   const { profile, settings, write, pkg } = context
-  const versions = { bun: settings.bunVersion, pnpm: '12.21.0', npm: '12.2.3' }
+  const versions = { bun: settings.bunVersion, pnpm: '12.30.1', npm: '12.2.3' }
 
   const { pm } = profile
   pkg.packageManager = `${pm}@${versions[pm]}`

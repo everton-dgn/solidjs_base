@@ -81,11 +81,12 @@ takes only an entry that points `solid` straight to a file, such as
 `solid` is resolved by Vite, without the condition.
 
 Vite also applies the `customConditions` of the tsconfig, `["solid"]` in the
-preset's `tsconfig.app.json`, to the files that the tsconfig includes. When an
-import of those files resolves to a `.jsx` file in `node_modules`, as the router
-does, the `node` project takes the file that Node resolves from the importer,
-because it cannot compile JSX. Vite's file stays when Node cannot resolve the
-import.
+preset's `tsconfig.app.json`, to the files that the tsconfig includes. The
+`node` project cannot run what a package publishes under that condition, such as
+the `.jsx` source of the router. So an import of a package whose `exports`
+declare `solid` is resolved again without the tsconfig, with the conditions of
+the project, as Vite did before 8.4. That file is taken when it is in the same
+package, so an alias of the tsconfig `paths` stays as Vite resolves it.
 
 `definePlaywrightConfig` builds the Playwright config from the application root:
 

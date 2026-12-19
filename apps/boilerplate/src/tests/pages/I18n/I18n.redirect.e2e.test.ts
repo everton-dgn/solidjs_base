@@ -202,6 +202,7 @@ test('SSR query redirect decided before the shell preserves HTTP status and Loca
     testLanguages.path(targetLocale, '/i18n-redirect?from=query#target')
   )
 })
+
 test('localized fragment and empty navigation retain the page and query', async ({
   page
 }) => {

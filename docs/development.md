@@ -747,10 +747,11 @@ integration, patch regressions and end-to-end assertions. Configure publication
 through `seo`; `publication` is removed and `extend` no longer constructs the
 pipeline.
 
-The installed matrix adds four SSR plain profiles under the isolated linker:
-`isolated-markdown-only`, `isolated-llms-only`, `isolated-publication-off` and
-`isolated-dynamic-only`. The all-enabled cases still run with both linkers, with
-and without i18n. See
+The installed matrix adds five SSR plain profiles under the isolated linker:
+`isolated-markdown-only`, `isolated-llms-only`, `isolated-publication-off`,
+`isolated-dynamic-only` and `isolated-dynamic-llms`, the only one whose Markdown
+responses announce `llms.txt` in `Link`. The all-enabled cases still run with
+both linkers, with and without i18n. See
 [Installed application scenarios](#installed-application-scenarios) for the full
 matrix and its separate checks. `SCENARIO_MUTATION=llms-budget` on
 `ssr-plain / isolated$` must fail the build; `llms-link` and `llms-module` on

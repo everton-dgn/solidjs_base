@@ -555,6 +555,72 @@ describe('loadIconSvg with customizeIcon', () => {
     assert.match(code, /<svg width="\$2em" height="\$1em" /u)
   })
 
+  it('leaves the size to CSS when the customizer unsets it', async context => {
+    const folder = await iconFolder(context)
+    await writeFile(
+      path.join(folder, 'wide.svg'),
+      '<svg viewBox="0 0 120 24"><path d="M0 0"/></svg>'
+    )
+    const sizes = /\s(?:width|height)=/u
+    for (const keyword of ['unset', 'none']) {
+      const customizeIcon: IconCustomizer = ({ attributes }) => {
+        attributes.width = keyword
+        attributes.height = keyword
+      }
+      const wide = await loadIconSvg({
+        collection: 'own',
+        name: 'wide',
+        root: path.dirname(folder),
+        folder: await listed(folder),
+        customizeIcon
+      })
+      const installed = await loadIconSvg({
+        collection: 'hugeicons',
+        name: 'github',
+        root: PACKAGE_ROOT,
+        folder: undefined,
+        customizeIcon
+      })
+
+      assert.equal(
+        wide.svg.slice(0, wide.svg.indexOf('>') + 1),
+        '<svg viewBox="0 0 120 24">'
+      )
+      assert.doesNotMatch(
+        installed.svg.slice(0, installed.svg.indexOf('>') + 1),
+        sizes
+      )
+    }
+  })
+
+  it('takes the width of a wide icon from its viewBox when the customizer sets only the height', async context => {
+    const folder = await iconFolder(context)
+    await writeFile(
+      path.join(folder, 'wide.svg'),
+      '<svg viewBox="0 0 120 24"><path d="M0 0"/></svg>'
+    )
+    const listedFolder = await listed(folder)
+    const square = await loadIconSvg({
+      collection: 'own',
+      name: 'wide',
+      root: path.dirname(folder),
+      folder: listedFolder,
+      customizeIcon: undefined
+    })
+    const proportional = await loadIconSvg({
+      collection: 'own',
+      name: 'wide',
+      root: path.dirname(folder),
+      folder: listedFolder,
+      customizeIcon: ({ attributes }) => {
+        attributes.height = '1.2em'
+      }
+    })
+
+    assert.match(square.svg, /^<svg width="1\.2em" height="1\.2em" /u)
+    assert.match(proportional.svg, /^<svg height="1\.2em" width="6em" /u)
+  })
+
   it('names an attribute that the customizer cannot set', async context => {
     const cases: CustomizedAttribute[] = [
       [

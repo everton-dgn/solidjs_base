@@ -15,6 +15,17 @@ const FeaturesSchema = v.object({
 })
 const REQUEST_TIMEOUT = 5000
 const HTTP_OK = 200
+const REL = /;\s*rel\s*=\s*(?:"(?<quoted>[^"]*)"|(?<bare>[^\s,;]+))/iu
+
+// Whether a value of the Link header has the describedby relation, in any
+// spelling, among the preloads that Solid writes there.
+function hasDescribedBy(link: string | null): boolean {
+  return (link ?? '').split(/,\s*(?=<)/u).some(value => {
+    const { quoted, bare } = REL.exec(value)?.groups ?? {}
+    const relations = (quoted ?? bare ?? '').toLowerCase().split(/\s+/u)
+    return relations.includes('describedby')
+  })
+}
 
 function readFeatures(app: string): v.InferOutput<typeof FeaturesSchema> {
   const file = path.join(app, 'scenario-publication.json')
@@ -116,7 +127,7 @@ export async function smokePublication({
         assert.match(response.headers.get('content-type') ?? '', /text\/html/u)
       }
       assert.equal(
-        response.headers.get('link')?.includes('describedby') ?? false,
+        hasDescribedBy(response.headers.get('link')),
         features.llms && features.markdown && !features.static
       )
     }
@@ -140,10 +151,7 @@ export async function smokePublication({
     } else {
       assert.doesNotMatch(text, /^# Scenario application\n/u)
       // The 404 page keeps the preload values that Solid writes in Link.
-      assert.equal(
-        response.headers.get('link')?.includes('describedby') ?? false,
-        false
-      )
+      assert.equal(hasDescribedBy(response.headers.get('link')), false)
     }
     const full = await fetch(`${origin}/llms-full.txt`, {
       method,

@@ -15,12 +15,17 @@ const LOCALES = testLanguages.locales.map(locale => ({
 }))
 const PAGE_PATHS = ['', '/about', '/contact', '/privacy']
 
+const REL = /;\s*rel\s*=\s*(?:"(?<quoted>[^"]*)"|(?<bare>[^\s,;]+))/iu
+
 // The Markdown keeps the Link values of the render, such as the preloads that
-// Solid writes, and announces the index once.
+// Solid writes, and announces the index once. Any spelling of the relation
+// counts, so a second one cannot hide.
 function describedBy(link: string | undefined): string[] {
-  return (link ?? '')
-    .split(/,\s*(?=<)/u)
-    .filter(value => value.includes('rel="describedby"'))
+  return (link ?? '').split(/,\s*(?=<)/u).filter(value => {
+    const { quoted, bare } = REL.exec(value)?.groups ?? {}
+    const relations = (quoted ?? bare ?? '').toLowerCase().split(/\s+/u)
+    return relations.includes('describedby')
+  })
 }
 
 for (const { locale, tag, missing } of LOCALES) {

@@ -293,6 +293,7 @@ npm view @evertondgn/solid-tooling peerDependencies
 - Set `solid-js`, `@solidjs/web` and the `@solidjs/signals` override to the
   runtime's `@solidjs/web` version. The `@solidjs/compiler` override has
   versions of its own: take it from the closest fixture below.
+- Set `@solidjs/router` to the runtime's `@solidjs/router` peer.
 - Set `vite-plus` to the tooling's version, and the `vite` alias and override to
   the Vite+ core of that version, which has a version of its own: `vp migrate`
   sets both, and `npm view vite-plus@<version> dependencies.vite` prints the
@@ -304,10 +305,9 @@ npm view @evertondgn/solid-tooling peerDependencies
   the tooling share one copy. Then download the Chromium of that version, which
   the boilerplate does with `vp run test:browser:install`.
 
-`@solidjs/router` and the `vite` and `vitest` overrides have no peer to read.
-The fixtures hold the whole set that CI installs with each version: compare your
-manifest with the closest fixture's `package.json` at the tag of the new
-version, such as
+The `vite` and `vitest` overrides have no peer to read. The fixtures hold the
+whole set that CI installs with each version: compare your manifest with the
+closest fixture's `package.json` at the tag of the new version, such as
 [client-only at `solid-tooling@0.8.0`](https://github.com/everton-dgn/solidjs_base/blob/solid-tooling@0.8.0/fixtures/apps/client-only/package.json).
 The [release notes](https://github.com/everton-dgn/solidjs_base/releases) list
 the other breaking changes, such as a new Node version. Do not raise `solid-js`

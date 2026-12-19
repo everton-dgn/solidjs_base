@@ -139,7 +139,11 @@ export async function smokePublication({
       }
     } else {
       assert.doesNotMatch(text, /^# Scenario application\n/u)
-      assert.equal(response.headers.has('link'), false)
+      // The 404 page keeps the preload values that Solid writes in Link.
+      assert.equal(
+        response.headers.get('link')?.includes('describedby') ?? false,
+        false
+      )
     }
     const full = await fetch(`${origin}/llms-full.txt`, {
       method,

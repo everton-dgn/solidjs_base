@@ -51,6 +51,7 @@ for (const [filename, enabled] of routes) {
     )
   })
 }
+
 test('checks both paths of a rename and links to removed files', () => {
   assert.ok(
     classify({
@@ -71,6 +72,7 @@ test('checks both paths of a rename and links to removed files', () => {
     }).docs
   )
 })
+
 test('selects every suite without requesting a file listing', async () => {
   for (const [event, payload] of Object.entries({
     release: {
@@ -117,6 +119,7 @@ test('selects every suite without requesting a file listing', async () => {
     }
   }
 })
+
 const scenarios = inventory.map(({ name }) => `Generated app (${name})`)
 const cases: Record<string, Record<string, string[]>> = {
   pull_request: {
@@ -171,6 +174,7 @@ for (const [event, expected] of Object.entries(cases)) {
     })
   })
 }
+
 test('rejects missing, skipped, duplicated and cancelled jobs', () => {
   const expected = { scenario: ['Generated app (bun)'] },
     needs = { scenario: { result: 'success' } },

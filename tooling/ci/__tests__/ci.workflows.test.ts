@@ -67,6 +67,7 @@ for (const [name, value] of [
     })
   })
 }
+
 test('routes every classifier output and waits for every selected job', () => {
   const result = classify({ event: 'schedule' })
   assert.deepEqual(
@@ -124,6 +125,7 @@ test('routes every classifier output and waits for every selected job', () => {
     )
   )
 })
+
 test('keeps the installed scenarios and package builds in their jobs', () => {
   for (const workflow of [ci, release]) {
     const { strategy } = record(workflow.scenario)

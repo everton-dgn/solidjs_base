@@ -119,6 +119,7 @@ describe('waitForPinnedPackages', () => {
       [RUNTIME]
     )
   })
+
   it('passes without a call to npm when the tarball pins no package of this repository', async context => {
     const { result, calls, lines } = await runWait({
       context,

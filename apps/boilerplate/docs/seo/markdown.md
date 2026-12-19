@@ -199,7 +199,7 @@ the static layer, without going through the function: `vercel.json` sets the
 follows the Vercel default for static files. They write neither a locale cookie
 nor `Content-Language`; the locale comes from the URL. The local preview
 (`vp run start`) does not apply `vercel.json` and serves `.md` as
-`application/octet-stream`.
+`text/markdown; charset=utf-8`.
 
 The build module adds to the Vercel `config.json` a discovery rule for the `.md`
 extension and, when it is generated, for `/llms-full.txt`. The rule has

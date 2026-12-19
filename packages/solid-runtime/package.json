@@ -263,7 +263,7 @@
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
-    "@inlang/paraglide-js": "3.2.2",
+    "@inlang/paraglide-js": "3.5.1",
     "happy-dom": "21.0.4",
     "@testing-library/jest-dom": "8.0.0",
     "@solidjs/router": "2.0.1",

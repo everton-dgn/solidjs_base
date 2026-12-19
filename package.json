@@ -32,7 +32,7 @@
   "devDependencies": {
     "@evertondgn/solid-tooling": "workspace:*",
     "@inlang/paraglide-js": "3.5.1",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.12",
     "typescript": "7.1.2",
     "vite": "catalog:",
     "vite-plus": "catalog:",

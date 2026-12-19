@@ -16,7 +16,7 @@
     "@solidjs/web": "2.0.5",
     "solid-js": "2.0.5",
     "@solidjs/router": "2.0.1",
-    "@iconify-json/hugeicons": "1.2.36",
+    "@iconify-json/hugeicons": "1.2.37",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
     "vite-plus": "1.11.1"
   },

@@ -482,9 +482,9 @@ The generated application installs Lefthook through its prepare script. See the
   compatibility of the Vite plugin.
 - The Solid plugin compiles with the native compiler and does not install Babel.
   To use `compiler: 'babel'`, declare `@babel/core` and `@solidjs/babel-plugin`
-  as devDependencies, with the Babel plugin at the version of the Solid runtime;
-  the `babel` option of the plugin, with the native compiler, requires only
-  `@babel/core`.
+  as devDependencies, with the Babel plugin at the version of the
+  `@solidjs/compiler` override, which is released with it; the `babel` option of
+  the plugin, with the native compiler, requires only `@babel/core`.
 - Keep Vitest packages aligned with the version bundled in Vite+.
 - Commits must follow Conventional Commits.
 - The lint is type-aware and runs with `typeCheck: true` through `tsrs-lint`,

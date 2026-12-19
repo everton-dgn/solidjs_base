@@ -15,17 +15,26 @@ const LOCALES = testLanguages.locales.map(locale => ({
 }))
 const PAGE_PATHS = ['', '/about', '/contact', '/privacy']
 
-const REL = /;\s*rel\s*=\s*(?:"(?<quoted>[^"]*)"|(?<bare>[^\s,;]+))/iu
+const LINK_PARAM =
+  /;\s*(?<name>[^\s;=]+)\s*(?:=\s*(?:"(?<quoted>[^"]*)"|(?<bare>[^\s;]*)))?/gu
+
+// The relations of a Link value, from its first rel parameter. The parameters
+// are read in order, so a "; rel=" inside a quoted value does not count.
+function relationsOf(value: string): string[] {
+  const parameters = value.replace(/^\s*<[^>]*>/u, '')
+  const rel = [...parameters.matchAll(LINK_PARAM)].find(
+    ({ groups }) => groups?.name?.toLowerCase() === 'rel'
+  )?.groups
+  return (rel?.quoted ?? rel?.bare ?? '').toLowerCase().split(/\s+/u)
+}
 
 // The Markdown keeps the Link values of the render, such as the preloads that
 // Solid writes, and announces the index once. Any spelling of the relation
 // counts, so a second one cannot hide.
 function describedBy(link: string | undefined): string[] {
-  return (link ?? '').split(/,\s*(?=<)/u).filter(value => {
-    const { quoted, bare } = REL.exec(value)?.groups ?? {}
-    const relations = (quoted ?? bare ?? '').toLowerCase().split(/\s+/u)
-    return relations.includes('describedby')
-  })
+  return (link ?? '')
+    .split(/,\s*(?=<)/u)
+    .filter(value => relationsOf(value).includes('describedby'))
 }
 
 for (const { locale, tag, missing } of LOCALES) {

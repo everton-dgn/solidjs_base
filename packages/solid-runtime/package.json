@@ -254,9 +254,9 @@
   "devDependencies": {
     "@solidjs/web": "2.0.5",
     "@solidjs/vite-plugin": "3.0.1",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "catalog:",
-    "knip": "6.47.0",
+    "knip": "6.56.2",
     "nitro": "3.0.261211-rc",
     "solid-js": "2.0.5",
     "typescript": "7.1.2",
@@ -268,7 +268,7 @@
     "@testing-library/jest-dom": "8.0.0",
     "@solidjs/router": "2.0.1",
     "@vitest/browser-playwright": "catalog:",
-    "playwright": "1.65.1"
+    "playwright": "1.66.1"
   },
   "dependencies": {
     "valibot": "catalog:",

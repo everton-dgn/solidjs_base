@@ -300,9 +300,9 @@ npm view @evertondgn/solid-tooling peerDependencies
 - Set `@inlang/paraglide-js` too if your app has translations; that peer is
   optional.
 - If your app declares `@playwright/test`, set it to the version of
-  `npm view @evertondgn/solid-tooling dependencies.playwright`: two copies stop
-  `playwright test` before it lists the tests. Then download the Chromium of
-  that version, which the boilerplate does with `vp run test:browser:install`.
+  `npm view @evertondgn/solid-tooling dependencies.playwright`, so the app and
+  the tooling share one copy. Then download the Chromium of that version, which
+  the boilerplate does with `vp run test:browser:install`.
 
 `@solidjs/router` and the `vite` and `vitest` overrides have no peer to read.
 The fixtures hold the whole set that CI installs with each version: compare your

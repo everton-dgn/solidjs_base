@@ -47,3 +47,7 @@ The options were:
 - tsrs is a beta: it has no `--init` and no `--showConfig`, its `--watch` does
   not run on Windows, and pnpm with `trustPolicy: no-downgrade` rejects it
   ([known limits](../../packages/solid-tooling/docs/limits.md#known-limits)).
+- Update: Vite+ 1.11.1 depends on tsrs 7.1.0-rc.5, a release candidate that
+  answers `--showConfig` and still has no `--init`. Its tsdown writes the
+  declarations with the `tsgo` generator of TypeScript 7.1, so the packages that
+  write declarations take `typescript` 7.1.

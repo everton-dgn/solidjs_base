@@ -96,14 +96,10 @@ function catalogPreparation(): Plugin {
       })
     },
     // Exclude generated files to avoid scheduling another preparation.
-    watchChange: {
-      // The official plugin also reads the config and must wait for this event.
-      sequential: true,
-      handler(file) {
-        const shouldPrepare =
-          isProjectFile({ root, file }) || isCatalogFile({ root, file })
-        return shouldPrepare ? schedule() : undefined
-      }
+    watchChange(file) {
+      const shouldPrepare =
+        isProjectFile({ root, file }) || isCatalogFile({ root, file })
+      return shouldPrepare ? schedule() : undefined
     },
     closeServer() {
       return pendingPreparation

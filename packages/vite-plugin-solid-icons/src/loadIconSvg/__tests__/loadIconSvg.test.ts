@@ -117,6 +117,8 @@ const ODD_SET = {
   height: 24,
   icons: {
     real: { body: '<path d="M0 0"/>' },
+    // An icon wider than tall.
+    wide: { body: '<path d="M0 0"/>', width: 120, height: 24 },
     constructor: { body: '<path d="M1 1"/>' },
     bodiless: {},
     // A valid body that @iconify/utils cannot draw.
@@ -619,6 +621,15 @@ describe('loadIconSvg with customizeIcon', () => {
 
     assert.match(square.svg, /^<svg width="1\.2em" height="1\.2em" /u)
     assert.match(proportional.svg, /^<svg height="1\.2em" width="6em" /u)
+  })
+
+  it('keeps the proportions of an installed icon wider than tall', async context => {
+    const { svg } = await loadOdd({
+      root: await oddRoot(context),
+      name: 'wide'
+    })
+
+    assert.match(svg, /^<svg [^>]*width="6em" height="1\.2em"/u)
   })
 
   it('names an attribute that the customizer cannot set', async context => {

@@ -422,8 +422,8 @@ changes a package runs these suites ([CI coverage](docs/development.md#ci)):
 
 | Suite                           | What runs                                 |
 | ------------------------------- | ----------------------------------------- |
-| Tooling package                 | 471 tests                                 |
-| Runtime package                 | 1,061 tests in 107 files                  |
+| Tooling package                 | 483 tests                                 |
+| Runtime package                 | 1,067 tests in 108 files                  |
 | Icons plugin                    | 198 tests                                 |
 | Installed application scenarios | 17 applications                           |
 | Boilerplate app                 | 187 Vitest tests and 326 Playwright cases |
@@ -437,7 +437,7 @@ run every suite.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/verified-dark.webp" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/verified-light.webp" />
-  <img src="docs/assets/readme/verified-light.webp" alt="A pull request that changes a package runs 1,248 Vitest tests and 320 E2E cases, each release installs the packed tarballs, and npm gets signed provenance." width="800" />
+  <img src="docs/assets/readme/verified-light.webp" alt="A pull request that changes a package runs 1,254 Vitest tests and 320 E2E cases, each release installs the packed tarballs, and npm gets signed provenance." width="800" />
 </picture>
 
 You can also check where a version came from. The release workflow publishes

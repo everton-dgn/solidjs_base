@@ -4,6 +4,8 @@ import { promisify } from 'node:util'
 
 import { parseJson, readFields } from '../release/mergePullRequest/json.ts'
 
+type ApiRequest = { route: string; shouldPaginate?: boolean }
+
 const run = promisify(execFile)
 const MAX_RESPONSE_BYTES = 33_554_432
 export function environment(key: string): string {
@@ -14,10 +16,7 @@ export function environment(key: string): string {
 export async function api({
   route,
   shouldPaginate = false
-}: {
-  route: string
-  shouldPaginate?: boolean
-}): Promise<unknown> {
+}: ApiRequest): Promise<unknown> {
   const args = ['api', `repos/${environment('GITHUB_REPOSITORY')}/${route}`]
   if (shouldPaginate) args.push('--paginate', '--slurp')
   const { stdout } = await run('gh', args, { maxBuffer: MAX_RESPONSE_BYTES })

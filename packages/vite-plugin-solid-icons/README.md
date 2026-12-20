@@ -319,7 +319,7 @@ breaking changes.
 
 ## How it is tested
 
-Every pull request that changes the code of a package runs the 198 tests of the
+Every pull request that changes the code of a package runs the 199 tests of the
 plugin, in 24 files, and the test of its packed tarball
 ([CI coverage](https://github.com/everton-dgn/solidjs_base/blob/main/docs/development.md#ci)).
 They build apps or start a dev server with Vite+ and the Solid plugin in

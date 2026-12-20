@@ -1,3 +1,4 @@
+import { collapseLeadingSlashes } from '../helpers/collapseLeadingSlashes/index.ts'
 import { resolvePageHref } from '../helpers/resolvePageHref/index.ts'
 import {
   deLocalizeUrl,
@@ -24,7 +25,7 @@ export function isAbsoluteHref(href: string): boolean {
 
 export function localizeHref({ href, locale }: LocalizeHrefOptions): string {
   if (!href.startsWith('/') || isAbsoluteHref(href)) return href
-  return localizeRuntimeHref(href, { locale })
+  return collapseLeadingSlashes(localizeRuntimeHref(href, { locale }))
 }
 
 export function delocalizePathname(pathname: string): string {

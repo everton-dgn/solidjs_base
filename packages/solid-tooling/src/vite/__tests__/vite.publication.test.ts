@@ -26,7 +26,7 @@ it('refuses full publication without llms and static Markdown before loading plu
           securityHeaders: SECURITY_HEADERS,
           seo
         }),
-      /seo.llmsFull requires seo.llms and seo.markdown.static/u
+      /defineSolidApp: seo.llmsFull requires seo.llms and seo.markdown.static/u
     )
   }
 })
@@ -121,11 +121,13 @@ it('refuses incompatible JavaScript options before creating static plugins', () 
     )
   }
   assert.throws(
+    // @ts-expect-error The type of a static output asks for sitemap.static.
     () => defineSolidApp({ ...options, seo: { sitemap: true } }),
     /requires seo.sitemap.static/u
   )
   for (const markdown of [{}, { static: false }]) {
     assert.throws(
+      // @ts-expect-error The type of a static output asks for markdown.static.
       () => defineSolidApp({ ...options, seo: { markdown } }),
       /requires seo.markdown.static/u
     )

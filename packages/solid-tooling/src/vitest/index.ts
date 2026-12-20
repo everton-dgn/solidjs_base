@@ -63,6 +63,7 @@ export function solidTest({
   root,
   language,
   seo,
+  output,
   plugins,
   sourcePackages: packages = SOURCE_PACKAGES,
   domUrl = defaultDomUrl(root),
@@ -104,7 +105,7 @@ export function solidTest({
       {
         plugins: [
           nodeStubs(localeSource({ root, language })),
-          localeModule({ root, language }),
+          localeModule({ root, language, output }),
           seoModule({ root, mode: 'test', seo }),
           sourcePackages({ root, packages }),
           nodeJsxBuilds()

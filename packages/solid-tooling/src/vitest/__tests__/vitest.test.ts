@@ -46,6 +46,7 @@ process.stdout.write(JSON.stringify({
   sharesPlugins: dom.plugins[0] === browser.plugins[0],
   setupFiles: browser.test.setupFiles,
   paraglide: browser.resolve?.alias[0].replacement ?? null,
+  redirects: node.plugins.find(plugin => plugin.name === 'solid-app:locale').load('\\0solid-app:locale-request').includes('export { shouldRedirect,'),
   env: config.env,
   domUrl: dom.test.environmentOptions.happyDOM.url,
   locale: browser.test.browser.provider.options.contextOptions.locale
@@ -156,6 +157,7 @@ const summarySchema = v.object({
   sharesPlugins: v.boolean(),
   setupFiles: v.array(v.string()),
   paraglide: v.nullable(v.string()),
+  redirects: v.boolean(),
   env: v.record(v.string(), v.string()),
   domUrl: v.string(),
   locale: v.string()
@@ -383,6 +385,14 @@ it('maps the Paraglide modules to the application folder', async context => {
   const root = await createRoot(context)
   const summary = await readSummary({ root })
   assert.equal(summary.paraglide, `${path.join(root, 'paraglide')}/`)
+})
+
+it('asks for no locale redirect in the tests of a static output', async context => {
+  const root = await createRoot(context)
+  const server = await readSummary({ root })
+  assert.equal(server.redirects, true)
+  const files = await readSummary({ root, options: { output: 'static' } })
+  assert.equal(files.redirects, false)
 })
 
 it('adds no Paraglide setup or alias without the Paraglide settings', async context => {

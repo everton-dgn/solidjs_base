@@ -15,8 +15,8 @@ import { markdownPath } from '#solid-runtime/seo/markdownRoute/index.ts'
 
 import type { MarkdownOptions } from '../../types.ts'
 import { convertHtml } from '../convertHtml/index.ts'
-import type { createMarkdownResponses } from '../markdownResponses/index.ts'
-import type { createMarkdownRouting } from '../markdownRouting/index.ts'
+import type { createMarkdownResponses } from '../createMarkdownResponses/index.ts'
+import type { createMarkdownRouting } from '../createMarkdownRouting/index.ts'
 
 type RenderOptions = {
   event: RequestEvent

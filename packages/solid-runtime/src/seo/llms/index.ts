@@ -9,6 +9,7 @@ import { logServerFailure } from '#solid-runtime/infra/server/logServerFailure/i
 import { readPublicationPhase } from '#solid-runtime/infra/server/readPublicationPhase/index.ts'
 
 import { isMarkdownRoute, markdownPath } from '../markdownRoute/index.ts'
+import { siteCacheControl } from '../siteCacheControl/index.ts'
 import { buildLlmsText } from './helpers/buildLlmsText/index.ts'
 import { collectLlmsPages } from './helpers/collectLlmsPages/index.ts'
 import { memoizeOnce } from './helpers/memoizeOnce/index.ts'
@@ -16,9 +17,6 @@ import type { LlmsPage, LlmsOptions } from './types.ts'
 
 type LocalizedPage = { page: LlmsPage; hasStaticMarkdown: boolean }
 
-const SITE_CACHE_CONTROL = import.meta.env.PROD
-  ? 'public, max-age=0, s-maxage=3600, stale-if-error=86400'
-  : 'no-store'
 const ROUTE_PARAMETER = /[:*]/u
 
 function missingArtifact(): Response {
@@ -38,7 +36,7 @@ export function createLlms({
   notes: LLMS_NOTES = [],
   pages: LLMS_USE_CASES = [],
   fullPage: LLMS_FULL_PAGE,
-  cacheControl = SITE_CACHE_CONTROL
+  cacheControl = siteCacheControl()
 }: LlmsOptions): () => Promise<Response> {
   const resolveSiteUrl = (path: string) => new URL(path, SITE.url).href
   if (llms.hasLlmsFull && !LLMS_FULL_PAGE) {

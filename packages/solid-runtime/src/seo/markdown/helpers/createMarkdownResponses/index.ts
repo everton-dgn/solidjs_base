@@ -12,7 +12,7 @@ import { LLMS_DESCRIBEDBY_LINK } from '#solid-runtime/infra/server/publication/p
 import { publicErrorMessage } from '#solid-runtime/infra/server/publicErrors/index.ts'
 
 import type { MarkdownOptions } from '../../types.ts'
-import { createUncachedResponse } from '../uncachedResponse/index.ts'
+import { createUncachedResponse } from '../createUncachedResponse/index.ts'
 
 type NormalizeOptions = { response: Response; request: Request }
 type TextOptions = {

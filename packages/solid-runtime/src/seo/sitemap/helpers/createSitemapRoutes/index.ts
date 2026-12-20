@@ -6,7 +6,7 @@ import { validatePublicationTimeout } from '#solid-runtime/infra/server/publicat
 import { readPublicationPhase } from '#solid-runtime/infra/server/readPublicationPhase/index.ts'
 
 import type { SitemapContext } from '../../types.ts'
-import { createSitemapContext } from '../readSitemapContext/index.ts'
+import { createSitemapContext } from '../createSitemapContext/index.ts'
 import { errorResponse } from '../sitemapService/helpers/sitemapResponse/index.ts'
 import {
   buildSitemapIndexResponse,

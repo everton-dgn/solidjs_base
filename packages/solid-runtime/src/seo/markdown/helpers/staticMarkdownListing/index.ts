@@ -14,7 +14,7 @@ import {
 import { MARKDOWN_PRERENDER_PATH } from '../../constants.ts'
 import type { MarkdownOptions } from '../../types.ts'
 import { collectStaticMarkdownPages } from '../collectStaticMarkdownPages/index.ts'
-import { createUncachedResponse } from '../uncachedResponse/index.ts'
+import { createUncachedResponse } from '../createUncachedResponse/index.ts'
 
 type ListingOptions = Pick<
   MarkdownOptions,

@@ -316,18 +316,21 @@ describe('limits before the source', () => {
     { part: 'BAD' },
     { part: 'a/b' },
     { part: 'x'.repeat(SITEMAP_LOC_LIMIT + 1) }
-  ])('rejects an invalid ID before admission and the source', async ({ part }) => {
-    const controller = useController({ total: 1, sitemap: 1, outputs: 1 })
-    const readPartition = vi.fn<SitemapPartitionSource['readPartition']>()
-    const response = await buildSitemapPartResponse({
-      ...partOptions,
-      part,
-      sources: [source({ readPartition })]
-    })
-    expect(response.status).toBe(HTTP_NOT_FOUND)
-    expect(readPartition).not.toHaveBeenCalled()
-    expect(controller.getMetrics().rejected).toBe(0)
-  })
+  ])(
+    'rejects an invalid ID before admission and the source',
+    async ({ part }) => {
+      const controller = useController({ total: 1, sitemap: 1, outputs: 1 })
+      const readPartition = vi.fn<SitemapPartitionSource['readPartition']>()
+      const response = await buildSitemapPartResponse({
+        ...partOptions,
+        part,
+        sources: [source({ readPartition })]
+      })
+      expect(response.status).toBe(HTTP_NOT_FOUND)
+      expect(readPartition).not.toHaveBeenCalled()
+      expect(controller.getMetrics().rejected).toBe(0)
+    }
+  )
 
   it('does not take a slot to answer 404 without a registered source', async () => {
     const controller = useController({ total: 1, sitemap: 1, outputs: 1 })

@@ -211,7 +211,7 @@
       "solid": "./src/seo/sitemap/source-types.ts"
     },
     "./seo/sitemap-routes": {
-      "solid": "./src/seo/sitemap/helpers/sitemapRoutes/index.ts"
+      "solid": "./src/seo/sitemap/helpers/createSitemapRoutes/index.ts"
     },
     "./server/publication-protocol": {
       "types": "./src/infra/server/publication/protocol.d.ts",

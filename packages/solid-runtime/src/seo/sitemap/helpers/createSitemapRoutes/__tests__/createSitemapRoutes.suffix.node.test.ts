@@ -18,7 +18,7 @@ const { readSitemapContext, buildSitemapPartResponse } = vi.hoisted(() => ({
   )
 }))
 
-vi.mock(import('../../readSitemapContext/index.ts'), () => ({
+vi.mock(import('../../createSitemapContext/index.ts'), () => ({
   createSitemapContext: () => readSitemapContext
 }))
 vi.mock(import('../../sitemapService/index.ts'), () => ({

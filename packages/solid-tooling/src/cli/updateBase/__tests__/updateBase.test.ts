@@ -344,6 +344,28 @@ test('accepts an override that refers to a dependency of the release', async t =
   assert.match(await sandbox.read('package.json'), /"\$@solidjs\/web"/u)
 })
 
+test('keeps a dependency equal to its override, as npm requires', async t => {
+  const range = '^2.0.4'
+  const sandbox = await prepare(t, {
+    manifest: {
+      ...UPDATED,
+      dependencies: { ...UPDATED.dependencies, 'solid-js': range },
+      overrides: { ...UPDATED.overrides, 'solid-js': range }
+    },
+    installed: ALIGNED
+  })
+  const { code, stdout } = await sandbox.run()
+  assert.equal(code, 0, stdout)
+  assert.equal(
+    await sandbox.read('package.json'),
+    formatted({
+      ...UPDATED,
+      dependencies: { ...UPDATED.dependencies, 'solid-js': '2.0.5' },
+      overrides: { ...UPDATED.overrides, 'solid-js': '2.0.5' }
+    })
+  )
+})
+
 test('ignores a local package that has no version', async t => {
   const local = { '@acme/ui': 'file:../ui' }
   const sandbox = await prepare(t, {

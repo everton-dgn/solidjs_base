@@ -29,6 +29,7 @@ type DeclarationRequest = {
   current: string | undefined
 }
 type BlockedDeclaration = { file: string; declaration: Declaration }
+type DependencyInput = DeclarationInput & { overridden: Set<string> }
 type VersionPair = { spec: string; target: string }
 type Patch = { file: string; patch: string; versions: Versions }
 
@@ -102,8 +103,9 @@ function describeSelector({ file, declaration }: BlockedDeclaration): string {
 function planDependencies({
   files,
   installed,
-  targets
-}: DeclarationInput): UpdatePlan {
+  targets,
+  overridden
+}: DependencyInput): UpdatePlan {
   const plan: UpdatePlan = { changes: [], outdated: [], blockers: [] }
   const outdated = new Set<string>()
   for (const { file, dependencies } of files) {
@@ -113,7 +115,9 @@ function planDependencies({
       if (target === undefined) continue
       const current = installed.get(name)
       if (current !== versionOf(target)) outdated.add(name)
-      if (isAligned({ declaration, target, current })) continue
+      // npm refuses a dependency and an override of a package that differ.
+      const isPaired = overridden.has(name) && isReplaceable({ spec, target })
+      if (!isPaired && isAligned({ declaration, target, current })) continue
       if (!isReplaceable({ spec, target })) {
         plan.blockers.push(describeBlocked({ file, declaration }))
       } else if (spec !== target) {
@@ -240,8 +244,13 @@ function testedVersions({
 export function planUpdate(input: PlanInput): UpdatePlan {
   const { release, files, installed } = input
   const targets = testedVersions(release)
-  const dependencies = planDependencies({ files, installed, targets })
   const overrides = planOverrides({ files, targets })
+  const dependencies = planDependencies({
+    files,
+    installed,
+    targets,
+    overridden: new Set(overrides.changes.map(({ name }) => name))
+  })
   const changes = [...dependencies.changes, ...overrides.changes]
   const { outdated } = dependencies
   if (changes.length + outdated.length === 0) {

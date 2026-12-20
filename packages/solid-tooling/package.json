@@ -90,6 +90,18 @@
     "test": "vp run test-rules",
     "test:tarball": "vp run test-tarball"
   },
+  "solidBase": {
+    "schema": 1,
+    "dependencies": {
+      "@inlang/plugin-message-format": "4.6.4"
+    },
+    "overrides": {
+      "@solidjs/compiler": "2.0.4",
+      "@solidjs/signals": "2.0.5",
+      "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+      "vitest": "5.1.2"
+    }
+  },
   "dependencies": {
     "@commitlint/config-conventional": "21.3.0",
     "eslint-plugin-solid": "0.20.1",

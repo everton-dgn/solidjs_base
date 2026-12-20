@@ -63,6 +63,7 @@ import {
 } from '../server-errors.ts'
 import { checkStaticOutput } from '../static-output-scenario.ts'
 import { smokeTheme } from '../theme-smoke.ts'
+import { checkUpdateBase } from '../update-base-scenario.ts'
 import { readPinned } from '../workspace-versions.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '../../../../..')
@@ -709,6 +710,9 @@ for (const scenario of SCENARIOS) {
           ]
         })
         await checkDiagnostics({ app, deadline })
+        if (linker === 'isolated') {
+          await checkUpdateBase({ app, deadline, run })
+        }
         mutateLocaleStandIn({ app, mutation: MUTATION })
         if (scenario === 'ssr-i18n') {
           // Keep the shared fixture App unchanged while adopting the catalog ID convention.

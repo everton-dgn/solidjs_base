@@ -122,6 +122,10 @@ export function createTasks({
       command: `${toolCommand('doctor')} --root ${quote(root)} --preset ${quote(doctorPreset({ icons, tasks, i18nPlugin }))}`,
       cache: false
     },
+    'update-base': {
+      command: `${toolCommand('update-base')} --root ${quote(root)}`,
+      cache: false
+    },
     ...Object.fromEntries(
       TOOL_NAMES.map(name => [
         name,

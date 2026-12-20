@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util'
 
 import { runAgents } from './agents/runAgents/index.ts'
 import { runDoctor } from './doctor/runDoctor/index.ts'
+import { updateBase } from './updateBase/index.ts'
 
 type Tool = { runtime: string; entry: () => string }
 const CLI_ARGUMENT_OFFSET = 2
@@ -58,6 +59,20 @@ if (name === 'agents') {
     root: applicationRoot(values.root),
     preset: values.preset,
     isJson: values.json === true
+  })
+} else if (name === 'update-base') {
+  const { values } = parseArgs({
+    args,
+    options: {
+      root: { type: 'string' },
+      to: { type: 'string' },
+      'dry-run': { type: 'boolean' }
+    }
+  })
+  process.exitCode = await updateBase({
+    root: applicationRoot(values.root),
+    target: values.to,
+    isDryRun: values['dry-run'] === true
   })
 } else {
   const tool = Object.hasOwn(TOOLS, name) ? TOOLS[name] : undefined

@@ -352,7 +352,7 @@ Every pull request that changes the code of a package runs these checks, and a
 release runs them again before it publishes, except those of the boilerplate app
 ([CI coverage](https://github.com/everton-dgn/solidjs_base/blob/main/docs/development.md#ci)):
 
-- 483 tests of the presets, rules and tasks, in 53 files, against fixtures in
+- 493 tests of the presets, rules and tasks, in 53 files, against fixtures in
   temporary folders.
 - A tarball test, which packs the package and installs it in a copy of the
   [lint consumer fixture](https://github.com/everton-dgn/solidjs_base/blob/main/fixtures/consumer/package.json)

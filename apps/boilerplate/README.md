@@ -72,7 +72,8 @@ from two sections. The absolute URLs come from `VITE_SITE_URL` in the versioned
 deployment. To repeat the run, start the production preview as in
 [Running it](#running-it) and send the same requests to its port.
 
-Three Playwright areas check this behavior. [SeoIndexes](src/tests/pages/SeoIndexes) reads `llms.txt` from the `e2e` build
+Three Playwright areas check this behavior.
+[SeoIndexes](src/tests/pages/SeoIndexes) reads `llms.txt` from the `e2e` build
 and expects the summary, the language note and a Markdown link for the home,
 about, contact and privacy pages, and [Markdown](src/tests/pages/Markdown)
 checks the negotiation on a fixture page.
@@ -123,8 +124,8 @@ routes of `src/tests/fixtures/e2e/routes/` and uses a fixture middleware entry;
 `vite.config.ts` passes both in its `e2e` option, which the preset applies only
 to that build. The `/ui-kit` route and the server error scenarios live there.
 The Tests column names the Playwright areas, folders of `src/tests/pages/`, that
-cover each part. "(production)" marks cases of the production suite, and "(partly production)" an
-area with cases in both suites.
+cover each part. "(production)" marks cases of the production suite, and
+"(partly production)" an area with cases in both suites.
 
 | Part              | What the app shows                                                                                                                                                    | Tests                                                                                                                                                                                                               | Guide                                                                   |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |

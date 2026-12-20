@@ -309,7 +309,7 @@ export async function doctor({ root, preset }: DoctorInput): Promise<Report> {
       checks.push({
         package: name,
         source: owner.file,
-        file: path.join(workspaceRoot, 'package.json'),
+        file: peer ? path.join(workspaceRoot, 'package.json') : overridesFile,
         id: peer ? 'peer-version' : 'compiler-version',
         status: satisfies({ version, range }) ? 'ok' : 'error',
         expected: range,

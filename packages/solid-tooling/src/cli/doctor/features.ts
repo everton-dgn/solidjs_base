@@ -7,6 +7,7 @@ import * as v from 'valibot'
 import { importRequests } from '../../import-requests.ts'
 import type { Check, Preset } from './types.ts'
 
+const SOURCES = 'src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'
 const strings = v.array(v.string())
 const presetSchema = v.object({
   isI18nDisabled: v.boolean(),
@@ -79,8 +80,8 @@ async function iconChecks({
     // Without local catalog metadata, unknown names may refer to local folders.
   }
   const seen = new Set(preset.folders)
-  for await (const source of glob('src/**/*.{ts,tsx,js,jsx}', { cwd: root })) {
-    if (source.endsWith('.d.ts')) continue
+  for await (const source of glob(SOURCES, { cwd: root })) {
+    if (/\.d\.[cm]?ts$/u.test(source)) continue
     const absolute = path.join(root, source)
     let contents: string
     try {

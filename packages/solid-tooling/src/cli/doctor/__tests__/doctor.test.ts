@@ -178,26 +178,39 @@ for (const { lockfile, overrides } of [
     await write({
       file: path.join(root, 'package.json'),
       value: JSON.stringify({
-        dependencies: { 'solid-js': '2.0.5', '@solidjs/web': '2.0.4' }
+        dependencies: { 'solid-js': '2.0.5', '@solidjs/web': '2.0.4' },
+        devDependencies: { '@solidjs/vite-plugin': '3.0.1' }
       })
     })
-    for (const [name, version] of [
-      ['solid-js', '2.0.5'],
-      ['@solidjs/web', '2.0.4']
+    for (const installed of [
+      { name: 'solid-js', version: '2.0.5' },
+      { name: '@solidjs/web', version: '2.0.4' },
+      { name: '@solidjs/compiler', version: '2.0.3' },
+      {
+        name: '@solidjs/vite-plugin',
+        version: '3.0.1',
+        dependencies: { '@solidjs/compiler': '2.0.4' }
+      }
     ]) {
       await write({
-        file: path.join(root, 'node_modules', name ?? '', 'package.json'),
-        value: JSON.stringify({ name, version })
+        file: path.join(root, 'node_modules', installed.name, 'package.json'),
+        value: JSON.stringify(installed)
       })
     }
     const report = await doctor({ root })
     assert.equal(report.workspaceRoot, workspace)
     const misaligned = report.checks.filter(
-      item => item.id === 'solid-family-version' && item.status === 'error'
+      item =>
+        ['solid-family-version', 'compiler-version'].includes(item.id) &&
+        item.status === 'error'
     )
     assert.deepEqual(
-      misaligned.map(item => item.file),
-      [path.join(workspace, overrides)]
+      new Set(misaligned.map(item => item.id)),
+      new Set(['solid-family-version', 'compiler-version'])
+    )
+    assert.deepEqual(
+      new Set(misaligned.map(item => item.file)),
+      new Set([path.join(workspace, overrides)])
     )
   })
 }
@@ -225,7 +238,7 @@ test('classifies optional features from the preset and application files', async
   }
   await write({
     file: path.join(root, 'node_modules/@iconify/json/collections.json'),
-    value: '{"mdi":{},"solar":{},"ph":{},"tabler":{}}'
+    value: '{"mdi":{},"solar":{},"ph":{},"tabler":{},"lucide":{}}'
   })
   await write({
     file: path.join(root, 'node_modules/@iconify/json/json/mdi.json'),
@@ -241,6 +254,10 @@ test('classifies optional features from the preset and application files', async
     value:
       "export { default } from 'icon:ph/house'\nexport const load = () => import('icon:tabler/home')"
   })
+  await write({
+    file: path.join(root, 'src/server.mts'),
+    value: "import Server from 'icon:lucide/server'"
+  })
   const unreadable = path.join(root, 'src/unreadable.ts')
   await write({ file: unreadable, value: '' })
   await chmod(unreadable, 0)
@@ -253,7 +270,12 @@ test('classifies optional features from the preset and application files', async
   const warnings = report.checks.filter(item => item.id === 'icon-collection')
   assert.deepEqual(
     new Set(warnings.map(item => item.package)),
-    new Set(['@iconify-json/ph', '@iconify-json/solar', '@iconify-json/tabler'])
+    new Set([
+      '@iconify-json/lucide',
+      '@iconify-json/ph',
+      '@iconify-json/solar',
+      '@iconify-json/tabler'
+    ])
   )
   assert.ok(report.checks.every(item => item.id !== 'i18n-dependency'))
   const unknown = await doctor({ root })

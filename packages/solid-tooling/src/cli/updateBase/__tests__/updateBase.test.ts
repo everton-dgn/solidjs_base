@@ -176,7 +176,10 @@ test('runs again after an installation that failed', async t => {
   assert.match(again.stdout, /No declaration changes/u)
   const aligned = await sandbox.run()
   assert.equal(aligned.code, 0)
-  assert.match(aligned.stdout, /already uses Solid Base 0\.13\.0/u)
+  assert.match(
+    aligned.stdout,
+    /already has the versions of Solid Base 0\.13\.0/u
+  )
   const calls = await sandbox.calls()
   assert.deepEqual(
     calls.map(call => call.split(' ')[0]),
@@ -247,6 +250,61 @@ test('updates the overrides that pnpm reads from its own file', async t => {
   )
 })
 
+test('reads the overrides of every section that a package manager reads', async t => {
+  const { overrides, ...manifest } = MANIFEST
+  const { overrides: expected, ...updated } = UPDATED
+  for (const wrap of [
+    (versions: Json) => ({ pnpm: { overrides: versions } }),
+    (versions: Json) => ({ resolutions: versions })
+  ]) {
+    const sandbox = await prepare(t, {
+      manifest: { ...manifest, ...wrap(overrides) }
+    })
+    const { code, stdout } = await sandbox.run()
+    assert.equal(code, 0, stdout)
+    assert.equal(
+      await sandbox.read('package.json'),
+      formatted({ ...updated, ...wrap(expected) })
+    )
+  }
+})
+
+test('reads a pnpm block with a comment and refuses the one it cannot read', async t => {
+  const { overrides, ...manifest } = MANIFEST
+  const commented = pnpmFile(overrides).replace(
+    'overrides:',
+    'overrides: # pins'
+  )
+  const sandbox = await prepare(t, {
+    manifest,
+    files: { 'pnpm-workspace.yaml': commented }
+  })
+  const { code, stdout } = await sandbox.run()
+  assert.equal(code, 0, stdout)
+  assert.match(
+    await sandbox.read('pnpm-workspace.yaml'),
+    /^overrides: # pins\n.*'@solidjs\/compiler': '2\.0\.4'/su
+  )
+  const inline = await prepare(t, {
+    manifest,
+    files: { 'pnpm-workspace.yaml': 'overrides: { vitest: 5.1.0 }\n' }
+  })
+  const refused = await inline.run()
+  assert.equal(refused.code, 1)
+  assert.match(refused.stderr, /write overrides with one entry per line/u)
+  await assertUntouched(inline, manifest)
+})
+
+test('says that only the peer check failed when npm already installed the versions', async t => {
+  const sandbox = await prepare(t, { files: { 'package-lock.json': '{}' } })
+  const { code, stdout } = await sandbox.run({ env: { PEERS_FAIL: '1' } })
+  assert.equal(code, 1)
+  assert.match(stdout, /new versions are installed, but the last installation/u)
+  assert.doesNotMatch(stdout, /the installation does not/u)
+  const again = await sandbox.run()
+  assert.match(again.stdout, /If the last installation failed, run vp install/u)
+})
+
 const BLOCKED: Record<string, Setup & { message: RegExp }> = {
   'a catalog declaration': {
     manifest: {
@@ -269,6 +327,60 @@ const BLOCKED: Record<string, Setup & { message: RegExp }> = {
     },
     message:
       /patch of @mdream\/js@2\.2\.0 does not apply to @mdream\/js 2\.3\.0/u
+  },
+  'a patch of a peer in the version that is installed': {
+    manifest: {
+      ...MANIFEST,
+      patchedDependencies: { '@solidjs/web@2.0.4': 'patches/web.patch' }
+    },
+    message: /patch of @solidjs\/web@2\.0\.4 does not apply/u
+  },
+  'a patch of an overridden package': {
+    manifest: {
+      ...MANIFEST,
+      patchedDependencies: { '@solidjs/signals@2.0.4': 'patches/signals.patch' }
+    },
+    message: /patch of @solidjs\/signals@2\.0\.4 does not apply/u
+  },
+  'a patch of the package behind an alias': {
+    manifest: {
+      ...MANIFEST,
+      patchedDependencies: {
+        '@voidzero-dev/vite-plus-core@8.3.0': 'patches/core.patch'
+      }
+    },
+    message: /patch of @voidzero-dev\/vite-plus-core@8\.3\.0 does not apply/u
+  },
+  'a package from a relative folder': {
+    manifest: {
+      ...MANIFEST,
+      devDependencies: {
+        ...MANIFEST.devDependencies,
+        [TOOLING]: '../solid-tooling'
+      }
+    },
+    message: /solid-tooling is declared as \.\.\/solid-tooling/u
+  },
+  'a package from a GitHub shorthand': {
+    manifest: {
+      ...MANIFEST,
+      dependencies: {
+        ...MANIFEST.dependencies,
+        'solid-js': 'vendor/solid#next'
+      }
+    },
+    message: /solid-js is declared as vendor\/solid#next/u
+  },
+  'an override that selects a version': {
+    manifest: { ...MANIFEST, overrides: { ...OVERRIDES, 'vitest@5': '5.1.0' } },
+    message: /override vitest@5 applies to some installations of vitest/u
+  },
+  'an override below another package': {
+    manifest: {
+      ...MANIFEST,
+      overrides: { ...OVERRIDES, parent: { vitest: '5.1.0' } }
+    },
+    message: /override parent>vitest applies to some installations of vitest/u
   },
   'a workspace': {
     manifest: { ...MANIFEST, workspaces: ['apps/*'] },

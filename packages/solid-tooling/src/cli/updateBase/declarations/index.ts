@@ -6,7 +6,7 @@ import * as v from 'valibot'
 import type { Change, Declaration, DeclarationFile } from '../types.ts'
 import { UpdateError } from '../UpdateError/index.ts'
 
-type Block = { text: string; block: string }
+type Block = { file: string; text: string; block: string }
 type Replacement = { text: string; changes: Change[] }
 
 const PNPM_FILE = 'pnpm-workspace.yaml'
@@ -16,12 +16,19 @@ const ENTRY =
 const stringMap = v.record(v.string(), v.string())
 const versionsSchema = v.optional(stringMap, {})
 const anyMap = v.record(v.string(), v.unknown())
+const overridesSchema = v.optional(anyMap, {})
+const pnpmSchema = v.object({
+  overrides: overridesSchema,
+  patchedDependencies: versionsSchema
+})
 const manifestSchema = v.object({
   dependencies: versionsSchema,
   devDependencies: versionsSchema,
   optionalDependencies: versionsSchema,
-  overrides: v.optional(anyMap, {}),
+  overrides: overridesSchema,
+  resolutions: overridesSchema,
   patchedDependencies: versionsSchema,
+  pnpm: v.optional(pnpmSchema, {}),
   workspaces: v.optional(v.unknown())
 })
 
@@ -43,12 +50,40 @@ function toDeclarations(versions: Record<string, unknown>): Declaration[] {
   }))
 }
 
+// npm nests the overrides that apply below a package. They take the name that
+// pnpm gives them, "parent>name".
+function toOverrides(versions: Record<string, unknown>): Declaration[] {
+  const overrides: Declaration[] = []
+  for (const [name, spec] of Object.entries(versions)) {
+    const nested = v.safeParse(anyMap, spec)
+    if (!nested.success) {
+      overrides.push(...toDeclarations({ [name]: spec }))
+      continue
+    }
+    for (const child of toOverrides(nested.output)) {
+      const isOwnVersion = child.name === '.'
+      overrides.push({
+        name: isOwnVersion ? name : `${name}>${child.name}`,
+        spec: isOwnVersion ? undefined : child.spec
+      })
+    }
+  }
+  return overrides
+}
+
 // pnpm keeps the overrides and the patches of an application in plain blocks
 // of one entry per line, which need no YAML parser.
-function readBlock({ text, block }: Block): Declaration[] {
+function readBlock({ file, text, block }: Block): Declaration[] {
   const lines = text.split('\n')
-  const start = lines.findIndex(line => line.trimEnd() === `${block}:`)
+  const start = lines.findIndex(line => line.startsWith(`${block}:`))
   if (start === -1) return []
+  const value = (lines[start] ?? '').slice(block.length + 1)
+  if (/^\s*\{\s*\}\s*$/u.test(value)) return []
+  if (!/^\s*(?:#.*)?$/u.test(value)) {
+    throw new UpdateError(
+      `${file}: write ${block} with one entry per line, which is the form this command reads.`
+    )
+  }
   const rest = lines.slice(start + 1)
   const end = rest.findIndex(line => /^[^\s#]/u.test(line))
   const body = rest.slice(0, end === -1 ? undefined : end).join('\n')
@@ -75,8 +110,15 @@ export async function readManifest(file: string): Promise<DeclarationFile> {
       ...output.devDependencies,
       ...output.dependencies
     }),
-    overrides: toDeclarations(output.overrides),
-    patches: Object.keys(output.patchedDependencies),
+    overrides: [
+      ...toOverrides(output.resolutions),
+      ...toOverrides(output.pnpm.overrides),
+      ...toOverrides(output.overrides)
+    ],
+    patches: Object.keys({
+      ...output.pnpm.patchedDependencies,
+      ...output.patchedDependencies
+    }),
     isWorkspace: output.workspaces !== undefined
   }
 }
@@ -87,12 +129,12 @@ export async function readPnpmFile(
   const file = path.join(dir, PNPM_FILE)
   const text = await readOptional(file)
   if (text === undefined) return undefined
-  const patches = readBlock({ text, block: 'patchedDependencies' })
+  const patches = readBlock({ file, text, block: 'patchedDependencies' })
   return {
     file,
     text,
     dependencies: [],
-    overrides: readBlock({ text, block: 'overrides' }),
+    overrides: readBlock({ file, text, block: 'overrides' }),
     patches: patches.map(({ name }) => name),
     isWorkspace: /^packages:/mu.test(text)
   }

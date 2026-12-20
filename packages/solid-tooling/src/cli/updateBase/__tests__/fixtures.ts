@@ -48,6 +48,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 fs.appendFileSync(process.env.SANDBOX + '/calls', 'vp ' + process.argv.slice(2).join(' ') + '\\n')
 if (process.env.INSTALL_FAILS) process.exit(1)
+if (process.env.PEERS_FAIL && !process.argv.includes('--legacy-peer-deps')) process.exit(1)
 const { dependencies, devDependencies } = JSON.parse(fs.readFileSync('package.json', 'utf8'))
 for (const [name, spec] of Object.entries({ ...dependencies, ...devDependencies })) {
   const dir = path.join('node_modules', name)

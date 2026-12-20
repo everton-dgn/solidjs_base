@@ -1,4 +1,4 @@
-import { isOlder, satisfies } from '../../semver.ts'
+import { isOlder, isRange, satisfies } from '../../semver.ts'
 import { ICONS, RUNTIME, TOOLING } from '../constants.ts'
 import type {
   Change,
@@ -21,6 +21,8 @@ type PlanInput = {
 type DeclarationInput = Pick<PlanInput, 'files' | 'installed'> & {
   targets: Versions
 }
+type PatchedRelease = Pick<PlanInput, 'release'> & { targets: Versions }
+type EnvironmentInput = PlanInput & PatchedRelease
 type DeclarationRequest = {
   declaration: Declaration
   target: string
@@ -44,10 +46,22 @@ function versionOf(spec: string): string {
   return spec.startsWith(ALIAS) ? spec.slice(spec.lastIndexOf('@') + 1) : spec
 }
 
+// The package of an alias, whose name is the one that a patch carries.
+function aliasedName(spec: string): string {
+  return spec.slice(ALIAS.length, spec.lastIndexOf('@'))
+}
+
+// The package that an override such as "parent>vitest@5" selects.
+function selectedName(name: string): string {
+  const last = name.slice(name.lastIndexOf('>') + 1)
+  const separator = last.lastIndexOf('@')
+  return separator > 0 ? last.slice(0, separator) : last
+}
+
 // A range of the registry, which the command can replace by a version. A
 // catalog, a workspace, a file or a Git address has its version elsewhere.
 function isReplaceable(spec: string): boolean {
-  return spec.startsWith(ALIAS) || /^[\d^~><=*v\sx.|-]/u.test(spec)
+  return spec.startsWith(ALIAS) || isRange(spec)
 }
 
 function acceptsTarget({ declaration, target }: DeclarationRequest): boolean {
@@ -70,6 +84,11 @@ function describeBlocked({ file, declaration }: BlockedDeclaration): string {
   return spec === undefined
     ? `${file}: the override of ${name} has rules of its own. Write the version there.`
     : `${file}: ${name} is declared as ${spec}, which has its version elsewhere. Change it there.`
+}
+
+function describeSelector({ file, declaration }: BlockedDeclaration): string {
+  const { name } = declaration
+  return `${file}: the override ${name} applies to some installations of ${selectedName(name)}. Write the version there.`
 }
 
 function planDependencies({
@@ -105,10 +124,13 @@ function planOverrides({
   for (const { file, overrides } of files) {
     for (const declaration of overrides) {
       const { name, spec } = declaration
-      const target = targets[name]
+      const selected = selectedName(name)
+      const target = targets[selected]
       const isCurrent = spec === target || spec?.startsWith(REFERENCE)
       if (target === undefined || isCurrent) continue
-      if (spec === undefined || !isReplaceable(spec)) {
+      if (selected !== name) {
+        blockers.push(describeSelector({ file, declaration }))
+      } else if (spec === undefined || !isReplaceable(spec)) {
         blockers.push(describeBlocked({ file, declaration }))
       } else changes.push({ file, name, from: spec, to: target })
     }
@@ -121,22 +143,36 @@ function describePatch({ file, patch, versions }: Patch): string[] {
   const name = patch.slice(0, separator)
   const target = versions[name]
   if (separator <= 0 || target === undefined) return []
-  if (patch.slice(separator + 1) === target) return []
+  if (satisfies({ version: target, range: patch.slice(separator + 1) })) {
+    return []
+  }
   return [
     `${file}: the patch of ${patch} does not apply to ${name} ${target}, which this release installs. Replace the patch and its key, or remove both.`
   ]
+}
+
+// Every version that the release installs, by the name that a patch uses.
+function patchableVersions({ release, targets }: PatchedRelease): Versions {
+  const versions: Versions = {
+    ...release.tooling.dependencies,
+    ...release.runtime.dependencies
+  }
+  for (const [name, spec] of Object.entries(targets)) {
+    const version = versionOf(spec)
+    versions[name] = version
+    if (spec.startsWith(ALIAS)) versions[aliasedName(spec)] = version
+  }
+  return versions
 }
 
 function planEnvironment({
   release,
   files,
   node,
-  installRoot
-}: PlanInput): string[] {
-  const versions = {
-    ...release.tooling.dependencies,
-    ...release.runtime.dependencies
-  }
+  installRoot,
+  targets
+}: EnvironmentInput): string[] {
+  const versions = patchableVersions({ release, targets })
   const blockers = files.flatMap(({ file, patches }) =>
     patches.flatMap(patch => describePatch({ file, patch, versions }))
   )
@@ -201,7 +237,7 @@ export function planUpdate(input: PlanInput): UpdatePlan {
     blockers: [
       ...dependencies.blockers,
       ...overrides.blockers,
-      ...planEnvironment(input)
+      ...planEnvironment({ ...input, targets })
     ]
   }
 }

@@ -151,7 +151,10 @@ async function update({
   const reading = await inspect({ root, release })
   const { plan } = reading
   if (plan.changes.length + plan.outdated.length + plan.blockers.length === 0) {
-    print([`The application already uses Solid Base ${release.version}.`])
+    print([
+      `The application already has the versions of Solid Base ${release.version}.`,
+      'If the last installation failed, run vp install.'
+    ])
     return 0
   }
   print(preview({ root, release, plan }))
@@ -171,12 +174,21 @@ async function update({
   await applyPlan(reading)
   const isInstalled = await install(root)
   const { plan: rest } = await inspect({ root, release })
-  if (!isInstalled || rest.changes.length + rest.outdated.length > 0) {
+  const isAligned = rest.changes.length + rest.outdated.length === 0
+  if (!isInstalled && isAligned) {
+    print([
+      '',
+      'The new versions are installed, but the last installation failed.',
+      'Fix the error above and run vp install.'
+    ])
+    return 1
+  }
+  if (!isAligned) {
     print([
       '',
       'The manifest has the new versions, but the installation does not.',
       ...rest.outdated.map(name => `  ${name}`),
-      'Fix the error above and run the command again.'
+      'Fix the installation and run the command again.'
     ])
     return 1
   }

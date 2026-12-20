@@ -481,7 +481,9 @@ vp run update-base --to 0.13.0
 nothing, and exits with status 1, when a step needs your decision:
 
 - one of those names is declared as `catalog:`, `workspace:`, a file or a Git
-  address, or its override has rules of its own;
+  address;
+- an override of one of them has rules of its own, or applies only to some
+  installations, such as `vitest@5` or `parent>vitest`;
 - the application is inside a workspace, whose overrides also apply to its
   neighbors;
 - `patchedDependencies` has a patch for another version of a package that the

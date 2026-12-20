@@ -10,17 +10,9 @@ export default defineKnipConfig({
   // A regression test resolves srvx/node through nitro, which installs it.
   // The published SEO type contract requires schema-dts; --strict skips
   // type-only imports, so the ignore applies only to that production run.
-  // solid-js and the router remain supplied by the application; extraction preserves
-  // dependency ownership. Installed scenarios verify both Bun linkers.
   // server-only is a Solid plugin boundary module, not an installed package.
   // The runtime node tests provide the same stand-in as the application preset.
-  ignoreDependencies: [
-    'srvx',
-    'schema-dts!',
-    'solid-js!',
-    '@solidjs/router!',
-    'server-only'
-  ],
+  ignoreDependencies: ['srvx', 'schema-dts!', 'server-only'],
   // The catalog sits in the root package.json, which Knip does not read from
   // this folder. bun install already refuses an entry missing from the catalog.
   exclude: ['catalogReferences']

@@ -85,7 +85,7 @@ async function linkDependencies({
 }: Application): Promise<void> {
   const { dependencies, peerDependencies } = await readManifest(packageFolder)
   const names = Object.keys({ ...dependencies, ...peerDependencies })
-  for (const name of ['solid-js', ...names]) {
+  for (const name of names) {
     const link = path.join(app, 'node_modules', name)
     await mkdir(path.dirname(link), { recursive: true })
     await symlink(

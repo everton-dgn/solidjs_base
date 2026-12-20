@@ -28,12 +28,12 @@ and backend adapters.
 
 ## Requirements
 
-| You need       | Solid Base expects                                                                                                                                                                                                                                                                                                           |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Node           | The range in `engines.node` of the [package manifest](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/package.json), shown by the Node badge above                                                                                                                                              |
-| The tooling    | `@evertondgn/solid-tooling` as a dev dependency: its `defineSolidApp` sets the `solid` export condition and serves the `virtual:solid-app/*` modules. The packages share one version number ([requirements](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/entry-points.md#requirements)) |
-| Solid          | `solid-js`, `@solidjs/web` and `@solidjs/router` at the exact versions of the `peerDependencies` in the manifest                                                                                                                                                                                                             |
-| A host for SSR | Vercel's output format for the server features: the preset's Nitro uses its `vercel` preset, or prerenders the pages for a static host with `output: 'static'`. A client-only build (`ssr: false`) writes a static `dist/` with no server                                                                                    |
+| You need       | Solid Base expects                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node           | The range in `engines.node` of the [package manifest](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/package.json), shown by the Node badge above                                                                                                                                                                                                                                                                                                           |
+| The tooling    | `@evertondgn/solid-tooling` as a dev dependency, for 27 of the 64 entries ([which work without it](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/without-the-preset.md)): its `defineSolidApp` sets the `solid` export condition and serves the `virtual:solid-app/*` modules. The packages share one version number ([requirements](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/entry-points.md#requirements)) |
+| Solid          | `solid-js`, `@solidjs/web` and `@solidjs/router` at the exact versions of the `peerDependencies` in the manifest                                                                                                                                                                                                                                                                                                                                                                          |
+| A host for SSR | Vercel's output format for the server features: the preset's Nitro uses its `vercel` preset, or prerenders the pages for a static host with `output: 'static'`. A client-only build (`ssr: false`) writes a static `dist/` with no server                                                                                                                                                                                                                                                 |
 
 ## Install
 
@@ -41,6 +41,10 @@ and backend adapters.
 vp add -D @evertondgn/solid-tooling
 vp add @evertondgn/solid-runtime
 ```
+
+An app on Vite and the Solid plugin, without the preset, installs only the
+second package and wires the security headers and the theme as in
+[Without the preset](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/without-the-preset.md).
 
 The runtime ships TypeScript source, compiled by your app with its own Solid
 version, plus plain JavaScript for the entries loaded from Node.
@@ -179,6 +183,8 @@ and Solid plugins. The other 27 import the `virtual:solid-app/*` modules of
 `defineSolidApp` and do not build without it.
 [Entry points](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/entry-points.md#entry-points)
 marks each entry.
+[Without the preset](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/without-the-preset.md)
+has a working server-rendered app.
 
 **Do I need translations, a theme or SEO?** No. Each one is a separate import. A
 single-language app needs no translation project: the language helpers give one

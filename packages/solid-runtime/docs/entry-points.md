@@ -27,7 +27,8 @@
   declaration of its own: they come from `@evertondgn/solid-tooling/app-env`,
   which the `tsconfig.app.json` of the tooling package loads. An application
   with its own TypeScript config keeps `@evertondgn/solid-tooling/app-env` in
-  `types`.
+  `types`. One [without the preset](without-the-preset.md) uses only the entries
+  that import no virtual module, and needs none of these declarations.
 
 Each module has its own entry point, so an application bundles only the modules
 it imports. TypeScript entries use the `solid` condition. The env fragment, the

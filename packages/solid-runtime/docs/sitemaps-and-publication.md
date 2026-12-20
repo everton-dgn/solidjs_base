@@ -120,6 +120,36 @@ language alternates, no Paraglide dependency. With the existing i18n setup, the
 same API emits every configured locale and `x-default` for the base locale. Keep
 each locale group together within one part.
 
+### Sitemap of fixed pages, written by the build
+
+When every page has a fixed path, the build can write the sitemap, with no
+source to declare:
+
+```ts
+// vite.config.ts, inside defineSolidApp
+seo: { sitemap: { static: true }, robots: { sitemapPaths: ['/sitemap.xml'] } }
+```
+
+```ts
+// src/infra/server/sitemap/index.ts, with the shared controller from above
+export const { index, pages, source, array, inventory } = createSitemapRoutes({
+  publication,
+  sources: [],
+  siteUrl: origin,
+  usesArtifacts: true
+})
+```
+
+Besides the four routes above, re-export `inventory` as `GET` in
+`src/routes/sitemaps/static.json/index.ts`. The build reads the pages from it,
+and it answers 404 to every other request. The result is `/sitemap.xml` and
+`/sitemaps/pages/1.xml` as files. With an array or a partitioned source, the
+root stays dynamic, and a
+[static output](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/docs/app-config.md#static-output)
+refuses to build.
+
+### Options and limits
+
 In `defineSolidApp`,
 `seo: { sitemap: true, robots: { sitemapPaths: ['/sitemap.xml'] } }` enables the
 static sitemap header rules and advertises the root. Routes are explicit

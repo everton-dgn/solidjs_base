@@ -12,6 +12,7 @@ the README's features.
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Know what each entry point imports and how the entries resolve            | [Entry points and requirements](entry-points.md)                                                              |
 | Build the middleware chain and change a header or a CSP directive         | [Middleware and security headers](middleware.md)                                                              |
+| Use the headers and the theme in an app without the tooling               | [Without the preset](without-the-preset.md)                                                                   |
 | Register the server error protection and wrap a backend adapter           | [Server error protection](server-errors.md)                                                                   |
 | Keep the render integrity and the client locale in my own entries         | [Authored render entries](server-errors.md#authored-render-entries)                                           |
 | Read the locale, build localized URLs and navigate without losing it      | [Locale support](i18n.md)                                                                                     |

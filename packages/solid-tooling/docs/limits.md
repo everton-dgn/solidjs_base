@@ -164,6 +164,9 @@ include `node_modules/@evertondgn/solid-tooling/node-env.d.ts`.
   the `vercel` preset unless `output: 'static'` prerenders the pages for a
   static host. The plugin packages are pinned, so a new version of Solid, Nitro,
   the router or the icons plugin needs a package version tested with it.
+- The package is tested on macOS and, in the CI, on Linux. Windows is not
+  tested: the `./playwright` server commands and the Git hooks need a POSIX
+  shell, and some generated paths keep the separator of the system.
 - `tsrs` is a port of a prerelease TypeScript compiler and the only compiler the
   package ships: it has no `--init`, and its `--watch` does not run on Windows.
   pnpm with `trustPolicy: no-downgrade` rejects it until `trustPolicyExclude`

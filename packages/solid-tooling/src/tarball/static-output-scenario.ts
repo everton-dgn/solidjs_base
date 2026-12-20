@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { once } from 'node:events'
 import { createReadStream } from 'node:fs'
 import {
@@ -18,9 +19,29 @@ import * as v from 'valibot'
 
 import { run } from './scenario-process.ts'
 
-const HashManifestSchema = v.object({ union: v.array(v.string()) })
+const HashesSchema = v.array(v.string())
+const HashManifestSchema = v.object({
+  pages: v.record(v.string(), HashesSchema),
+  union: HashesSchema
+})
 const HTTP_OK = 200
 const HTTP_NOT_FOUND = 404
+
+// The scripts that a policy must allow by hash: those in the page itself, without
+// the data blocks, which a browser does not run.
+function inlineScriptHashes(html: string): Set<string> {
+  const scripts = html.matchAll(
+    /<script(?<attributes>[^>]*)>(?<code>[\s\S]*?)<\/script>/gu
+  )
+  return new Set(
+    [...scripts].flatMap(({ groups }) => {
+      const attributes = groups?.attributes ?? ''
+      if (/\s(?:src=|type="application\/)/u.test(attributes)) return []
+      const digest = createHash('sha256').update(groups?.code ?? '')
+      return [`sha256-${digest.digest('base64')}`]
+    })
+  )
+}
 
 type StaticScenario = {
   app: string
@@ -243,7 +264,10 @@ export async function checkStaticOutput({
     await assert.rejects(access(file(absent)), { code: 'ENOENT' })
   }
   const hashFile = await readFile(file('.output/csp-hashes.json'), 'utf8')
-  const { union } = v.parse(HashManifestSchema, JSON.parse(hashFile))
+  const { pages: pageHashes, union } = v.parse(
+    HashManifestSchema,
+    JSON.parse(hashFile)
+  )
   const scriptSources = union.map(hash => `'${hash}'`).join(' ')
   const server = createServer((request, response) => {
     response.setHeader(
@@ -283,6 +307,12 @@ export async function checkStaticOutput({
           : 'Scenario page'
         const title = page === '/about' ? aboutTitle : homeTitle
         assert.match(html, new RegExp(`<title[^>]*>${title}</title>`, 'u'))
+        const published = path.posix.join(prefix + page, 'index.html')
+        assert.deepEqual(
+          new Set(pageHashes[published]),
+          inlineScriptHashes(html),
+          published
+        )
         assert.doesNotMatch(html, /\snonce=/u)
         if (isTranslated) {
           assert.ok(

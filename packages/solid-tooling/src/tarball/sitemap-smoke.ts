@@ -7,6 +7,7 @@ type Build = { app: string; ids: string[]; clientIds: string[] }
 type Smoke = { app: string; scenario: string; origin: string }
 const REQUEST_TIMEOUT = 5000
 const HTTP_OK = 200
+const HTTP_SERVER_ERROR = 500
 const HTTP_NOT_FOUND = 404
 
 export function hasSitemap(app: string): boolean {
@@ -61,9 +62,10 @@ export async function smokeSitemap({
       })
       const body = await response.text()
       if (!enabled) {
-        assert.notEqual(
-          response.headers.get('content-type'),
-          'application/xml; charset=utf-8'
+        assert.ok(response.status < HTTP_SERVER_ERROR, pathname)
+        assert.doesNotMatch(
+          response.headers.get('content-type') ?? '',
+          /\/(?:[^;]*\+)?xml\b/u
         )
         continue
       }

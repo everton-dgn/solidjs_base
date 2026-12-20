@@ -6,6 +6,7 @@ import path from 'node:path'
 import * as v from 'valibot'
 
 type Build = { app: string; ids: string[]; clientIds: string[] }
+type Converter = { url: string; llms: boolean }
 type Smoke = { app: string; scenario: string; origin: string }
 const FeaturesSchema = v.object({
   markdown: v.boolean(),
@@ -40,9 +41,39 @@ function describedBy(link: string | null): string[] {
     .filter(value => relationsOf(value).includes('describedby'))
 }
 
+function assertNoPublication(response: Response): void {
+  assert.doesNotMatch(
+    response.headers.get('content-type') ?? '',
+    /text\/(?:plain|markdown)/u
+  )
+  // The 404 page keeps the preload values that Solid writes in Link.
+  assert.deepEqual(describedBy(response.headers.get('link')), [])
+}
+
 function readFeatures(app: string): v.InferOutput<typeof FeaturesSchema> {
   const file = path.join(app, 'scenario-publication.json')
   return v.parse(FeaturesSchema, JSON.parse(readFileSync(file, 'utf8')))
+}
+
+async function smokeConverter({ url, llms }: Converter): Promise<void> {
+  // The page is dynamic in every profile, so a request answers it.
+  for (const method of ['GET', 'HEAD']) {
+    const converted = await fetch(url, {
+      method,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT)
+    })
+    assert.equal(converted.status, HTTP_OK)
+    assert.equal(
+      converted.headers.get('content-type'),
+      'text/markdown; charset=utf-8'
+    )
+    assert.deepEqual(
+      describedBy(converted.headers.get('link')),
+      llms ? [LLMS_DESCRIBEDBY_LINK] : []
+    )
+    const convertedBody = await converted.text()
+    assert.equal(convertedBody.trim(), method === 'GET' ? 'a b' : '')
+  }
 }
 
 export function assertPublicationBuild({ app, ids, clientIds }: Build): void {
@@ -116,12 +147,10 @@ export async function smokePublication({
   // The ssr-i18n fixture has no router and renders its page for every path.
   const missingStatus = scenario === 'ssr-plain' ? HTTP_NOT_FOUND : HTTP_OK
   if (features.markdown) {
-    const converted = await fetch(`${origin}${prefix}/converter.md`, {
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT)
+    await smokeConverter({
+      url: `${origin}${prefix}/converter.md`,
+      llms: features.llms
     })
-    assert.equal(converted.status, HTTP_OK)
-    const convertedBody = await converted.text()
-    assert.equal(convertedBody.trim(), 'a b')
   }
   for (const method of ['GET', 'HEAD']) {
     for (const page of ['/index.md', '/about.md']) {
@@ -167,9 +196,7 @@ export async function smokePublication({
       }
     } else {
       assert.equal(response.status, missingStatus)
-      assert.doesNotMatch(text, /^# Scenario application\n/u)
-      // The 404 page keeps the preload values that Solid writes in Link.
-      assert.deepEqual(describedBy(response.headers.get('link')), [])
+      assertNoPublication(response)
     }
     const full = await fetch(`${origin}/llms-full.txt`, {
       method,
@@ -182,10 +209,7 @@ export async function smokePublication({
       else assert.ok(body.includes('Scenario application'))
     } else {
       assert.equal(full.status, missingStatus)
-      assert.doesNotMatch(
-        full.headers.get('content-type') ?? '',
-        /text\/(?:plain|markdown)/u
-      )
+      assertNoPublication(full)
     }
   }
 }

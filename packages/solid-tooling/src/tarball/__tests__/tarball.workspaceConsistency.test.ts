@@ -7,9 +7,9 @@ import {
   checkApplicationVersions,
   checkPackageEngines
 } from '../workspace-versions.ts'
+import { SCENARIOS } from './constants.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '../../../../..')
-const SCENARIOS = ['client-only', 'ssr-plain', 'ssr-i18n']
 
 test('the no-server guide shows the plugin of the scenario', async () => {
   const guide = path.join(ROOT, 'docs/tooling/no-server.md')

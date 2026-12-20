@@ -16,6 +16,7 @@ import path from 'node:path'
 import { describe, it } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 
+import * as v from 'valibot'
 import { createServer } from 'vite-plus'
 
 import { generateMessages } from '../../generateMessages/index.ts'
@@ -35,6 +36,12 @@ import {
   startServer,
   waitFor
 } from '../testDevServer/index.ts'
+
+// The hooks that the test calls, none of which reads the plugin context.
+const WatchPluginSchema = v.object({
+  configResolved: v.function(),
+  watchChange: v.object({ handler: v.function() })
+})
 
 type PartsOptions = { file: string; content: string }
 
@@ -65,7 +72,7 @@ async function writeInParts({ file, content }: PartsOptions): Promise<void> {
   }
 }
 
-describe('i18n dev updates', () => {
+describe('i18n catalog preparation', () => {
   it('prepares the catalogs before the official plugin reads the same change', () => {
     const [preparation] = i18nPlugin()
 
@@ -78,6 +85,28 @@ describe('i18n dev updates', () => {
     })
   })
 
+  it('makes the next plugin wait until the catalogs are prepared', async context => {
+    const root = await mkdtemp(path.join(tmpdir(), 'i18n-watch-'))
+    context.after(() => rm(root, { recursive: true, force: true }))
+    await writeProject({ root, messages: MESSAGES })
+    const [preparation] = i18nPlugin()
+    const plugin = v.parse(WatchPluginSchema, preparation)
+    await plugin.configResolved({ root })
+    const aggregate = path.join(root, '.paraglide/messages/it.json')
+    const before = await readFile(aggregate, 'utf8')
+    const file = path.join(root, 'src/routes/Home/i18n/it.json')
+    await writeMessages({
+      root,
+      messages: { ...MESSAGES, home_title: 'Changed' }
+    })
+
+    await plugin.watchChange.handler(file)
+
+    assert.notEqual(await readFile(aggregate, 'utf8'), before)
+  })
+})
+
+describe('i18n dev updates', () => {
   it('blocks requests while a catalog is invalid and recovers after the fix', async context => {
     const server = await startServer({ context })
     assert.notEqual(await server.status(), HTTP_ERROR)

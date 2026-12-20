@@ -11,6 +11,7 @@ const pinnedSchema = v.looseObject({
   overrides: versionsSchema,
   dependencies: versionsSchema,
   devDependencies: versionsSchema,
+  optionalDependencies: versionsSchema,
   engines: v.optional(v.unknown()),
   devEngines: v.optional(v.unknown()),
   packageManager: v.optional(v.string())
@@ -125,7 +126,11 @@ export function checkApplicationVersions({
     const app = readPinned(
       path.join(root, 'fixtures/apps', scenario, 'package.json')
     )
-    for (const [name, version] of Object.entries(app.dependencies)) {
+    for (const [name, version] of Object.entries({
+      ...app.dependencies,
+      ...app.devDependencies,
+      ...app.optionalDependencies
+    })) {
       assert.equal(version, expected[name], `${scenario}: ${name}`)
       assert.ok(
         !PACKAGED_TOOLS.includes(name),

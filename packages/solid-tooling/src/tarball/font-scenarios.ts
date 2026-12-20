@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -129,6 +130,9 @@ export function assertFontHtml({ app, scenario, html }: HtmlTarget): void {
     urls[0],
     'Font preload href must equal the emitted CSS URL including its hash'
   )
+  assert.ok(preload.href)
+  const emitted = path.join(outputRoot({ app, scenario }), preload.href)
+  assert.ok(existsSync(emitted), 'Font preload must point at an emitted file')
   assert.equal(preload.crossorigin, 'anonymous')
   assert.equal(preload.type, 'font/woff2')
   const stylesheet = links.find(

@@ -144,6 +144,16 @@ import { defineConfig } from 'vite-plus'
 export default defineConfig({ fmt, lint })
 ```
 
+With Bun, set `"trustedDependencies": []` in your `package.json` before you
+install. Otherwise the postinstall of Lefthook, which comes with the tooling,
+can create a sample config or change your Git hooks
+([Git hooks](packages/solid-tooling/docs/commits-and-hooks.md)).
+
+The lint preset treats warnings as errors and turns on type-aware rules, so
+expect reports on the first run. In `src/`, it also refuses `console` and allows
+`fetch` in one module only. Turn off what does not fit in `lint.overrides`
+([changing the preset](packages/solid-tooling/docs/lint.md#changing-the-preset)).
+
 For the whole preset, with Vite+ and the Solid dependencies your app imports
 already installed, add the tooling for development and the runtime for the app:
 
@@ -340,9 +350,10 @@ they stay out of the bundle and stay in `node_modules`
 ## Questions before you adopt it
 
 **I do not deploy to Vercel.** Use a static host. `output: 'static'` prerenders
-each page to `.output/public`
-([static output](packages/solid-tooling/docs/app-config.md#static-output)), and
-`ssr: false` writes a client-only `dist/`
+each page to `.output/public`, for an app whose pages have fixed paths and need
+no server function
+([what a static output can hold](packages/solid-tooling/docs/app-config.md#static-output)),
+and `ssr: false` writes a client-only `dist/`
 ([no-server guide](docs/tooling/no-server.md)). A server that renders on each
 request runs only on Vercel's output format today.
 
@@ -426,7 +437,7 @@ run every suite.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/verified-dark.webp" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/verified-light.webp" />
-  <img src="docs/assets/readme/verified-light.webp" alt="Every pull request runs 1,248 Vitest tests and 320 E2E cases, each release installs the packed tarballs, and npm gets signed provenance." width="800" />
+  <img src="docs/assets/readme/verified-light.webp" alt="A pull request that changes a package runs 1,248 Vitest tests and 320 E2E cases, each release installs the packed tarballs, and npm gets signed provenance." width="800" />
 </picture>
 
 You can also check where a version came from. The release workflow publishes

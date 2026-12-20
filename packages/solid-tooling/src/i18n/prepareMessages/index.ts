@@ -44,8 +44,8 @@ async function writeIfChanged({
     TEMPORARY_DIRECTORY,
     `.${path.basename(file)}.${randomUUID()}.tmp`
   )
-  await writeFile(temporary, content)
   try {
+    await writeFile(temporary, content)
     await rename(temporary, file)
   } catch (error) {
     await rm(temporary, { force: true })

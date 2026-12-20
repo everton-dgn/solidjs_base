@@ -16,7 +16,8 @@ type CatalogOptions = {
   maxBytes?: number
 }
 
-type ParseOptions = { file: string; source: string }
+type SourceOptions = { file: string; source: string }
+type ParseOptions = { file: string; content: Uint8Array }
 type ValidationOptions = {
   parser: typeof messageFormat
   directory: string
@@ -41,6 +42,9 @@ const CATALOG_GLOB = 'src/**/i18n/*.json'
 const CATALOG_EXCLUDES = ['src/tests/**', 'src/**/__tests__/**']
 const CATALOG_PATH = /^src\/(?:[^/]+\/)*i18n\/[^/]+\.json$/u
 const EXCLUDED_PATH = /^src\/tests\/|\/__tests__\//u
+// WHY: a decoder that replaces invalid bytes would publish a message with
+// U+FFFD in place of the text.
+const UTF8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
 const ParserModuleSchema = v.object({
   default: v.custom<typeof messageFormat>(
     value =>
@@ -94,7 +98,7 @@ const CatalogSchema = v.pipe(
 
 // JSON.parse silently accepts repeated properties. Consume complete string
 // tokens, including escapes, before looking for a colon.
-function assertUniqueProperties({ file, source }: ParseOptions): void {
+function assertUniqueProperties({ file, source }: SourceOptions): void {
   const scopes: Set<string>[] = []
   const tokens = source.match(/"(?:\\.|[^"\\])*"|[{}:[\],]/gu) ?? []
   for (const [index, token] of tokens.entries()) {
@@ -111,8 +115,9 @@ function assertUniqueProperties({ file, source }: ParseOptions): void {
   }
 }
 
-function parseCatalog({ file, source }: ParseOptions): Catalog {
+function parseCatalog({ file, content }: ParseOptions): Catalog {
   try {
+    const source = UTF8.decode(content)
     const json: unknown = JSON.parse(source)
     assertUniqueProperties({ file, source })
     return v.parse(CatalogSchema, json)
@@ -250,7 +255,7 @@ export async function readCatalogs({
       totalBytes += content.byteLength
       // The file can grow between stat and read.
       assertBudget({ bytes: totalBytes, maxBytes, file })
-      const catalog = parseCatalog({ file, source: content.toString('utf8') })
+      const catalog = parseCatalog({ file, content })
       current[locale] = catalog
       Object.assign(catalogs[locale] ?? {}, catalog)
     }

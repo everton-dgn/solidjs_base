@@ -348,8 +348,8 @@ before you update.
 
 ## How it is tested
 
-Every pull request that changes a package runs these checks, and a release runs
-them again before it publishes
+Every pull request that changes the code of a package runs these checks, and a
+release runs them again before it publishes, except those of the boilerplate app
 ([CI coverage](https://github.com/everton-dgn/solidjs_base/blob/main/docs/development.md#ci)):
 
 - 483 tests of the presets, rules and tasks, in 53 files, against fixtures in

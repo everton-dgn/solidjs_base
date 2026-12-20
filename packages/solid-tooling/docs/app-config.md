@@ -435,8 +435,8 @@ Run `vp run doctor` in the application before changing code. It prints five
 sections:
 
 - the application folder and, when it differs, the installation root, the folder
-  of the lockfile of Bun, pnpm or npm, whose `package.json` holds the
-  `overrides` that align versions;
+  of the lockfile of Bun, pnpm or npm. Its `package.json`, or its
+  `pnpm-workspace.yaml` with pnpm, holds the `overrides` that align versions;
 - the Solid Base and Solid packages installed, with their versions;
 - a summary of the checks, with how many passed, warned and failed, followed by
   each warning and error with the expected and observed values, the fix and the
@@ -480,10 +480,10 @@ vp run update-base --to 0.13.0
 `--dry-run` lists the changes and writes nothing. The command also writes
 nothing, and exits with status 1, when a step needs your decision:
 
-- one of those names is declared as `catalog:`, `workspace:`, a file or a Git
-  address;
-- an override of one of them has rules of its own, or applies only to some
-  installations, such as `vitest@5` or `parent>vitest`;
+- one of those names is declared as `catalog:`, `workspace:`, a file, a Git
+  address or the alias of another package;
+- an override of one of them applies only to some installations, such as
+  `vitest@5` or `parent>vitest`;
 - the application is inside a workspace, whose overrides also apply to its
   neighbors;
 - `patchedDependencies` has a patch for another version of a package that the
@@ -491,10 +491,10 @@ nothing, and exits with status 1, when a step needs your decision:
 - the running Node is below the version that the release needs;
 - a newer version is already installed.
 
-With npm, it installs twice: the first run, with `--legacy-peer-deps`, only
-writes the versions to the lockfile, because npm compares each new peer with the
-version still installed and stops with `ERESOLVE`. The second run checks the
-peers.
+With npm, it installs twice, because npm compares each new peer with the version
+still installed and stops with `ERESOLVE`. The first run, with
+`--legacy-peer-deps`, installs the new versions without that comparison. The
+second run checks the peers.
 
 Afterwards, run `vp run agents` and `vp run doctor`. When the version of
 Playwright changed, also download its Chromium, which the installation does not

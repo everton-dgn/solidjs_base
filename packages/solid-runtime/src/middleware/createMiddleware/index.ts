@@ -97,7 +97,13 @@ export function createMiddleware({
       event.request,
       () => {
         if (hasEnteredLocalizedChain) return next()
-        return localizeRequest({ request: event.request, next })
+        return localizeRequest({
+          request: event.request,
+          next: () => {
+            keepPageBase(event.request)
+            return next()
+          }
+        })
       }
     )
   }

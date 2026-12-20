@@ -27,4 +27,22 @@ describe('localized request of a static output', () => {
 
     await expect(response.text()).resolves.toBe('fr')
   })
+
+  it('renders an address without a prefix in the base language', async () => {
+    const localizeRequest = createLocalizeRequest(createSecurityHeaders())
+    const request = new Request('https://example.com/docs', {
+      headers: { 'accept-language': 'fr' }
+    })
+    const response = await provideRequestEvent(
+      createRequestEvent(request),
+      () =>
+        localizeRequest({
+          request,
+          next: () => Promise.resolve(new Response(getLocale()))
+        })
+    )
+
+    expect(response.ok).toBe(true)
+    expect(response.headers.get('location')).toBeNull()
+  })
 })

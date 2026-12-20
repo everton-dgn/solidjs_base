@@ -15,12 +15,12 @@ import process from 'node:process'
 import { PassThrough } from 'node:stream'
 import { it } from 'node:test'
 
-import { messages, type Language } from '../src/cli-language.ts'
+import { messages } from '../src/cli-language.ts'
 import { fieldMessage } from '../src/fieldMessage/index.ts'
 import { generate } from '../src/generate.ts'
 import { answerProfile } from '../src/profile-answers.ts'
 import { questionnaire } from '../src/questionnaire.ts'
-import type { Answers } from '../src/types.ts'
+import type { Answers, Language } from '../src/types.ts'
 import { CanceledError } from '../src/usage-error.ts'
 
 type Line = readonly [question: string, keys: string]

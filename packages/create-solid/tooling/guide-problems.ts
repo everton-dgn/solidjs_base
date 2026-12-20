@@ -7,6 +7,8 @@ import { createTasks } from '../../solid-tooling/src/vite/tasks.ts'
 import { guideFiles } from '../src/prepared-guides.ts'
 import { manifestSchema } from '../src/schema.ts'
 
+type Section = { depth: number; title: string }
+
 const fences = /^ {0,3}(?<fence>`{3,}|~{3,})/u
 const heading = /^ {0,3}#{1,6} +(?<label>.+?) *#*$/u
 const codeLines = /^(?: {4}|\t)/u
@@ -29,7 +31,7 @@ function linesOutsideFences(content: string): string[] {
 
 // A subsection with content also supplies content to its parent.
 function emptySections(content: string): string[] {
-  const pending: { depth: number; title: string }[] = []
+  const pending: Section[] = []
   const empty: string[] = []
   let marker = ''
   for (const line of content.split('\n')) {

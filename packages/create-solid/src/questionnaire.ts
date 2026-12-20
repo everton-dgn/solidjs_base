@@ -28,7 +28,7 @@ import {
 } from '@clack/prompts'
 
 import manifest from '../package.json' with { type: 'json' }
-import { messages, type Language } from './cli-language.ts'
+import { messages } from './cli-language.ts'
 import { defaultSiteUrl } from './constants/site-url.ts'
 import { directoryError } from './directoryError/index.ts'
 import { fieldMessage } from './fieldMessage/index.ts'
@@ -37,7 +37,7 @@ import { installers } from './profile-answers.ts'
 import type { Follow } from './questionFrame/types.ts'
 import { questionnaireBase } from './resolve-locale-options.ts'
 import { hasTool, hasRepository, missingTool, toolNames } from './tools.ts'
-import type { Answers } from './types.ts'
+import type { Answers, Language } from './types.ts'
 import { CanceledError } from './usage-error.ts'
 import { validateProfile } from './validateProfile/index.ts'
 import { wrapFrameText } from './wrapFrameText/index.ts'

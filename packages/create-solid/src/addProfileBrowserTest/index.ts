@@ -123,7 +123,8 @@ test('serves the application in its configured language', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(SITE.title)
   await page
     .getByRole('banner')
-    .getByRole('link', { name: m.siteLinks_aboutLabel() })
+    .getByRole('navigation')
+    .getByRole('link', { name: m.siteLinks_aboutLabel(), exact: true })
     .click()
   await expect(page).toHaveURL(/\\/about$/u)
   await expect(page).toHaveTitle(m.about_pageTitle())${profile.hasTheme === false ? '' : plainTheme}${profile.hasFonts === false ? '' : fontCheck}
@@ -205,7 +206,11 @@ test('mounts and opens a localized route directly', async ({ page }) => {
   await page.goto(\`/\${base}\`)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(SITE.title)${switcher}
   const about = await label('constants/siteLinks', 'siteLinks_aboutLabel')
-  await page.getByRole('banner').getByRole('link', { name: about }).click()
+  await page
+    .getByRole('banner')
+    .getByRole('navigation')
+    .getByRole('link', { name: about, exact: true })
+    .click()
   await expect(page).toHaveTitle(\`\${about} | \${SITE.title}\`)
   await page.goto(\`/\${base}/about\`)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(

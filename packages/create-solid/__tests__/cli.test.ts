@@ -132,7 +132,10 @@ void it('explains how to continue after Git initialization fails', context => {
   })
   assert.equal(result.status, 0)
   assert.equal(result.stderr, '▲ Git repository not created\ndenied\n')
-  assert.match(result.stdout, /│ git init /u)
+  assert.match(
+    result.stdout,
+    /│ git init [\s\S]*│ bun run prepare [\s\S]*│ bun run dev /u
+  )
   assert.match(
     readFileSync(path.join(dir, 'install.called'), 'utf8'),
     /bun install/u
@@ -439,6 +442,22 @@ void it('uses the resolved folder for the API package name and title', async con
   const manifest = parse(manifestSchema, JSON.parse(json))
   assert.equal(manifest.name, 'my-app')
   assert.equal(await generatedTitle(dir), 'My App')
+})
+
+void it('normalizes the API destination before the validation and the publication', async context => {
+  const { generate } = await import('../src/index.ts')
+  const root = folder(context)
+  const dir = `${root}/missing/../app`
+  const options = {
+    dir,
+    pm: 'bun',
+    shouldInstall: false,
+    shouldInitGit: false
+  } as const
+  generate(options)
+  assert.ok(existsSync(path.join(root, 'app/package.json')))
+  assert.ok(!existsSync(path.join(root, 'missing')))
+  assert.throws(() => generate(options), /app/u)
 })
 
 void it('explains conflicting positional destinations', () => {

@@ -1,6 +1,6 @@
-import { message, messages, type Language } from '../cli-language.ts'
+import { message, messages } from '../cli-language.ts'
 import { shellDirectory } from '../shellDirectory/index.ts'
-import type { Profile } from '../types.ts'
+import type { Language, Profile } from '../types.ts'
 import { CanceledError, ReportedInstallError } from '../usage-error.ts'
 
 type InstallOptions = {

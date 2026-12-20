@@ -2,8 +2,8 @@ import { accessSync, constants, lstatSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-import { message, type Language } from './cli-language.ts'
-import type { Profile } from './types.ts'
+import { message } from './cli-language.ts'
+import type { Language, Profile } from './types.ts'
 
 type ToolMessage = {
   tool: Tool

@@ -8,11 +8,15 @@ type LocaleOptions = Pick<
 type LocaleInput = { options: LocaleOptions; defaults: LocaleSettings }
 type LocaleField = 'locales' | 'base-locale'
 
+// WHY: every registered language has two or three letters. A longer one is only
+// well formed, and its URLs can be those of a public folder, such as /images.
+const REGISTERED_LANGUAGE = /^[a-z]{2,3}(?:-|$)/u
+
 function canonicalTag(field: LocaleField, problems: ProfileProblemError[]) {
   return (value: string): string => {
     try {
       const [tag] = Intl.getCanonicalLocales(value.trim())
-      if (tag) return tag
+      if (tag && REGISTERED_LANGUAGE.test(tag)) return tag
     } catch (error) {
       if (!(error instanceof RangeError)) throw error
     }

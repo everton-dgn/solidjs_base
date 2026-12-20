@@ -22,6 +22,16 @@ for (const locales of [['fr', 'ja'], ['zh-Hant-TW']]) {
     })
     const read = (file: string) =>
       readFileSync(path.join(dir, 'src/tests', file), 'utf8')
+    const architecture = readFileSync(
+      path.join(dir, 'docs/architecture.md'),
+      'utf8'
+    )
+    assert.ok(architecture.includes('the home page answers on\n`/{locale}`,'))
+    // The title of the application can be the label of a navigation link.
+    assert.match(
+      read('pages/Home/Home.profile.production.e2e.test.ts'),
+      /getByRole\('navigation'\)\s+\.getByRole\('link', \{ name: about, exact: true \}\)/u
+    )
     const source = read('pages/I18n/I18n.production.e2e.test.ts')
     assert.match(source, /testLanguages\.locales\.map/u)
     assert.doesNotMatch(

@@ -244,11 +244,12 @@ export function configureFileHostGuides({
 }: StagedContext): void {
   if (profile.mode !== 'client' && profile.mode !== 'static') return
   const isStaticHost = profile.mode === 'static'
+  const hasLocalizedErrors = profile.hasI18n !== false
   const deployment = isStaticHost
-    ? 'Publish `.output/public` with directory indexes. Return the\nlocalized error page with status 404 when the requested file is missing.'
+    ? `Publish \`.output/public\` with directory indexes. Return the\n${hasLocalizedErrors ? 'localized ' : ''}error page with status 404 when the requested file is missing.`
     : 'Publish `dist` and rewrite page requests to `index.html`.\nThe browser renders the route after it loads the application module.'
   const security = isStaticHost
-    ? 'Read `.output/csp-hashes.json` after each build. Apply the hashes for the HTML\nfile returned by the host, including localized error pages. See the README for\nthe policy directives.'
+    ? `Read \`.output/csp-hashes.json\` after each build. Apply the hashes for the HTML\nfile returned by the host, including ${hasLocalizedErrors ? 'localized error pages' : 'the error page'}. See the README for\nthe policy directives.`
     : 'Configure HTTP response headers on the file host. Serve JavaScript and CSS with\ntheir correct content types. Serve missing asset requests with status 404.'
   const read = (file: string) => readFileSync(path.join(stage, file), 'utf8')
   const edit = ({ file, pattern, replacement }: GuideEdit) =>

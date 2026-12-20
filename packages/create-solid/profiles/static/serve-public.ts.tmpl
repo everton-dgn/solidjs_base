@@ -45,7 +45,8 @@ async function serve(request: IncomingMessage, response: ServerResponse): Promis
       response.writeHead(badRequest).end()
       return
     }
-    let target = path.extname(file) ? file : path.join(file, 'index.html')
+    const isFolder = pathname.endsWith('/') || !path.extname(file)
+    let target = isFolder ? path.join(file, 'index.html') : file
     let data
     try {
       data = await readFile(target)

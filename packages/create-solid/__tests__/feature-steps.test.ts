@@ -100,12 +100,12 @@ void it('rejects a missing catalog key in the SEO copy', t => {
     content: JSON.stringify({ baseLocale: 'en', locales: ['en'] })
   })
   context.write({
-    file: 'src/routes/(base)/(home)/i18n/en.json',
+    file: 'src/routes/(base)/about/i18n/en.json',
     content: '{}'
   })
   assert.throws(
     () => removeSeoCopy(context.stage),
-    /Missing catalog key .*home_features/u
+    /Missing catalog key .*about_description/u
   )
 })
 void it('preserves the translated missing page title in the reduced browser suite', () => {

@@ -1,8 +1,9 @@
 import path from 'node:path'
 import process from 'node:process'
 
-import { messages, type Language } from '../cli-language.ts'
+import { messages } from '../cli-language.ts'
 import { hasRepository, toolNames } from '../tools.ts'
+import type { Language } from '../types.ts'
 import type { validateProfile } from '../validateProfile/index.ts'
 
 type Summary = {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import {
   cpSync,
   mkdirSync,
@@ -72,14 +72,18 @@ void it('reads pnpm patch paths from YAML with unquoted values', context => {
     path.join(dir, 'pnpm-workspace.yaml'),
     "patchedDependencies:\n  'example@1.0.0': example.patch\n"
   )
-  writeFileSync(path.join(dir, 'pnpm-lock.yaml'), 'example@1.0.0:\n')
+  const lock = path.join(dir, 'pnpm-lock.yaml')
+  writeFileSync(lock, "'example@1.0.0(patch_hash=c9603b)': {}\n")
   writeFileSync(path.join(dir, 'example.patch'), '')
   const env = { ...process.env }
   delete env.NODE_TEST_CONTEXT
-  const output = execFileSync(process.execPath, ['--test', file], {
-    cwd: dir,
-    env,
-    encoding: 'utf8'
-  })
-  assert.match(output, /pass 1/u)
+  const check = () =>
+    spawnSync(process.execPath, ['--test', file], {
+      cwd: dir,
+      env,
+      encoding: 'utf8'
+    })
+  assert.match(check().stdout, /pass 1/u)
+  writeFileSync(lock, 'example@1.0.0: {}\n')
+  assert.match(check().stdout, /installed without its patch/u)
 })

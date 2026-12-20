@@ -45,7 +45,10 @@ const groups: readonly ProfileRuleGroup[] = [
   {
     files: ['README.md'],
     modes: ['static'],
-    rules: [['localized URL', 'URL']]
+    rules: [
+      ['localized URL', 'URL'],
+      [/\sUnder a locale prefix,[^.]*?`\/pt\/404\.html`\./u, '']
+    ]
   },
   { files: ['docs/seo/sitemap.md'], rules: [['localized URL', 'URL']] },
   {

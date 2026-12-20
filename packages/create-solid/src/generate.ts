@@ -21,7 +21,7 @@ import { URL } from 'node:url'
 import { parse } from 'valibot'
 
 import { addProfileBrowserTest } from './addProfileBrowserTest/index.ts'
-import { message, messages, type Language } from './cli-language.ts'
+import { messages } from './cli-language.ts'
 import { configureAppTitle } from './configureAppTitle/index.ts'
 import { configureClient } from './configureClient/index.ts'
 import { configureFileHostGuides } from './configureFileHostGuides/index.ts'
@@ -54,6 +54,11 @@ import { readPendingSignals } from './readPendingSignals/index.ts'
 import { removeFeatureFiles } from './removeFeatureFiles/index.ts'
 import { rewriteKnip, rewriteVite } from './rewrite.ts'
 import { manifestSchema, settingsSchema } from './schema.ts'
+import {
+  recordSeededCatalogs,
+  reportSeededCatalogs,
+  seededLocales
+} from './seeded-catalogs.ts'
 import { setRunningTimeout } from './setRunningTimeout/index.ts'
 import { settlePipes } from './settlePipes/index.ts'
 import { shellDirectory } from './shellDirectory/index.ts'
@@ -61,6 +66,7 @@ import { checkTools, hasRepository, hasTool } from './tools.ts'
 import type {
   FileWrite,
   GenerationContext,
+  Language,
   Profile,
   StagedContext,
   Versions
@@ -136,6 +142,10 @@ function nextSteps({
   const dir = shellDirectory(profile.dir)
   const commands = [
     ...(shouldRetryGit ? ['git init'] : []),
+    // The hooks are installed by prepare, which does nothing outside a repository.
+    ...(shouldRetryGit && profile.shouldInstall
+      ? [`${profile.pm} run prepare`]
+      : []),
     ...(profile.shouldInstall ? [] : [`${profile.pm} install`]),
     'bun run dev'
   ]
@@ -250,42 +260,6 @@ function configureTranslationProfile({
   } else {
     prepare({ stage, files: configureSingleLocaleTests(context) })
   }
-}
-
-type CatalogNotice = Pick<StagedContext, 'stage' | 'write'> & {
-  seeded: string[]
-}
-function recordSeededCatalogs({ stage, write, seeded }: CatalogNotice): void {
-  if (seeded.length > 0) {
-    const file = 'README.md'
-    const text = readFileSync(path.join(stage, file), 'utf8')
-    const pattern = '## Before publishing\n\n'
-    const lines = seeded.map(
-      tag => `- Translate the seeded catalog for \`${tag}\`.`
-    )
-    write({
-      file,
-      content: editTemplate({
-        file,
-        text,
-        pattern,
-        replacement: () => `${pattern}${lines.join('\n')}\n`
-      })
-    })
-  }
-}
-
-type ReportCatalogs = { profile: Profile; seeded: string[]; language: Language }
-function reportSeededCatalogs({
-  profile,
-  seeded,
-  language
-}: ReportCatalogs): string[] {
-  const notices = seeded.map(tag =>
-    message(language, { code: 'seed', values: { tag } })
-  )
-  if (notices.length > 0) profile.onSeededCatalogs?.(notices)
-  return profile.onSeededCatalogs ? [] : notices
 }
 
 type Preparation = {
@@ -619,9 +593,7 @@ export function* generation({
   if (problems[0]) throw problems[0]
   const profile = input.mode === 'client' ? { ...input, hasSeo: false } : input
   const template = path.resolve(import.meta.dirname, '../template')
-  const seeded = languages.locales.filter(
-    tag => !defaults.locales.includes(tag) && profile.hasI18n !== false
-  )
+  const seeded = seededLocales(profile, { languages, defaults })
   const settingsFile = new URL('../dist/settings.json', import.meta.url)
   const settings = parse(
     settingsSchema,
@@ -702,7 +674,7 @@ export function* generation({
     const hasTemplateLanguageSettings =
       hasTemplateLocales && languages.baseLocale === defaults.baseLocale
     prepareLocaleGuides({ context, hasTemplateLanguageSettings, prepare })
-    recordSeededCatalogs({ stage, write, seeded })
+    recordSeededCatalogs({ ...context, seeded })
     configureAppTitle({ context, title })
     configurePageTitles({ context, title })
     configureTranslationProfile({ context, prepare: prepare.source })
@@ -731,14 +703,22 @@ export function* generation({
   return { steps: [...notices, ...next.steps], resume: next.resume }
 }
 
-export function generateSource(options: GenerationOptions): string[] {
-  const steps = generation({ ...options, language: 'en' })
+export function generateSource({
+  input: request,
+  prepare
+}: GenerationOptions): string[] {
+  const input = {
+    ...request,
+    // An empty path stays empty for the validation, and normalize makes it '.'.
+    dir: request.dir.trim() && path.normalize(request.dir)
+  }
+  const steps = generation({ input, prepare, language: 'en' })
   let current = steps.next()
   while (!current.done) {
     if (typeof current.value === 'object') {
       try {
         execFileSync(current.value.executable, current.value.args, {
-          cwd: options.input.dir,
+          cwd: input.dir,
           stdio: 'inherit'
         })
       } catch (error) {

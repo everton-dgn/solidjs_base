@@ -1,6 +1,7 @@
 import process from 'node:process'
 
-import { message, type Language } from '../cli-language.ts'
+import { message } from '../cli-language.ts'
+import type { Language } from '../types.ts'
 
 type FailureReport = {
   language: Language

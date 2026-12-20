@@ -1,3 +1,5 @@
+import type { Language } from './types.ts'
+
 type MessageInput = { code: MessageKey; values: Record<string, string> }
 type LanguageInput = {
   requested?: string
@@ -462,7 +464,6 @@ Automatización
   }
 } as const
 
-export type Language = keyof typeof messages
 export type MessageKey = keyof typeof messages.en
 export function message(
   language: Language,

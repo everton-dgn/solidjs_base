@@ -72,7 +72,7 @@ one, and the two meet in the application build:
   `defineSolidApp` serves. The tarball test builds the other 37 with Vite and
   the Solid plugin alone, and loads the 34 that import no virtual module in
   Node. The
-  [runtime README](../packages/solid-runtime/README.md#import-only-what-you-use)
+  [runtime README](../packages/solid-runtime/README.md#what-you-can-import)
   lists them. With a translation project, the preset's
   `virtual:solid-app/request-middleware` module re-exports the locale step from
   `@evertondgn/solid-runtime/middleware/localize-request`. Without one, it
@@ -142,8 +142,8 @@ limits.
 The package ships TypeScript source, and the application's Vite compiles it
 ([ADR 0003](ADRs/0003-runtime-package-as-source.md)). Its 64 entry points are
 the keys of `exports` in its manifest, and the
-[package README](../packages/solid-runtime/README.md#import-only-what-you-use)
-lists them by feature.
+[package README](../packages/solid-runtime/README.md#what-you-can-import) lists
+them by feature.
 
 - 60 entries have only the `solid` condition, pointing to a `.ts` or `.tsx`
   file. There is no barrel, so a module the application does not import never

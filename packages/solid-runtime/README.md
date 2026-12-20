@@ -508,9 +508,9 @@ Every pull request that changes the code of a package runs these checks, and a
 release runs them again before it publishes
 ([CI coverage](https://github.com/everton-dgn/solidjs_base/blob/main/docs/development.md#ci)):
 
-- 1,067 Vitest tests in 108 files: 952 in Node, 113 in happy-dom and 2 in
+- 1,069 Vitest tests in 108 files: 954 in Node, 113 in happy-dom and 2 in
   Chromium. They cover 97.5% of statements, 94.95% of branches, 98.83% of
-  functions and 98.48% of lines.
+  functions and 98.49% of lines.
 - A tarball test, which packs the package and installs it in a temporary folder.
   It checks that every target of `exports` is in the tarball, that the header
   constants and the stored theme script load in plain Node, and that no test

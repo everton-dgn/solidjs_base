@@ -21,10 +21,10 @@ and backend adapters.
 
 > The runtime runs under `defineSolidApp`, the preset of
 > [`@evertondgn/solid-tooling`](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/README.md):
-> 27 of its 64 entries read modules that only the preset serves, and it is not
-> tested without it. It pins its `@solidjs/web` and `@solidjs/router` peer
-> dependencies to the versions it is tested with, so update them together. Below
-> 1.0.0, a breaking change raises the minor version.
+> 27 of its 64 entries read modules that only the preset serves. It pins its
+> `solid-js`, `@solidjs/web` and `@solidjs/router` peer dependencies to the
+> versions it is tested with, so update them together. Below 1.0.0, a breaking
+> change raises the minor version.
 
 ## Requirements
 
@@ -32,7 +32,7 @@ and backend adapters.
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Node           | The range in `engines.node` of the [package manifest](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/package.json), shown by the Node badge above                                                                                                                                              |
 | The tooling    | `@evertondgn/solid-tooling` as a dev dependency: its `defineSolidApp` sets the `solid` export condition and serves the `virtual:solid-app/*` modules. The packages share one version number ([requirements](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/entry-points.md#requirements)) |
-| Solid          | `@solidjs/web` and `@solidjs/router` at the exact versions of the `peerDependencies` in the manifest, with `solid-js` at the version of `@solidjs/web`                                                                                                                                                                       |
+| Solid          | `solid-js`, `@solidjs/web` and `@solidjs/router` at the exact versions of the `peerDependencies` in the manifest                                                                                                                                                                                                             |
 | A host for SSR | Vercel's output format for the server features: the preset's Nitro uses its `vercel` preset, or prerenders the pages for a static host with `output: 'static'`. A client-only build (`ssr: false`) writes a static `dist/` with no server                                                                                    |
 
 ## Install
@@ -111,6 +111,12 @@ this page is opt-in.
 
 ## What you can import
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/runtime-entries-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/runtime-entries-light.webp" />
+  <img src="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/runtime-entries-light.webp" alt="The 64 runtime entries by area: seo 15, middleware 12, server 12, theme 11, i18n 10, routing 2, env 1 and fonts 1." width="800" />
+</picture>
+
 Each feature is a separate entry. A module enters your bundle only when your
 code imports it.
 
@@ -143,16 +149,18 @@ lists all 64 entries and the virtual modules each one reads.
 
 ## Who it does not fit yet
 
-- Your app does not use the tooling preset. 27 of the 64 entries read
-  `virtual:solid-app/*` modules that only `defineSolidApp` serves, and the
-  runtime is not tested without the preset
+- Your app does not use the tooling preset and needs more than the 34 entries
+  that work without it. Another 27 read `virtual:solid-app/*` modules that only
+  `defineSolidApp` serves
   ([what each entry reads](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/entry-points.md#entry-points)).
 - Your server build must target a host other than Vercel's output format. The
-  server features run in the server build of the preset, whose Nitro always uses
-  the `vercel` preset
+  server features run in the server build of the preset, whose Nitro uses the
+  `vercel` preset unless `output: 'static'` prerenders the pages for a static
+  host
   ([known limits of the tooling](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/docs/limits.md#known-limits)).
   A client-only build (`ssr: false`) writes a static `dist/` with no server.
-- You cannot pin `@solidjs/web`. It is an exact peer in the
+- You cannot pin `solid-js`, `@solidjs/web` and `@solidjs/router`. They are
+  exact peers in the
   [package manifest](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/package.json).
 - You run Node older than the `engines.node` floor of the same manifest.
 - You need sitemap and Markdown quotas shared by several server processes. Each
@@ -160,14 +168,13 @@ lists all 64 entries and the virtual modules each one reads.
 
 ## Questions before you adopt it
 
-**Can I use it without the tooling?** Not as a tested setup: the runtime is
-built and tested under the tooling preset. A static read of the import graph of
-each entry finds 34 entries that import no virtual module, among them the whole
-theme, the security headers, the env fragment, `createRobots` and `convertHtml`.
-Three more import only the virtual modules of the routing and Solid plugins, and
-27 import the `virtual:solid-app/*` modules that `defineSolidApp` serves. No
-entry was run without the preset, and the TypeScript entries still need the
-`solid` export condition.
+**Can I use it without the tooling?** In part, with Vite and the Solid plugin,
+which sets the `solid` export condition. 34 entries import no virtual module,
+among them the whole theme, the security headers, the env fragment,
+`createRobots` and `convertHtml`: the tarball test builds them without the
+preset and loads them in Node. Three more need only the modules of the routing
+and Solid plugins. The other 27 import the `virtual:solid-app/*` modules of
+`defineSolidApp` and do not build without it.
 [Entry points](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/entry-points.md#entry-points)
 marks each entry.
 
@@ -191,11 +198,14 @@ need a server too. See
 [applications with no server](https://github.com/everton-dgn/solidjs_base/blob/main/docs/tooling/no-server.md).
 
 **What does it add to the production install?** Four production dependencies,
-`@mdream/js`, `filesystem-routing`, `schema-dts` and `valibot`, and the
-`@solidjs/web` peer. The tarball test fails when a build or test tool such as
-`vite`, `vite-plus`, `vitest` or `rolldown` reaches the `dependencies`,
-`peerDependencies` or `optionalDependencies` of the published manifest. It does
-not follow the dependencies of a dependency.
+`@mdream/js`, `filesystem-routing`, `schema-dts` and `valibot`, and the exact
+peers `solid-js`, `@solidjs/web` and `@solidjs/router`. `filesystem-routing`
+0.5.0 also brings its route scanner, with `oxc-parser`, `fast-glob`,
+`micromatch` and `magic-string`, which the runtime never imports. The tarball
+test fails when a build or test tool such as `vite`, `vite-plus`, `vitest` or
+`rolldown` reaches the `dependencies`, `peerDependencies` or
+`optionalDependencies` of the published manifest. It does not follow the
+dependencies of a dependency.
 
 **How do I update?** Together with the tooling, in one command, as
 [Update the packages](#update-the-packages) shows.
@@ -559,76 +569,52 @@ A single-language app needs no translation project, and a theme or SEO module
 enters the bundle only when your code imports it. The installed scenarios check
 that on real builds ([How it is tested](#how-it-is-tested)).
 
-Of the 64 entries, a static read of the source at commit `4d2c326` finds 34 that
-import no virtual module, 3 that import only the virtual modules of the routing
-and Solid plugins, and 27 that import `virtual:solid-app/*` modules, which only
-`defineSolidApp` serves. No entry was run without the preset.
+Of the 64 entries, 34 import no virtual module and work without the preset, 3
+import only the virtual modules of the routing and Solid plugins, and 27 import
+`virtual:solid-app/*` modules, which only `defineSolidApp` serves.
 [Entry points and requirements](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/entry-points.md)
 lists every entry by feature, with the virtual modules in its import graph.
 
 ## Update the packages
 
-Update the runtime together with the tooling, in one command:
+The tooling updates the runtime with it, and aligns Solid, the router and the
+overrides with the versions they were tested with:
 
 ```bash
-vp update -L @evertondgn/solid-tooling @evertondgn/solid-runtime
+vp run update-base
 ```
 
-`-L` is needed while the packages are `0.x`. Then align `solid-js`,
-`@solidjs/web` and the Solid overrides with the exact `@solidjs/web` peer of the
-runtime, as
 [Update the packages](https://github.com/everton-dgn/solidjs_base/blob/main/README.md#update-the-packages)
-shows, and read the
+has the options and the manual steps for an app on 0.11.0 or earlier. Read the
 [changelog](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/CHANGELOG.md).
-Do not raise `solid-js` with `-L`: the newest Solid release can be newer than
-the one the packages were tested with.
+Do not raise `solid-js` alone: the newest Solid release can be newer than the
+one the packages were tested with.
 
 ## How it is tested
 
-In the CI run of the 0.10.0 release pull request
-([run 44206537981](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981)),
-the
-[Packages job](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981/job/134474054049)
-ran `vp run validate`, the checks used in release verification. For this
-package, it executed:
+Every pull request that changes a package runs these checks, and a release runs
+them again before it publishes
+([CI coverage](https://github.com/everton-dgn/solidjs_base/blob/main/docs/development.md#ci)):
 
-- 1,047 Vitest tests in 104 files, all passed: 934 tests in 86 files of the
-  `node` project, 111 in 17 files of `dom`, with happy-dom, and 2 in 1 file of
-  `browser`, with Chromium. Coverage was 97.46% of statements, 94.87% of
-  branches, 98.79% of functions and 98.46% of lines.
-- 6 tarball tests, all passed. They pack the package, install it in a temporary
-  folder and check that the header constants and the stored theme script load in
-  plain Node, that every target of `exports` is in the tarball, that no test
-  folder is published and that no build tool is in a production section of the
-  manifest.
-- The installed application scenarios, which install the packed tooling, runtime
-  and icons plugin in the
-  [three fixture applications](https://github.com/everton-dgn/solidjs_base/tree/main/fixtures/apps)
-  with Bun's `hoisted` and `isolated` linkers, build them and audit the bundles
-  and server boundaries. All 14 application cases passed. They fail when a
-  disabled theme or translation setup leaves its modules in the bundle, or when
-  a client-only build loads Nitro. In the same log, an SSR case with an invalid
-  `PORT` stops at boot, as expected:
-  `Expected boot failure: server env validation failed at boot`. The
-  [tooling package](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/README.md#how-it-is-tested)
-  lists the cases.
+- 1,061 Vitest tests in 107 files: 946 in Node, 113 in happy-dom and
+  2 in Chromium. They cover 97.49% of statements, 94.88% of branches, 98.82% of
+  functions and 98.48% of lines.
+- A tarball test, which packs the package and installs it in a temporary folder.
+  It checks that every target of `exports` is in the tarball, that the header
+  constants and the stored theme script load in plain Node, and that no test
+  folder and no build tool is published.
+- 17 installed applications, which build and run with the packed tooling,
+  runtime and icons plugin. They fail when a disabled theme or translation setup
+  leaves its modules in the bundle, or when a client-only build loads Nitro
+  ([the cases](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/README.md#how-it-is-tested)).
 
-The runtime tests use their own de/fr/ja Paraglide project, generated before
-each run and left out of the tarball and coverage; the installed scenarios test
-the real providers of the fixture applications. The package is also linted as an
-application with the lint preset of the tooling package, and Knip checks its
-`exports` for unused code. See the
-[development guide](https://github.com/everton-dgn/solidjs_base/blob/main/docs/development.md)
-and the
-[installed scenarios decision](https://github.com/everton-dgn/solidjs_base/blob/main/docs/ADRs/0021-installed-application-scenarios.md).
+The runtime tests use their own de/fr/ja translation project, generated before
+each run and left out of the tarball and coverage.
 
-The release workflow publishes through npm trusted publishing, with npm
-provenance (an SLSA v1 provenance statement) that names the commit and the
-workflow run that built each version. `npm audit signatures`, run in your
-application, checks the registry signatures and attestations of the installed
-packages. The first version of each package was published by hand and has no
-provenance statement
+Each version published by the release workflow carries npm provenance that names
+its commit and its workflow run
 ([security policy](https://github.com/everton-dgn/solidjs_base/blob/main/SECURITY.md)).
+To check the packages you installed, run `npm audit signatures` in your app.
 
 ## Known limits
 

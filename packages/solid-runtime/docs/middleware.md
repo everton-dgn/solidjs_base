@@ -41,11 +41,13 @@ require a translation project.
 The request order is localization, then `extra`, security headers, API routes
 and page-method restrictions. Inner containment runs inside the locale context;
 outer containment covers locale resolution. API handlers may terminate the
-chain, so security must run before them. Development rethrows the original
-failure. Production preserves only bodyless controls and produces public
-failures with the application's configured headers. `serverFailure` is part of
-the runtime's request-locals augmentation; applications must not redeclare it.
-The application error boundary consumes it before mounting its Router.
+chain, so security must run before them. A response that `extra` returns by
+itself, such as a redirect, gets the security headers too. Development rethrows
+the original failure. Production preserves only bodyless controls and produces
+public failures with the application's configured headers. `serverFailure` is
+part of the runtime's request-locals augmentation; applications must not
+redeclare it. The application error boundary consumes it before mounting its
+Router.
 
 An optional `document` step accepts the Solid plugin event and next callback. It
 wraps the localized chain with its own containment. A request replacement made

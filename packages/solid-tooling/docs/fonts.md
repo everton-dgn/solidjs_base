@@ -34,7 +34,7 @@ descriptors:
 | `weight`       | `normal`       | A number from 1 to 1000, a numeric string, a range such as `100 900`, `normal` or `bold` |
 | `style`        | `normal`       | `normal`, `italic` or `oblique`                                                          |
 | `display`      | `swap`         | `auto`, `block`, `swap`, `fallback` or `optional`                                        |
-| `unicodeRange` | All characters | A CSS Unicode range list                                                                 |
+| `unicodeRange` | All characters | A CSS Unicode range list up to `U+10FFFF`, such as `U+0000-00FF, U+4??`                  |
 | `preload`      | `false`        | Whether to preload this file                                                             |
 
 Supported file extensions are `.woff2`, `.woff`, `.ttf` and `.otf`. Queries,
@@ -113,11 +113,11 @@ pathname such as `/app/` and a relative `build.assetsDir` are supported. With
 by its file name, relative to the stylesheet, and `index.html` links
 `./assets/...`, so both resolve to the same file. See
 [applications with no server](https://github.com/everton-dgn/solidjs_base/blob/main/docs/tooling/no-server.md).
-A relative base with SSR, external asset origins and an `assetsDir` that leaves
-the client output, through `..`, an encoded segment such as `%2e%2e`, or a path
-that a host decodes once into one, such as `%2e%2e%2f` or `%252e%252e`, are
-rejected. Generated asset names are owned by the font plugin; `assetFileNames`
-does not rename them.
+A relative base with SSR, external asset origins, an `assetsDir` with `?` or
+`#`, and one that leaves the client output, through `..`, an encoded segment
+such as `%2e%2e`, or a path that a host decodes once into one, such as
+`%2e%2e%2f` or `%252e%252e`, are rejected. Generated asset names are owned by
+the font plugin; `assetFileNames` does not rename them.
 
 Keep `--font-family`, fallback stacks, weights, sizes and other typography
 tokens in application CSS. Add a file descriptor for another subset and copy its

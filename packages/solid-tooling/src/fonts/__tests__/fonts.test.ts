@@ -1,5 +1,12 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import {
+  mkdtemp,
+  readFile,
+  realpath,
+  rm,
+  symlink,
+  writeFile
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { it, type TestContext } from 'node:test'
@@ -118,12 +125,72 @@ it('changes both the font URL and CSS hash when the source bytes change', async 
   assert.notEqual(before.stylesheet, after.stylesheet)
 })
 
+it('accepts only unicode ranges that CSS accepts', async context => {
+  const options = {
+    ...(await fixture(context)),
+    base: '/',
+    assetsDir: 'assets'
+  }
+  const read = (unicodeRange: string) =>
+    readFontAssets({
+      ...options,
+      fonts: [
+        { family: 'Example', files: [{ path: 'small.woff2', unicodeRange }] }
+      ]
+    })
+  for (const range of ['U+26', 'u+0-7f', 'U+0025-00FF, u+4??', 'U+10FFFF']) {
+    await assert.doesNotReject(read(range), range)
+  }
+  for (const range of [
+    'U+4?1',
+    'U+4??-5FF',
+    'U+00FF-0025',
+    'U+110000',
+    'U+??????',
+    'U+0041,',
+    'U+1234567'
+  ]) {
+    await assert.rejects(read(range), /code points/u, range)
+  }
+})
+
+it('reads the fonts again after a read that failed', async context => {
+  const options = await fixture(context)
+  const plugin = fontsPlugin(options)
+  const server = await createServer({
+    configFile: false,
+    root: options.root,
+    plugins: [plugin],
+    server: { middlewareMode: true, ws: false },
+    logLevel: 'silent'
+  })
+  try {
+    const file = await realpath(path.join(options.root, 'small.woff2'))
+    const update = async (): Promise<unknown> => {
+      const hook = plugin?.handleHotUpdate
+      assert.ok(typeof hook === 'function')
+      const result: unknown = await Reflect.apply(hook, undefined, [
+        { file, server }
+      ])
+      return result
+    }
+    await rm(file)
+    await assert.rejects(update(), { code: 'ENOENT' })
+    await writeFile(file, FONT_FIXTURE)
+    assert.deepEqual(await update(), [])
+  } finally {
+    // Stop the server before the fixture's cleanup removes its source files.
+    await server.close()
+  }
+})
+
 it('serves external CSS and the same font URL in development', async context => {
   const options = await fixture(context)
   const server = await createServer({
     configFile: false,
     root: options.root,
     plugins: [fontsPlugin(options)],
+    build: { assetsDir: 'ç assets' },
     server: { host: '127.0.0.1', port: 0 },
     logLevel: 'silent'
   })
@@ -134,7 +201,7 @@ it('serves external CSS and the same font URL in development', async context => 
     const result = await readFontAssets({
       ...options,
       base: '/',
-      assetsDir: 'assets'
+      assetsDir: 'ç assets'
     })
     const css = await fetch(new URL(result.stylesheet, origin), {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT)
@@ -202,6 +269,12 @@ it('rejects executable or injectable descriptors and files outside the root', as
     await assert.rejects(
       () => readFontAssets({ ...options, base }),
       /same-origin absolute pathname/u
+    )
+  }
+  for (const assetsDir of ['assets?v=1', 'assets#fonts']) {
+    await assert.rejects(
+      () => readFontAssets({ ...options, assetsDir }),
+      /without a query or fragment/u
     )
   }
   for (const ssr of [true, undefined]) {

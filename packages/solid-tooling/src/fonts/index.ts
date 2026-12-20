@@ -6,6 +6,11 @@ import type { FontAssets, FontOptions } from './types.ts'
 const MODULE_ID = 'virtual:solid-app/fonts'
 const RESOLVED_ID = '\0solid-app:fonts'
 
+// A browser sends the path encoded, and the options give it as written.
+function pathnameOf(url: string): string {
+  return new URL(url, 'http://localhost').pathname
+}
+
 export function fontsPlugin(options: FontOptions): Plugin | undefined {
   if (options.fonts === undefined) return undefined
   if (!Array.isArray(options.fonts)) {
@@ -18,7 +23,14 @@ export function fontsPlugin(options: FontOptions): Plugin | undefined {
   let base = '/'
   let assetsDir = 'assets'
   let isBuild = false
-  const read = () => readFontAssets({ ...options, base, assetsDir })
+  // The files of the last read that worked, so a save that fails, as while an
+  // editor replaces a font, does not stop the next one from being read.
+  let watched: readonly string[] = []
+  const read = async (): Promise<FontAssets> => {
+    const result = await readFontAssets({ ...options, base, assetsDir })
+    watched = result.files
+    return result
+  }
 
   return {
     name: 'solid-app:fonts',
@@ -74,8 +86,9 @@ export function fontsPlugin(options: FontOptions): Plugin | undefined {
         void (async () => {
           try {
             const result = await assets
+            const pathname = pathnameOf(request.url ?? '/')
             const asset = result.assets.find(
-              item => request.url?.split('?')[0] === `${base}${item.fileName}`
+              item => pathname === pathnameOf(`${base}${item.fileName}`)
             )
             if (!asset) {
               next()
@@ -92,8 +105,7 @@ export function fontsPlugin(options: FontOptions): Plugin | undefined {
       })
     },
     async handleHotUpdate({ file, server }): Promise<ModuleNode[] | undefined> {
-      const result = await assets
-      if (!result.files.includes(file)) return undefined
+      if (!watched.includes(file)) return undefined
       assets = read()
       await assets
       for (const environment of Object.values(server.environments)) {

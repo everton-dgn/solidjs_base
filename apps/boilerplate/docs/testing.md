@@ -166,8 +166,7 @@ The configuration selects only `PublicationLoad`, with one worker, its own
 fixture build and a controllable backend. The flag is incompatible with
 production routes. The suite does not run together with the other E2E: its
 blocked requests deliberately take the publication capacity and would interfere
-with the other tests. That pilot is an explicit run, outside the default CI
-suite.
+with the other tests. Upstream CI runs it last, after the other two suites.
 
 The first scenario keeps Markdown renders waiting for the backend until the
 origin refuses a request with 503. It checks in the backend that the refused
@@ -351,7 +350,7 @@ the console, also with the `dark` or `light` theme in the cookie, without a
 `style` attribute on `<html>`. The command uses the same `BASE_URL_TEST`, loads
 the public variables in `production` mode and does not need the mocked backend.
 In the same local checkout, run the two suites one after the other, because they
-share the port and the build artifacts. Upstream CI runs the fixture suite. Run
+share the port and the build artifacts. Upstream CI runs both. Run
 `vp run test:e2e:production` in the app to check the real routes locally, and
 `TEST_PREBUILT=true vp run test:e2e:production` to reuse a production build;
 with `TEST_PREBUILT=true`, Playwright only starts the preview. The mode requires

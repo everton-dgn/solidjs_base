@@ -82,7 +82,7 @@ for (const { locale, tag, messages } of LANGUAGES) {
     }
     await expect(
       page.locator('head meta[property="og:locale"]')
-    ).toHaveAttribute('content', tag.replace('-', '_'))
+    ).toHaveAttribute('content', tag.replaceAll('-', '_'))
     expect(
       await page
         .locator('head meta[property="og:locale:alternate"]')
@@ -91,7 +91,7 @@ for (const { locale, tag, messages } of LANGUAGES) {
         )
     ).toEqual(
       LANGUAGES.filter(language => language.locale !== locale).map(language =>
-        language.tag.replace('-', '_')
+        language.tag.replaceAll('-', '_')
       )
     )
     for (const selector of [

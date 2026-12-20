@@ -63,6 +63,11 @@ const guides: Record<string, GuideEdit[]> = {
       ' Brackets mark'
     ],
     [
+      'publication setup',
+      /`requestJson`,\s+the\s+messages\s+of\s+the\s+public\s+errors\s+and\s+the\s+publication\s+and\s+sitemap\s+setup\./u,
+      '`requestJson`, and the messages of the public errors.'
+    ],
+    [
       'publication services',
       /The application binds the Markdown adapter[\s\S]*?in the runtime package\.\n\n/u,
       ''

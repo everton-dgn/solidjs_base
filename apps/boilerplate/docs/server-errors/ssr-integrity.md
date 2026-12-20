@@ -134,5 +134,5 @@ behavior. `containFailures` recognizes that rejection by identity with
 cancellation goes back to the `[middleware]` log. The regression tests are in
 `markdownContent.abort.node.test.ts` in the application,
 `containFailures.abort.node.test.ts` in the runtime,
-`publicationScope.node.test.ts` and the HTTP disconnection scenario of
+`publication.node.test.ts` and the HTTP disconnection scenario of
 `PublicationLoad`. When upgrading Solid, check this contract too.

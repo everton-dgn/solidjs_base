@@ -16,11 +16,7 @@ export const themeGuideEdits: FileEdits = {
     [/ In `createTheme`[\s\S]*?`theme: themePreference`\./u, '']
   ],
   'docs/architecture.md': [
-    [
-      /such as `makeThemeChannel`, which returns its disposal, and the/u,
-      'and the'
-    ],
-    [/such as\n`createTheme`/u, 'such as `createToastState`'],
+    [/such as\s`createTheme`/u, 'such as `createToastState`'],
     [/`ThemeToggle`\n +and `LocaleSwitcher` build/u, '`LocaleSwitcher` builds']
   ],
   'docs/i18n.md': [[/themeToggle_select/u, 'localeSwitcher_select']],

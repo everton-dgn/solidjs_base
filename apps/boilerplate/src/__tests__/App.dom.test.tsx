@@ -128,7 +128,7 @@ describe('application error feedback', () => {
   it.each([
     ['provider', checkProvider],
     ['topbar', checkTopbar],
-    ['rota', renderHome]
+    ['route', renderHome]
   ] as const)('offers a reload after a failure in %s', async (_name, check) => {
     onTestFinished(() => {
       check.mockReset()

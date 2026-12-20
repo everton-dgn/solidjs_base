@@ -1,23 +1,15 @@
 import { parseArgs } from 'node:util'
 
+import {
+  MILLISECONDS_PER_MINUTE,
+  MILLISECONDS_PER_SECOND,
+  readDuration
+} from '../readDuration/index.ts'
 import type { Timing } from './types.ts'
 
 type Options =
   | { isHelp: true }
   | { isHelp: false; tarball: string; timing: Timing }
-
-type Duration = { option: string; value: string; unit: number }
-
-const MILLISECONDS_PER_SECOND = 1000
-const MILLISECONDS_PER_MINUTE = 60_000
-
-function readDuration({ option, value, unit }: Duration): number {
-  const amount = Number(value)
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw new Error(`--${option} takes a positive number, not "${value}".`)
-  }
-  return amount * unit
-}
 
 // The workflow passes a shell glob: two matches arrive here as two paths, and
 // no match as the pattern itself, which the read of the tarball refuses.

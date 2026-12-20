@@ -49,7 +49,10 @@ export function createRunner(timeout: number): RunCommand {
       const { stdout, stderr } = await execute(file, args, {
         encoding: 'utf8',
         maxBuffer: MAX_OUTPUT_BYTES,
-        timeout: limit
+        timeout: limit,
+        // WHY: a command that handles SIGTERM can outlive its limit, or exit
+        // with 0 and pass for one that finished.
+        killSignal: 'SIGKILL'
       })
       return { exitCode: 0, stdout, stderr }
     } catch (error) {

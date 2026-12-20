@@ -46,8 +46,9 @@ export async function readGeneratedLock(file: string): Promise<string> {
       `${file} has ${stats.size} bytes, more than the ${MAX_BYTES} a lockfile of this repository can have. Nothing was written.`
     )
   }
+  const bytes = await readFile(file)
   try {
-    return UTF8.decode(await readFile(file))
+    return UTF8.decode(bytes)
   } catch (error) {
     throw new Error(`${file} is not UTF-8 text. Nothing was written.`, {
       cause: error

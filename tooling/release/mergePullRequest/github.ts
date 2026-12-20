@@ -33,7 +33,7 @@ type ThreadsPage = { threads: ReviewThread[]; cursor: string | undefined }
 
 const REPOSITORY = 'repos/{owner}/{repo}'
 const PASSING_FAILURE =
-  /HTTP (?:429|5\d{2})|rate limit|error connecting|i\/o timeout|connection reset/iu
+  /HTTP (?:429|5\d{2})|rate limit|error connecting|i\/o timeout|TLS handshake timeout|unexpected EOF|connection reset/iu
 const PAGE_SIZE = 'per_page=100'
 const PULL_REQUEST_FIELDS = [
   'number',

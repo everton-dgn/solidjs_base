@@ -52,7 +52,7 @@ export async function waitFor<Result>({
     }
     if (result !== undefined) return result
     if (now() >= deadline) throw new Error(describeTimeout())
-    await sleep(session.timing.interval)
+    await sleep(Math.min(session.timing.interval, deadline - now()))
   }
 }
 

@@ -47,11 +47,13 @@ const BOILERPLATE_OPTIONS = {
 const FAKE_VP = '#!/bin/sh\nprintf "%s\\n" "$*" >> "$COMMAND_LOG"\n'
 
 const patternsSchema = v.array(v.string())
+const variablesSchema = v.record(v.string(), v.string())
 const serverSchema = v.object({
   command: v.string(),
   url: v.string(),
   cwd: v.string(),
-  timeout: v.optional(v.number())
+  timeout: v.optional(v.number()),
+  env: v.optional(variablesSchema)
 })
 const listReporterSchema = v.tuple([v.literal('list')])
 const htmlReporterSchema = v.tuple([
@@ -79,6 +81,7 @@ const configSchema = v.object({
 })
 
 const BASE_URL = 'http://127.0.0.1:4317'
+const PRODUCTION_TESTS = '**/*.production.e2e.test.ts'
 
 async function createRoot(context: TestContext): Promise<string> {
   const root = await mkdtemp(path.join(tmpdir(), 'playwright-root-'))
@@ -228,9 +231,20 @@ it('isolates publication saturation from normal fixtures and production routes',
     assert.deepEqual(markdown, {
       name: 'markdown',
       testMatch: SUITES.markdown,
+      testIgnore: [PRODUCTION_TESTS],
       workers: 1,
       fullyParallel: false,
       teardown: 'server-logs'
+    })
+    const serverLogs = config.projects.find(
+      project => project.name === 'server-logs'
+    )
+    assert.deepEqual(serverLogs, {
+      name: 'server-logs',
+      testMatch: SUITES.serverLogs,
+      testIgnore: [PRODUCTION_TESTS],
+      workers: 1,
+      fullyParallel: false
     })
   }
   await assert.rejects(
@@ -324,6 +338,36 @@ it('starts the browser in en-US unless the application chooses a locale', async 
   assert.equal(chosen.use.locale, 'pt-BR')
 })
 
+it('gives the servers an IPv6 host without the brackets of the URL', async context => {
+  const root = await createRoot(context)
+  const config = await parseConfig({
+    root,
+    variables: {
+      TEST_PRODUCTION_ROUTES: 'false',
+      TEST_PREBUILT: 'false',
+      TEST_PUBLICATION_LOAD: 'true',
+      BASE_URL_TEST: 'http://[::1]:4317'
+    }
+  })
+  const previews = config.webServer.filter(server => server.env)
+  assert.deepEqual(
+    previews.map(server => server.env?.HOST),
+    ['::1', '::1']
+  )
+  assert.equal(previews[0]?.url, 'http://[::1]:4317')
+})
+
+it('keeps an absolute test folder', async context => {
+  const root = await createRoot(context)
+  const testDir = path.join(tmpdir(), 'shared-e2e')
+  const config = await parseConfig({
+    root,
+    variables: { TEST_PRODUCTION_ROUTES: 'false', TEST_PREBUILT: 'false' },
+    options: { testDir }
+  })
+  assert.equal(config.testDir, testDir)
+})
+
 it('rejects a base URL that is missing, has no port or leaves none for the secondary server', async context => {
   const root = await createRoot(context)
   const variables = { TEST_PRODUCTION_ROUTES: 'false', TEST_PREBUILT: 'false' }
@@ -331,6 +375,8 @@ it('rejects a base URL that is missing, has no port or leaves none for the secon
   for (const [baseUrl, message] of [
     ['', /must define BASE_URL_TEST/u],
     ['http://127.0.0.1', /explicit port/u],
+    ['http://127.0.0.1:80', /explicit port/u],
+    ['http://127.0.0.1:0', /explicit port/u],
     ['http://127.0.0.1:65534', /no port for the secondary server/u]
   ] as const) {
     await assert.rejects(

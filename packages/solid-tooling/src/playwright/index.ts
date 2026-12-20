@@ -49,11 +49,12 @@ const STARTUP_TIMEOUT = 120_000
 const SECONDARY_PORT_OFFSET = 2
 const MAX_PORT = 65_535
 const CI_WORKERS = 2
+const PRODUCTION_TESTS = '**/*.production.e2e.test.ts'
 const SECONDARY_LOG = 'test-results/server-publication-secondary.log'
 // Only the e2e build keeps the Vite manifest in the static output. Without the
 // guard, TEST_PREBUILT would serve the fixture routes to the production suite.
 const PREBUILT_GUARD =
-  "if [ -e .vercel/output/static/.vite ]; then echo 'TEST_PREBUILT found an e2e build; run vp run build first' >&2; exit 1; fi && "
+  "if [ -e .vercel/output/static/.vite ] || [ -e dist/.vite ]; then echo 'TEST_PREBUILT found an e2e build; run vp run build first' >&2; exit 1; fi && "
 
 function readRunMode(suites: SerialSuites): RunMode {
   const mode = {
@@ -80,8 +81,12 @@ function readBaseUrl(mode: RunMode): string {
     throw new Error('.env.test must define BASE_URL_TEST')
   }
   const baseUrl = new URL(env.BASE_URL_TEST)
-  if (!baseUrl.port) {
-    throw new Error('BASE_URL_TEST must include an explicit port')
+  // URL drops the default port of the protocol, and the server would choose
+  // another one for 0.
+  if (!Number(baseUrl.port)) {
+    throw new Error(
+      'BASE_URL_TEST must include an explicit port, other than 0 and the default one of its protocol'
+    )
   }
   if (
     mode.isPublicationLoad &&
@@ -117,7 +122,7 @@ function buildProjects({ mode, suites }: ProjectsInput): Project[] {
     {
       name: 'chromium',
       testIgnore: [
-        '**/*.production.e2e.test.ts',
+        PRODUCTION_TESTS,
         ...serial.filter(suite => suite !== undefined)
       ],
       ...teardown
@@ -127,6 +132,7 @@ function buildProjects({ mode, suites }: ProjectsInput): Project[] {
     projects.push({
       name: 'markdown',
       testMatch: suites.markdown,
+      testIgnore: [PRODUCTION_TESTS],
       fullyParallel: false,
       workers: 1,
       ...teardown
@@ -136,7 +142,9 @@ function buildProjects({ mode, suites }: ProjectsInput): Project[] {
     projects.push({
       name: 'server-logs',
       testMatch: suites.serverLogs,
-      fullyParallel: false
+      testIgnore: [PRODUCTION_TESTS],
+      fullyParallel: false,
+      workers: 1
     })
   }
   return projects
@@ -161,6 +169,8 @@ function buildServers({
     ? []
     : fixtureServers.map(fixture => ({ ...fixture, ...shared }))
   const { hostname, port } = new URL(baseUrl)
+  // A URL writes an IPv6 address in brackets, which the server does not take.
+  const host = hostname.replaceAll(/^\[|\]$/gu, '')
   const secondary = secondaryUrl(baseUrl)
   return [
     ...fixtures,
@@ -168,7 +178,7 @@ function buildServers({
       ...server,
       command: `${build}mkdir -p test-results && vp run start --strictPort > ${serverLog} 2>&1`,
       env: {
-        HOST: hostname,
+        HOST: host,
         PORT: port,
         NODE_ENV: 'production'
       },
@@ -180,7 +190,7 @@ function buildServers({
             ...server,
             command: `vp run start --strictPort > ${SECONDARY_LOG} 2>&1`,
             env: {
-              HOST: hostname,
+              HOST: host,
               PORT: secondary.port,
               NODE_ENV: 'production'
             },
@@ -217,10 +227,8 @@ export function definePlaywrightConfig({
   }
   const reportFolder = mode.isProduction ? 'production' : 'e2e'
   return defineConfig({
-    testDir: path.join(root, testDir),
-    testMatch: mode.isProduction
-      ? '**/*.production.e2e.test.ts'
-      : '**/*.e2e.test.ts',
+    testDir: path.resolve(root, testDir),
+    testMatch: mode.isProduction ? PRODUCTION_TESTS : '**/*.e2e.test.ts',
     outputDir: path.join(
       root,
       mode.isProduction ? 'test-results/e2e-production' : 'test-results/e2e'

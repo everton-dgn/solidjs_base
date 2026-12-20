@@ -15,7 +15,8 @@ async function checkLog({ file, baseUrl }: ServerLog): Promise<void> {
   // Positive control: an empty file, or the file of another process, would
   // pass the negative check without proving anything.
   const { host } = new URL(baseUrl)
-  if (!log.includes(host)) {
+  // Whole, because the port of the log can start with the expected one.
+  if (!log.split(/[\s/]+/u).includes(host)) {
     throw new Error(`Server log does not show the preview startup: ${file}`)
   }
   if (PRIVATE_MARKER.test(log)) {

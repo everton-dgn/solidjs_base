@@ -76,7 +76,10 @@ declare module 'virtual:solid-app/locale-request' {
   type Decision = { shouldRedirect: boolean; redirectUrl?: URL; locale: string }
   type Options = { request: Request }
   type Context = { locale: string; request: Request }
-  export function shouldRedirect(options: Options): Promise<Decision>
+  // A static output has no server that could redirect.
+  export function shouldRedirect(
+    options: Options
+  ): Promise<Decision> | undefined
   export function extractLocaleFromRequest(request: Request): string
   export function paraglideMiddleware(
     request: Request,

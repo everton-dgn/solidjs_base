@@ -99,6 +99,14 @@ it('accepts omitted server settings expressed as undefined for static output', (
   )
 })
 
+it('names the security headers that a JavaScript config leaves out', () => {
+  assert.throws(
+    // @ts-expect-error JavaScript configs can omit a required option.
+    () => defineSolidApp({ root: OPTIONS.root }),
+    /defineSolidApp: securityHeaders is required with SSR/u
+  )
+})
+
 it('refuses incompatible JavaScript options before creating static plugins', () => {
   const options = { root: OPTIONS.root, output: 'static' } as const
   for (const key of [

@@ -60,7 +60,7 @@ async function readStaticRoutes({ options, directory }: StaticOutputInput) {
         !isPublicationRoute(stripRouteGroups(route.path)))
     ) {
       throw new Error(
-        `output: static cannot publish the server operation at ${route.path}`
+        `defineSolidApp: output: static cannot publish the server operation at ${route.path}`
       )
     }
     const pathname = stripRouteGroups(route.path).replace(/\/$/u, '')
@@ -71,14 +71,16 @@ async function readStaticRoutes({ options, directory }: StaticOutputInput) {
         typeof options.seo[feature] !== 'object'
       ) {
         throw new TypeError(
-          `output: static ${pathname} requires seo.${feature}`
+          `defineSolidApp: output: static ${pathname} requires seo.${feature}`
         )
       }
     }
     if (!route.page) continue
     if (/^\/\*[\w-]+\/?$/u.test(stripRouteGroups(route.path))) {
       if (hasErrorPage) {
-        throw new Error('output: static requires a single root catch-all')
+        throw new Error(
+          'defineSolidApp: output: static requires a single root catch-all'
+        )
       }
       hasErrorPage = true
       continue
@@ -109,7 +111,9 @@ async function createStaticConfig(input: StaticOutputInput) {
       ...locales.map(locale => `/${locale}/404.html`)
     ]) {
       if (routes.includes(url)) {
-        throw new Error(`output: static reserves ${url} for the root catch-all`)
+        throw new Error(
+          `defineSolidApp: output: static reserves ${url} for the root catch-all`
+        )
       }
       errorPages.add(url)
       routes.push(url)
@@ -152,18 +156,22 @@ async function createStaticConfig(input: StaticOutputInput) {
         // Keep the original Nitro failure when enumeration also fails.
         if (failedRoutes.length === 0 && dynamicPages.length > 0) {
           throw new Error(
-            `output: static cannot enumerate pages: ${dynamicPages.join(', ')}`
+            `defineSolidApp: output: static cannot enumerate pages: ${dynamicPages.join(', ')}`
           )
         }
         if (failedRoutes.length > 0) return
         const published = new Set(prerenderedRoutes.map(route => route.route))
         const files = new Set(prerenderedRoutes.map(route => route.fileName))
         if (typeof robots === 'object' && !files.has('/robots.txt')) {
-          throw new Error('output: static robots.txt not published')
+          throw new Error(
+            'defineSolidApp: output: static robots.txt not published'
+          )
         }
         for (const page of pages) {
           if (!published.has(page)) {
-            throw new Error(`output: static page not published: ${page}`)
+            throw new Error(
+              `defineSolidApp: output: static page not published: ${page}`
+            )
           }
         }
       },
@@ -171,7 +179,7 @@ async function createStaticConfig(input: StaticOutputInput) {
         if (errorPages.has(route.route)) {
           if (!route.error) {
             route.error = new Error(
-              `output: static expected httpStatus(404) at ${route.route}; content catch-alls require an enumeration contract`
+              `defineSolidApp: output: static expected httpStatus(404) at ${route.route}; content catch-alls require an enumeration contract`
             )
             return
           }
@@ -185,7 +193,7 @@ async function createStaticConfig(input: StaticOutputInput) {
             route.fileName !== '/robots.txt')
         ) {
           route.error = new Error(
-            'output: static expected plain text at /robots.txt'
+            'defineSolidApp: output: static expected plain text at /robots.txt'
           )
           return
         }
@@ -194,7 +202,7 @@ async function createStaticConfig(input: StaticOutputInput) {
           !route.contentType?.startsWith('text/html')
         ) {
           route.error = new Error(
-            `output: static expected HTML at ${route.route}`
+            `defineSolidApp: output: static expected HTML at ${route.route}`
           )
           return
         }
@@ -204,13 +212,15 @@ async function createStaticConfig(input: StaticOutputInput) {
           inspectHtml(route.contents ?? '').hasNonce
         ) {
           route.error = new Error(
-            `output: static cannot publish a CSP nonce in ${route.route}; disable nonce generation in the build middleware`
+            `defineSolidApp: output: static cannot publish a CSP nonce in ${route.route}; disable nonce generation in the build middleware`
           )
         }
       }
     }
   } satisfies NitroConfig
 }
+
+const RUNTIME = '@evertondgn/solid-runtime'
 
 export function staticBuildPlugin({
   root,
@@ -234,21 +244,29 @@ export function staticBuildPlugin({
         return wrapper
       }
       if (id === entry && importer !== wrapper) return wrapper
-      return null
+      if (importer !== wrapper || !id.startsWith(`${RUNTIME}/`)) return null
+      // The tooling does not declare the runtime, so a missing one would stop
+      // the build on the path of a module the application never imported.
+      return this.resolve(id, importer, { skipSelf: true }).then(resolved => {
+        if (resolved) return resolved
+        throw new Error(
+          `defineSolidApp: output: static requires ${RUNTIME} in the application.`
+        )
+      })
     },
     load(id) {
       if (id !== wrapper) return null
       return `${entry ? `import middleware from ${JSON.stringify(entry)}` : 'const middleware = []'}
 import { pageRoutes } from 'virtual:file-routes'
-import { walkStaticRoutes } from '@evertondgn/solid-runtime/routing/walk-static-routes'
-import { configureServerErrors } from '@evertondgn/solid-runtime/server/configure-server-errors'
+import { walkStaticRoutes } from '${RUNTIME}/routing/walk-static-routes'
+import { configureServerErrors } from '${RUNTIME}/server/configure-server-errors'
 configureServerErrors()
 walkStaticRoutes({
   routes: pageRoutes,
   shouldVisitDynamic: true,
   visit: ({ route, path }) => {
     if (route.$$route?.require().route?.info?.markdown === 'dynamic') {
-      throw new Error('output: static cannot publish dynamic Markdown at ' + path)
+      throw new Error('defineSolidApp: output: static cannot publish dynamic Markdown at ' + path)
     }
   }
 })
@@ -272,7 +290,7 @@ export default [async (event, next) => {
     transform(code, id) {
       if (id === 'virtual:solid-server-function-manifest' && code.trim()) {
         throw new Error(
-          `output: static cannot publish server functions: ${code.trim()}`
+          `defineSolidApp: output: static cannot publish server functions: ${code.trim()}`
         )
       }
     }

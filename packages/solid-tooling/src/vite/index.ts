@@ -62,19 +62,25 @@ function validateServerOptions(options: ServerAppOptions): void {
     }
     if (typeof options.seo === 'object') {
       if (options.seo.sitemap === true) {
-        throw new Error('output: static requires seo.sitemap.static')
+        throw new Error(
+          'defineSolidApp: output: static requires seo.sitemap.static'
+        )
       }
       if (
         typeof options.seo.markdown === 'object' &&
         !options.seo.markdown.static
       ) {
-        throw new Error('output: static requires seo.markdown.static')
+        throw new Error(
+          'defineSolidApp: output: static requires seo.markdown.static'
+        )
       }
     }
+  } else if (supplied.securityHeaders === undefined) {
+    throw new Error('defineSolidApp: securityHeaders is required with SSR')
   }
   if ('publication' in options) {
     throw new Error(
-      'publication was replaced by seo.markdown, seo.llms and seo.llmsFull'
+      'defineSolidApp: publication was replaced by seo.markdown, seo.llms and seo.llmsFull'
     )
   }
   if (typeof options.seo === 'object') validatePublicationFeatures(options.seo)

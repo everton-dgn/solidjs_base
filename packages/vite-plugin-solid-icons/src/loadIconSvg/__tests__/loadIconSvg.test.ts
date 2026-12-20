@@ -464,6 +464,20 @@ describe('loadIconSvg of a folder', () => {
     assert.match(svg, /<path d="M0 0"\/>/u)
   })
 
+  it('finds the root after a prolog that mentions <svg>', async context => {
+    const folder = await iconFolder(context)
+    for (const prolog of [
+      '<!-- exported from <svg> tool -->',
+      `<!-- ${STAR} -->\n`,
+      '<?note <svg> ?>',
+      '<!DOCTYPE svg [<!ENTITY root "<svg>">]>'
+    ]) {
+      await writeFile(path.join(folder, 'star.svg'), `${prolog}${STAR}`)
+      const { svg } = await loadStar(await listed(folder))
+      assert.match(svg, /^<svg [^<]*><path d="M0 0"\/><\/svg>$/u, prolog)
+    }
+  })
+
   it('adds the attributes to an <svg> without attributes', async context => {
     const folder = await iconFolder(context)
     await writeFile(

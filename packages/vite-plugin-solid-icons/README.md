@@ -119,7 +119,8 @@ client bundle, and the path of the shared icon once.
 
 ## Set up
 
-Add the plugin next to the Solid plugin in `vite.config.ts`:
+Add `solidIcons` next to the Solid plugin in `vite.config.ts`, and keep the
+options that your `solid()` call already has:
 
 ```ts
 import { solidIcons } from '@evertondgn/vite-plugin-solid-icons'
@@ -134,10 +135,13 @@ export default defineConfig({
         attributes['aria-hidden'] = 'true'
       }
     }),
-    solid({ ssr: true })
+    solid()
   ]
 })
 ```
+
+With `src/assets/icons/logo.svg`, `import { Logo } from 'icon:brand'` gives the
+component. A folder of your own needs no Iconify package.
 
 The plugin writes no `aria-hidden` of its own. The `customizeIcon` above hides
 every icon from assistive technology, which suits icons next to a text label;

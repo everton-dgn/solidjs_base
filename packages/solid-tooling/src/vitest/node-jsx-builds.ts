@@ -4,7 +4,8 @@ import path from 'node:path'
 import { createIdResolver, type Plugin } from 'vite-plus'
 
 type IdResolver = ReturnType<typeof createIdResolver>
-type OwnerPackage = { folder: string; declaresSolid: boolean }
+type OwnerPackage = { folder: string; solidTargets: string[] }
+type OwnedFile = { owner: OwnerPackage; file: string }
 
 const NOT_BARE = /^(?:[./\\\0]|[a-z][\d+.a-z-]*:)/iu
 
@@ -12,13 +13,24 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function hasSolidCondition(exports: unknown): boolean {
-  return (
-    isRecord(exports) &&
-    Object.entries(exports).some(
-      ([key, entry]) => key === 'solid' || hasSolidCondition(entry)
-    )
+// The files, or the patterns of files, that exports gives only under the solid
+// condition.
+function solidTargets(entry: unknown, isSolid = false): string[] {
+  if (typeof entry === 'string') return isSolid ? [entry] : []
+  if (!isRecord(entry)) return []
+  return Object.entries(entry).flatMap(([key, value]) =>
+    solidTargets(value, isSolid || key === 'solid')
   )
+}
+
+function isSolidFile({ owner, file }: OwnedFile): boolean {
+  const relative = `./${path.relative(owner.folder, file).split(path.sep).join('/')}`
+  return owner.solidTargets.some(target => {
+    const [start = '', end] = target.split('*')
+    return end === undefined
+      ? relative === target
+      : relative.startsWith(start) && relative.endsWith(end)
+  })
 }
 
 async function readManifest(folder: string): Promise<unknown> {
@@ -33,10 +45,9 @@ async function readManifest(folder: string): Promise<unknown> {
 // (oxc-project/oxc-resolver#1499), so the solid condition of the preset's
 // tsconfig reaches the node project. Without the Solid plugin, that project
 // cannot run the source a package publishes under that condition, such as the
-// JSX of the router. An import of a package that declares the condition is
-// resolved again without the tsconfig, as Vite 8.3 did, and that file is taken
-// when it is in the same package, so an alias of the tsconfig paths into
-// another package stays.
+// JSX of the router. An import that gets such a file is resolved again without
+// the tsconfig, as Vite 8.3 did, and the new file is taken when it is in the
+// same package, so an alias of the tsconfig paths into another package stays.
 export function nodeJsxBuilds(): Plugin {
   let resolveWithoutTsconfig: IdResolver | undefined
   const owners = new Map<string, OwnerPackage | undefined>()
@@ -50,7 +61,7 @@ export function nodeJsxBuilds(): Plugin {
     const parent = path.dirname(folder)
     let owner: OwnerPackage | undefined
     if (isRecord(manifest) && manifest.exports !== undefined) {
-      owner = { folder, declaresSolid: hasSolidCondition(manifest.exports) }
+      owner = { folder, solidTargets: solidTargets(manifest.exports) }
     } else if (parent !== folder) {
       owner = await ownerOf(parent)
     }
@@ -58,9 +69,11 @@ export function nodeJsxBuilds(): Plugin {
     return owner
   }
 
-  async function ownerOfFile(id: string): Promise<OwnerPackage | undefined> {
+  async function ownerOfFile(id: string): Promise<OwnedFile | undefined> {
     const [file = ''] = id.split('?')
-    return path.isAbsolute(file) ? ownerOf(path.dirname(file)) : undefined
+    if (!path.isAbsolute(file)) return undefined
+    const owner = await ownerOf(path.dirname(file))
+    return owner && { owner, file }
   }
 
   return {
@@ -78,8 +91,8 @@ export function nodeJsxBuilds(): Plugin {
         ...options,
         skipSelf: true
       })
-      const owner = resolved && (await ownerOfFile(resolved.id))
-      if (!owner?.declaresSolid) return resolved
+      const owned = resolved && (await ownerOfFile(resolved.id))
+      if (!owned || !isSolidFile(owned)) return resolved
       let build: string | undefined
       try {
         build = await resolveWithoutTsconfig?.(
@@ -91,8 +104,10 @@ export function nodeJsxBuilds(): Plugin {
         // A subpath exported only under the solid condition has no build.
         return resolved
       }
-      const buildOwner = build ? await ownerOfFile(build) : undefined
-      return build && buildOwner?.folder === owner.folder ? build : resolved
+      const builtBy = build ? await ownerOfFile(build) : undefined
+      return build && builtBy?.owner.folder === owned.owner.folder
+        ? build
+        : resolved
     }
   }
 }

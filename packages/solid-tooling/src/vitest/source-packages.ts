@@ -12,6 +12,23 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+function isMissing(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    'code' in error &&
+    (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+  )
+}
+
+// A package with a single entry can give the conditions without the "." key.
+function readSubpaths(
+  exports: Record<string, unknown>
+): Record<string, unknown> {
+  return Object.keys(exports).some(key => key.startsWith('.'))
+    ? exports
+    : { '.': exports }
+}
+
 // The installed package is looked up the way Node does, from the application
 // folder up. A missing package resolves to nothing, so an application without
 // it pays only the prefix check of each import.
@@ -21,14 +38,16 @@ async function findPackage({
 }: PackageLookup): Promise<InstalledPackage | undefined> {
   for (let dir = root; ; dir = path.dirname(dir)) {
     const packageDir = path.join(dir, 'node_modules', name)
+    const file = path.join(packageDir, 'package.json')
     try {
-      const manifest: unknown = JSON.parse(
-        await readFile(path.join(packageDir, 'package.json'), 'utf8')
-      )
+      const manifest: unknown = JSON.parse(await readFile(file, 'utf8'))
       return isRecord(manifest) && isRecord(manifest.exports)
-        ? { dir: packageDir, exports: manifest.exports }
+        ? { dir: packageDir, exports: readSubpaths(manifest.exports) }
         : undefined
-    } catch {
+    } catch (error) {
+      if (!isMissing(error)) {
+        throw new Error(`Cannot read ${file}`, { cause: error })
+      }
       if (path.dirname(dir) === dir) return undefined
     }
   }

@@ -99,16 +99,21 @@ const LINKED_JSX_PACKAGE = 'linked-lib'
 const NESTED_JSX_PACKAGE = 'nested-lib'
 // A package without a build, whose file stays so the error names it.
 const SOLID_ONLY_PACKAGE = 'solid-only-lib'
-// A tsconfig alias into the package of the same name, which gives way to the
-// build of that package.
+// A tsconfig alias into the source of the package of the same name, which gives
+// way to the build of that package.
 const SELF_ALIAS = 'self-aliased-lib'
-const SELF_ALIAS_TARGET = 'node_modules/self-aliased-lib/dist/alias.jsx'
+const SELF_ALIAS_TARGET = 'node_modules/self-aliased-lib/dist/index.jsx'
+// A package with the solid condition in its root entry and another condition of
+// the tsconfig in a subpath, which stays.
+const CONDITION_PACKAGE = 'condition-lib'
+const CONDITION_SUBPATH = `${CONDITION_PACKAGE}/data`
 const JSX_NAMES = [
   ...Object.keys(JSX_PACKAGES),
   LINKED_JSX_PACKAGE,
   NESTED_JSX_PACKAGE,
   SOLID_ONLY_PACKAGE,
   SELF_ALIAS,
+  CONDITION_SUBPATH,
   JSX_ALIAS
 ]
 const JSX_BUILD: JsxExports = {
@@ -236,7 +241,7 @@ async function installJsxPackages(root: string) {
     path.join(root, 'tsconfig.json'),
     JSON.stringify({
       compilerOptions: {
-        customConditions: ['solid'],
+        customConditions: ['solid', 'fixture'],
         paths: {
           [JSX_ALIAS]: [`./${JSX_ALIAS_TARGET}`],
           [SELF_ALIAS]: [`./${SELF_ALIAS_TARGET}`]
@@ -289,12 +294,29 @@ async function installJsxPackages(root: string) {
     name: SELF_ALIAS,
     exports: JSX_BUILD
   })
-  await writeFile(
-    path.join(root, SELF_ALIAS_TARGET),
-    'export const view = null\n'
-  )
   source.push(await realpath(path.join(root, SELF_ALIAS_TARGET)))
   build.push(await realpath(path.join(selfAliased, 'dist/index.js')))
+  const conditioned = path.join(root, 'node_modules', CONDITION_PACKAGE)
+  await writeJsxPackage({
+    folder: conditioned,
+    name: CONDITION_PACKAGE,
+    exports: JSX_BUILD
+  })
+  await writeFile(
+    path.join(conditioned, 'package.json'),
+    JSON.stringify({
+      name: CONDITION_PACKAGE,
+      type: 'module',
+      exports: {
+        '.': JSX_BUILD,
+        './data': { fixture: './dist/fixture.js', default: './dist/index.js' }
+      }
+    })
+  )
+  await writeFile(path.join(conditioned, 'dist/fixture.js'), 'export {}\n')
+  const data = await realpath(path.join(conditioned, 'dist/fixture.js'))
+  source.push(data)
+  build.push(data)
   // A package with the name of the alias, which the alias hides.
   const hidden = path.join(root, 'node_modules', JSX_ALIAS)
   await mkdir(path.join(hidden, 'dist'), { recursive: true })
@@ -460,6 +482,32 @@ it('leaves a solid condition that nests other conditions to Vite', async context
   await installSourcePackage({ context, folder: root, name: RUNTIME })
   const resolved = await resolveIds({ root, ids: [`${RUNTIME}/nested`] })
   assert.deepEqual(resolved, [null])
+})
+
+it('takes the root entry of a package that gives the conditions without a subpath', async context => {
+  const root = await createRoot(context)
+  const folder = path.join(root, 'node_modules', RUNTIME)
+  await mkdir(folder, { recursive: true })
+  await writeFile(path.join(folder, 'index.ts'), 'export {}\n')
+  await writeFile(
+    path.join(folder, 'package.json'),
+    JSON.stringify({ name: RUNTIME, exports: { solid: './index.ts' } })
+  )
+  const resolved = await resolveIds({ root, ids: [RUNTIME] })
+  assert.deepEqual(resolved, [await realpath(path.join(folder, 'index.ts'))])
+})
+
+it('fails on the closest package with an unreadable manifest, above another copy', async context => {
+  const workspace = await createRoot(context)
+  const root = path.join(workspace, 'apps/web')
+  await installSourcePackage({ context, folder: workspace, name: RUNTIME })
+  const manifest = path.join(root, 'node_modules', RUNTIME, 'package.json')
+  await mkdir(path.dirname(manifest), { recursive: true })
+  await writeFile(manifest, '{')
+  await assert.rejects(
+    resolveIds({ root, ids: [`${RUNTIME}/headers`] }),
+    /Cannot read .*apps\/web\/node_modules/u
+  )
 })
 
 it('finds the package in a parent folder, as Node does', async context => {

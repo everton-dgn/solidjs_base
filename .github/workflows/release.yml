@@ -155,8 +155,13 @@ jobs:
         run: |
           tag="$(basename "$RELEASED")@$(jq -r .version "$RELEASED/package.json")"
           git fetch --depth=1 origin "refs/tags/$tag:refs/tags/$tag"
-          if ! git diff --exit-code --stat "$tag" HEAD -- "$RELEASED" package.json; then
-            echo "$RELEASED or package.json changed after $tag, so this commit cannot publish that version (docs/releasing.md#publishing-a-failed-version-again)." >&2
+          files=("$RELEASED" package.json)
+          # The build of the tooling includes the publication protocol.
+          if [ "$RELEASED" = packages/solid-tooling ]; then
+            files+=(packages/solid-runtime/src/infra/server/publication)
+          fi
+          if ! git diff --exit-code --stat "$tag" HEAD -- "${files[@]}"; then
+            echo "${files[*]}: a file here changed after $tag, so this commit cannot publish that version (docs/releasing.md#publishing-a-failed-version-again)." >&2
             exit 1
           fi
 

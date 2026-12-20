@@ -759,8 +759,9 @@ publish the failed version, as long as the package folder did not change since
 the release. `0.2.0` was published this way after validation rejected the
 changelog that release-please had generated. The publish job compares the
 package folder and the root `package.json` with the tag and stops before the
-pack when one of them changed. In that case, the next release publishes the
-change under its own version.
+pack when one of them changed. For the tooling, it also compares the publication
+protocol of the runtime, which the tooling build includes. In that case, the
+next release publishes the change under its own version.
 
 1. Open the fix as a pull request and keep it unmerged.
 2. Check that the package folder and the root `package.json` are the same in the

@@ -2,7 +2,14 @@ import type { FileEdits } from './profile-edits.ts'
 
 export const staticEdits: FileEdits = {
   'src/middleware/markdownContent/__tests__/markdownContent.protocol.node.test.ts':
-    [[/ORIGIN\}\/\$\{alternate\}/u, `ORIGIN}/\${testLanguages.base}`]],
+    [
+      [/^const HTTP_REDIRECT = 307\n/mu, ''],
+      [/ {6}const initial = [\s\S]*?(?= {6}const localized = )/u, ''],
+      [
+        /localizes %s before returning an unsupported representation/u,
+        'returns an unsupported representation for %s'
+      ]
+    ],
   'src/tests/setup/browser/__tests__/browser.browser.test.ts': [
     [/, setLocale/u, ''],
     [

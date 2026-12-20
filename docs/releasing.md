@@ -795,6 +795,26 @@ and if the fix is not on `main` yet, the publish job fails again. release-please
 writes the release notes again from the release pull request, so copy them
 before step 3 if someone edited them on GitHub.
 
+## Checking the provenance of a version
+
+Each version that the release workflow publishes carries an SLSA v1 provenance
+statement, which names the commit and the workflow run that built the tarball.
+The first version of each package was published by hand and has none
+([security policy](../SECURITY.md)). `npm audit signatures` checks the packages
+installed in an application. On 2026-11-17, in a copy of the client-only fixture
+with the 0.8.0 packages, it printed:
+
+```text
+$ npm audit signatures
+314 packages have verified registry signatures
+
+133 packages have verified attestations
+(use --json --include-attestations to view attestation details)
+```
+
+The attestations of the three 0.8.0 packages name
+`.github/workflows/release.yml` on `refs/heads/main` and commit `11626d7`.
+
 ## Known limits
 
 `bun.lock` records the version of each workspace package, and release-please has

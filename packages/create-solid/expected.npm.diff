@@ -792,16 +792,6 @@ diff --git a/source/docs/server-errors/ssr-integrity.md b/example/docs/server-er
  and stores it in `event.locals.ssrRenderState` before the entry calls
  `renderToStream`. Its returned options carry the request nonce, signal and
  completion callback; the authored Document/App tree stays in the application.
-@@ -133,6 +133,6 @@ behavior. `containFailures` recognizes that rejection by identity with
- `signal.reason`, so the reason has to arrive unwrapped; otherwise, the
- cancellation goes back to the `[middleware]` log. The regression tests are in
- `markdownContent.abort.node.test.ts` in the application,
--`containFailures.abort.node.test.ts` in the runtime,
--`publication.node.test.ts` and the HTTP disconnection scenario of
--`PublicationLoad`. When upgrading Solid, check this contract too.
-+`containFailures.abort.node.test.ts` in the runtime, `publication.node.test.ts`
-+and the HTTP disconnection scenario of `PublicationLoad`. When upgrading Solid,
-+check this contract too.
 diff --git a/source/docs/server-errors.md b/example/docs/server-errors.md
 --- a/source/docs/server-errors.md
 +++ b/example/docs/server-errors.md
@@ -906,7 +896,7 @@ diff --git a/source/docs/testing.md b/example/docs/testing.md
 diff --git a/source/docs/ui.md b/example/docs/ui.md
 --- a/source/docs/ui.md
 +++ b/example/docs/ui.md
-@@ -144,18 +144,19 @@ would fall back to the system font. Check the coverage of a file with
+@@ -144,10 +144,10 @@ would fall back to the system font. Check the coverage of a file with
  `fc-query --format='%{charset}\n' <file>`.
  
  The font loading contract and complete examples are in the tooling package’s
@@ -921,19 +911,7 @@ diff --git a/source/docs/ui.md b/example/docs/ui.md
  
  ## CSS rules
  
- Run `vp run lint:css` to check every CSS file of `src/`. The command is part of
- `vp run lint` and `vp run check:ci`. The pre-push hook and the CI run that
--check. The pre-commit hook uses `vp run check:fix`, which generates the i18n and runs `vp fmt` and `vp lint --fix` on the whole application, without the CSS lint.
--`vp lint` and `vp check` called directly are still the built-in commands of
--Vite+.
-+check. The pre-commit hook uses `vp run check:fix`, which generates the i18n and
-+runs `vp fmt` and `vp lint --fix` on the whole application, without the CSS
-+lint. `vp lint` and `vp check` called directly are still the built-in commands
-+of Vite+.
- 
- - Classes across the project use snake_case, such as `.home_link` and
-   `.sr_only`. One-word names, such as `.btn` and `.page`, are still valid.
-@@ -272,9 +273,9 @@ command reuses that validation for every CSS file in `src/`, those without
+@@ -273,9 +273,9 @@ command reuses that validation for every CSS file in `src/`, those without
  imports in JS/TS included.
  
  The rules and the name check come from `checkCss` in `@evertondgn/solid-tooling`

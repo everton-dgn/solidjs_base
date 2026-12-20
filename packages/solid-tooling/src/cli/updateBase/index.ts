@@ -5,7 +5,6 @@ import path from 'node:path'
 import process from 'node:process'
 
 import { findInstallRoot } from '../findInstallRoot/index.ts'
-import { hasFile } from '../hasFile/index.ts'
 import { isExactVersion } from '../semver.ts'
 import { GUIDE, ICONS, RUNTIME, TOOLING } from './constants.ts'
 import {
@@ -18,6 +17,7 @@ import { assertNotOlder, planUpdate } from './planUpdate/index.ts'
 import { readRelease } from './readRelease/index.ts'
 import type { DeclarationFile, Release, UpdatePlan } from './types.ts'
 import { UpdateError } from './UpdateError/index.ts'
+import { usesNpm } from './usesNpm/index.ts'
 
 type UpdateOptions = { root: string; target?: string; isDryRun: boolean }
 type Inspection = { root: string; release: Release }
@@ -115,10 +115,9 @@ async function install(root: string): Promise<boolean> {
   // exists to change it.
   const args = ['--no-frozen-lockfile']
   // WHY: with a lockfile, npm compares each new exact peer with the version
-  // still installed and stops with ERESOLVE. The first run only writes the
-  // declared versions; the second one checks the peers.
-  const isNpm = await hasFile(path.join(root, 'package-lock.json'))
-  if (isNpm) {
+  // still installed and stops with ERESOLVE. The first run installs the
+  // declared versions without comparing them; the second one checks the peers.
+  if (await usesNpm(root)) {
     const isWritten = await runInstall({
       root,
       args: [...args, '--', '--legacy-peer-deps']
@@ -132,7 +131,14 @@ async function applyPlan({ plan, files }: Reading): Promise<void> {
   for (const { file, text } of files) {
     const changes = plan.changes.filter(change => change.file === file)
     if (changes.length === 0) continue
-    await writeFile(file, replaceVersions({ text, changes }))
+    try {
+      await writeFile(file, replaceVersions({ text, changes }))
+    } catch (error) {
+      throw new UpdateError(
+        `Could not write ${file}. Fix it and run the command again, which makes the changes that are missing.`,
+        { cause: error }
+      )
+    }
   }
 }
 

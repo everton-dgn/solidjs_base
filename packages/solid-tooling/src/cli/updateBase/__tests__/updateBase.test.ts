@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { rm } from 'node:fs/promises'
+import { chmod, rm } from 'node:fs/promises'
+import path from 'node:path'
 import process from 'node:process'
 import { test, type TestContext } from 'node:test'
 
@@ -53,6 +54,18 @@ const INSTALLED = {
   vite: '8.3.0',
   'vite-plus': '1.10.0'
 }
+const ALIGNED = {
+  ...INSTALLED,
+  [RUNTIME]: '0.13.0',
+  [TOOLING]: '0.13.0',
+  '@solidjs/web': '2.0.5',
+  'solid-js': '2.0.5',
+  '@inlang/plugin-message-format': '4.6.4',
+  '@playwright/test': '1.66.1',
+  '@solidjs/diagnostics': '2.0.5',
+  vite: '8.4.0',
+  'vite-plus': '1.11.0'
+}
 const UPDATED = {
   ...MANIFEST,
   dependencies: {
@@ -95,10 +108,16 @@ const RUNTIME_RELEASE = {
   version: '0.13.0',
   engines: { node: '>=26.0.0' },
   dependencies: { '@mdream/js': '2.3.0' },
-  peerDependencies: { '@solidjs/router': '2.0.1', '@solidjs/web': '2.0.5' }
+  peerDependencies: {
+    '@solidjs/router': '2.0.1',
+    '@solidjs/web': '2.0.5',
+    'solid-js': '2.0.5'
+  }
 }
 
 const INDENT = 2
+const READ_ONLY = 0o444
+const WRITABLE = 0o644
 const ENVIRONMENTS: Record<string, string>[] = [{}, { NPM_LIST: '1' }]
 
 function formatted(value: Json): string {
@@ -203,6 +222,26 @@ test('installs twice with npm, where the second run checks the peers', async t =
   )
 })
 
+test('follows the package manager that the manifest declares', async t => {
+  for (const [packageManager, hasPeerCheck] of [
+    ['npm@12.2.3', true],
+    ['pnpm@11.3.0', false]
+  ] as const) {
+    const sandbox = await prepare(t, {
+      manifest: { ...MANIFEST, packageManager },
+      files: { 'package-lock.json': '{}' }
+    })
+    const { code, stdout } = await sandbox.run()
+    assert.equal(code, 0, stdout)
+    const calls = await sandbox.calls()
+    assert.equal(
+      calls.some(call => call.endsWith('--legacy-peer-deps')),
+      hasPeerCheck,
+      packageManager
+    )
+  }
+})
+
 test('does not check the peers after an npm installation that failed', async t => {
   const sandbox = await prepare(t, { files: { 'package-lock.json': '{}' } })
   const { code } = await sandbox.run({ env: { INSTALL_FAILS: '1' } })
@@ -218,18 +257,7 @@ test('keeps a range that accepts the installed tested version', async t => {
   }
   const sandbox = await prepare(t, {
     manifest,
-    installed: {
-      ...INSTALLED,
-      [RUNTIME]: '0.13.0',
-      [TOOLING]: '0.13.0',
-      '@solidjs/web': '2.0.5',
-      'solid-js': '2.0.5',
-      '@inlang/plugin-message-format': '4.6.4',
-      '@playwright/test': '1.66.1',
-      '@solidjs/diagnostics': '2.0.5',
-      vite: '8.4.0',
-      'vite-plus': '1.11.0'
-    }
+    installed: ALIGNED
   })
   const { code } = await sandbox.run()
   assert.equal(code, 0)
@@ -269,20 +297,129 @@ test('reads the overrides of every section that a package manager reads', async 
   }
 })
 
+test('changes only the sections that the package managers read', async t => {
+  const own = {
+    scripts: { vitest: '5.1.0' },
+    metadata: { 'solid-js': '2.0.4', overrides: { vitest: '5.1.0' } }
+  }
+  const sandbox = await prepare(t, {
+    manifest: {
+      ...MANIFEST,
+      ...own,
+      overrides: { ...OVERRIDES, vitest: { '.': '5.1.0', chai: '6.0.0' } }
+    }
+  })
+  const { code, stdout } = await sandbox.run()
+  assert.equal(code, 0, stdout)
+  assert.equal(
+    await sandbox.read('package.json'),
+    formatted({
+      ...UPDATED,
+      ...own,
+      overrides: {
+        ...UPDATED.overrides,
+        vitest: { '.': '5.1.2', chai: '6.0.0' }
+      }
+    })
+  )
+})
+
+test('updates a version that the manifest writes with escapes', async t => {
+  const sandbox = await prepare(t)
+  const escaped = formatted(MANIFEST).replace(
+    '"vitest": "5.1.0"',
+    String.raw`"vitest": "5.1.\u0030"`
+  )
+  await sandbox.write({ file: 'package.json', content: escaped })
+  const { code, stdout } = await sandbox.run()
+  assert.equal(code, 0, stdout)
+  assert.equal(await sandbox.read('package.json'), formatted(UPDATED))
+})
+
+test('accepts an override that refers to a dependency of the release', async t => {
+  const overrides = { ...OVERRIDES, '@solidjs/web': '$@solidjs/web' }
+  const sandbox = await prepare(t, { manifest: { ...MANIFEST, overrides } })
+  const { code, stdout } = await sandbox.run()
+  assert.equal(code, 0, stdout)
+  assert.match(await sandbox.read('package.json'), /"\$@solidjs\/web"/u)
+})
+
+test('ignores a local package that has no version', async t => {
+  const local = { '@acme/ui': 'file:../ui' }
+  const sandbox = await prepare(t, {
+    manifest: {
+      ...MANIFEST,
+      dependencies: { ...MANIFEST.dependencies, ...local }
+    }
+  })
+  await sandbox.write({
+    file: 'node_modules/@acme/ui/package.json',
+    content: formatted({ name: '@acme/ui' })
+  })
+  const { code, stderr } = await sandbox.run({ args: ['--dry-run'] })
+  assert.equal(code, 0, stderr)
+})
+
+test('stops at an override of another installation when the rest is aligned', async t => {
+  const manifest = {
+    ...UPDATED,
+    overrides: { ...UPDATED.overrides, parent: { vitest: '5.1.0' } }
+  }
+  const sandbox = await prepare(t, { manifest, installed: ALIGNED })
+  const { code, stdout } = await sandbox.run()
+  assert.equal(code, 1)
+  assert.match(stdout, /override parent>vitest applies to some installations/u)
+  await assertUntouched(sandbox, manifest)
+})
+
+test('refuses to lower the icons plugin', async t => {
+  const sandbox = await prepare(t, {
+    manifest: {
+      ...MANIFEST,
+      devDependencies: { ...MANIFEST.devDependencies, [ICONS]: '0.14.0' }
+    },
+    installed: { ...INSTALLED, [ICONS]: '0.14.0' }
+  })
+  const { code, stderr } = await sandbox.run()
+  assert.equal(code, 1)
+  assert.match(stderr, /solid-icons 0\.14\.0 is installed, which is newer/u)
+})
+
+test('makes the missing changes after a file that it could not write', async t => {
+  const { overrides, ...manifest } = MANIFEST
+  const sandbox = await prepare(t, {
+    manifest,
+    files: { 'pnpm-workspace.yaml': pnpmFile(overrides) }
+  })
+  const file = path.join(sandbox.root, 'app/pnpm-workspace.yaml')
+  await chmod(file, READ_ONLY)
+  const failed = await sandbox.run()
+  assert.equal(failed.code, 1)
+  assert.match(failed.stderr, /Could not write .+pnpm-workspace\.yaml/u)
+  assert.doesNotMatch(failed.stderr, /^\s+at /mu)
+  await chmod(file, WRITABLE)
+  const again = await sandbox.run()
+  assert.equal(again.code, 0, again.stdout)
+  assert.equal(
+    await sandbox.read('pnpm-workspace.yaml'),
+    pnpmFile(UPDATED.overrides)
+  )
+})
+
 test('updates pnpm overrides whose names have no quotes', async t => {
   const { overrides, ...manifest } = MANIFEST
   const { vite, vitest } = overrides
   const sandbox = await prepare(t, {
     manifest,
     files: {
-      'pnpm-workspace.yaml': `overrides:\n  vite: ${vite}\n  vitest: ${vitest}\n`
+      'pnpm-workspace.yaml': `overrides:\n  vite: ${vite}\n  # vitest: 5.0.0\n\n  vitest: ${vitest} # pinned\n`
     }
   })
   const { code, stdout } = await sandbox.run()
   assert.equal(code, 0, stdout)
   assert.equal(
     await sandbox.read('pnpm-workspace.yaml'),
-    `overrides:\n  vite: ${CORE}@8.4.0\n  vitest: 5.1.2\n`
+    `overrides:\n  vite: ${CORE}@8.4.0\n  # vitest: 5.0.0\n\n  vitest: 5.1.2 # pinned\n`
   )
 })
 
@@ -353,12 +490,22 @@ const BLOCKED: Record<string, Setup & { message: RegExp }> = {
     },
     message: /solid-js is declared as catalog:/u
   },
-  'an override with rules of its own': {
+  'the alias of another package': {
     manifest: {
       ...MANIFEST,
-      overrides: { ...OVERRIDES, vitest: { '.': '5.1.0' } }
+      dependencies: {
+        ...MANIFEST.dependencies,
+        'solid-js': 'npm:@vendor/solid@2.0.4'
+      }
     },
-    message: /the override of vitest has rules of its own/u
+    message: /solid-js is declared as npm:@vendor\/solid@2\.0\.4/u
+  },
+  'an override that refers to a package in another version': {
+    manifest: {
+      ...MANIFEST,
+      overrides: { ...OVERRIDES, '@solidjs/compiler': '$solid-js' }
+    },
+    message: /@solidjs\/compiler is declared as \$solid-js/u
   },
   'a patch of a version the release does not install': {
     manifest: {
@@ -469,13 +616,26 @@ test('refuses a release it cannot read or that is older', async t => {
   await sandbox.publish({
     [`${TOOLING}@0.14.0`]: {
       ...TOOLING_RELEASE,
+      version: '0.14.0',
       solidBase: { schema: 2, dependencies: {}, overrides: {} }
     },
+    [`${TOOLING}@0.12.1`]: TOOLING_RELEASE,
+    [`${TOOLING}@0.12.2`]: {
+      ...TOOLING_RELEASE,
+      version: '0.12.2',
+      solidBase: {
+        ...TOOLING_RELEASE.solidBase,
+        overrides: { vitest: '5.1.2"' }
+      }
+    },
+    [`${RUNTIME}@0.12.2`]: { ...RUNTIME_RELEASE, version: '0.12.2' },
     [`${TOOLING}@0.11.0`]: { ...TOOLING_RELEASE, version: '0.11.0' },
     [`${RUNTIME}@0.11.0`]: { ...RUNTIME_RELEASE, version: '0.11.0' }
   })
   for (const [target, message] of [
     ['0.14.0', /does not list its tested versions/u],
+    ['0.12.1', /solid-tooling@0\.12\.1 printed 0\.13\.0/u],
+    ['0.12.2', /lists vitest at 5\.1\.2", which is not an exact version/u],
     ['0.11.0', /0\.12\.0 is installed, which is newer than 0\.11\.0/u],
     ['0.15.0', /Could not read @evertondgn\/solid-tooling@0\.15\.0/u],
     ['^0.13.0', /--to takes an exact version/u]

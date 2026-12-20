@@ -1,4 +1,4 @@
-import { isOlder, isRange, satisfies } from '../../semver.ts'
+import { isExactVersion, isOlder, isRange, satisfies } from '../../semver.ts'
 import { ICONS, RUNTIME, TOOLING } from '../constants.ts'
 import type {
   Change,
@@ -29,6 +29,7 @@ type DeclarationRequest = {
   current: string | undefined
 }
 type BlockedDeclaration = { file: string; declaration: Declaration }
+type VersionPair = { spec: string; target: string }
 type Patch = { file: string; patch: string; versions: Versions }
 
 // The tools the application imports and the package also runs. With another
@@ -59,14 +60,21 @@ function selectedName(name: string): string {
   return separator > 0 ? last.slice(0, separator) : last
 }
 
-// A range or a tag of the registry, which the command can replace by a version.
-// A catalog, a workspace, a file or a Git address has its version elsewhere.
-function isReplaceable(spec: string): boolean {
-  return spec.startsWith(ALIAS) || isRange(spec) || TAG.test(spec)
+// A range or a tag of the registry, or the same alias, which the command can
+// replace by a version. A catalog, a workspace, a file, a Git address and the
+// alias of another package are choices of the application.
+function isReplaceable({ spec, target }: VersionPair): boolean {
+  if (!spec.startsWith(ALIAS)) return isRange(spec) || TAG.test(spec)
+  return target.startsWith(ALIAS) && aliasedName(spec) === aliasedName(target)
+}
+
+// The version that a release lists, which the command writes as it is.
+function isPublished(spec: string): boolean {
+  return isExactVersion(versionOf(spec)) && !/["'\\\s]/u.test(spec)
 }
 
 function acceptsTarget({ declaration, target }: DeclarationRequest): boolean {
-  const { spec = '' } = declaration
+  const { spec } = declaration
   if (spec === target) return true
   const isPlain = !spec.startsWith(ALIAS) && !target.startsWith(ALIAS)
   return isPlain && satisfies({ version: target, range: spec })
@@ -77,14 +85,13 @@ function acceptsTarget({ declaration, target }: DeclarationRequest): boolean {
 function isAligned(request: DeclarationRequest): boolean {
   const { declaration, target, current } = request
   if (current !== versionOf(target)) return false
-  return isReplaceable(declaration.spec ?? '') ? acceptsTarget(request) : true
+  const { spec } = declaration
+  return isReplaceable({ spec, target }) ? acceptsTarget(request) : true
 }
 
 function describeBlocked({ file, declaration }: BlockedDeclaration): string {
   const { name, spec } = declaration
-  return spec === undefined
-    ? `${file}: the override of ${name} has rules of its own. Write the version there.`
-    : `${file}: ${name} is declared as ${spec}, which has its version elsewhere. Change it there.`
+  return `${file}: ${name} is declared as ${spec}, which this command does not replace. Raise its version by hand.`
 }
 
 function describeSelector({ file, declaration }: BlockedDeclaration): string {
@@ -101,16 +108,16 @@ function planDependencies({
   const outdated = new Set<string>()
   for (const { file, dependencies } of files) {
     for (const declaration of dependencies) {
-      const { name, spec = '' } = declaration
+      const { name, spec, start, end } = declaration
       const target = targets[name]
       if (target === undefined) continue
       const current = installed.get(name)
       if (current !== versionOf(target)) outdated.add(name)
       if (isAligned({ declaration, target, current })) continue
-      if (!isReplaceable(spec)) {
+      if (!isReplaceable({ spec, target })) {
         plan.blockers.push(describeBlocked({ file, declaration }))
       } else if (spec !== target) {
-        plan.changes.push({ file, name, from: spec, to: target })
+        plan.changes.push({ file, name, from: spec, to: target, start, end })
       }
     }
   }
@@ -125,16 +132,17 @@ function planOverrides({
   const blockers: string[] = []
   for (const { file, overrides } of files) {
     for (const declaration of overrides) {
-      const { name, spec } = declaration
+      const { name, spec, start, end } = declaration
       const selected = selectedName(name)
       const target = targets[selected]
-      const isCurrent = spec === target || spec?.startsWith(REFERENCE)
-      if (target === undefined || isCurrent) continue
+      // npm takes "$name" as the version of the dependency with that name.
+      const value = spec.startsWith(REFERENCE) ? targets[spec.slice(1)] : spec
+      if (target === undefined || value === target) continue
       if (selected !== name) {
         blockers.push(describeSelector({ file, declaration }))
-      } else if (spec === undefined || !isReplaceable(spec)) {
-        blockers.push(describeBlocked({ file, declaration }))
-      } else changes.push({ file, name, from: spec, to: target })
+      } else if (isReplaceable({ spec, target })) {
+        changes.push({ file, name, from: spec, to: target, start, end })
+      } else blockers.push(describeBlocked({ file, declaration }))
     }
   }
   return { changes, blockers }
@@ -204,7 +212,7 @@ function testedVersions({
       `${RUNTIME}@${version} declares no @solidjs/web peer.`
     )
   }
-  return {
+  const versions: Versions = {
     ...Object.fromEntries(
       SHARED_TOOLS.flatMap(name => {
         const tool = tooling.dependencies[name]
@@ -215,12 +223,18 @@ function testedVersions({
     ...tooling.peerDependencies,
     ...runtime.peerDependencies,
     ...overrides,
-    'solid-js': solid,
     '@solidjs/diagnostics': solid,
     [TOOLING]: version,
     [RUNTIME]: version,
     [ICONS]: version
   }
+  for (const [name, spec] of Object.entries(versions)) {
+    if (isPublished(spec)) continue
+    throw new UpdateError(
+      `${TOOLING}@${version} lists ${name} at ${spec}, which is not an exact version.`
+    )
+  }
+  return versions
 }
 
 export function planUpdate(input: PlanInput): UpdatePlan {
@@ -231,7 +245,7 @@ export function planUpdate(input: PlanInput): UpdatePlan {
   const changes = [...dependencies.changes, ...overrides.changes]
   const { outdated } = dependencies
   if (changes.length + outdated.length === 0) {
-    return { changes, outdated, blockers: [] }
+    return { changes, outdated, blockers: overrides.blockers }
   }
   return {
     changes,
@@ -245,7 +259,7 @@ export function planUpdate(input: PlanInput): UpdatePlan {
 }
 
 export function assertNotOlder({ release, installed }: PlanInput): void {
-  for (const name of [TOOLING, RUNTIME]) {
+  for (const name of [TOOLING, RUNTIME, ICONS]) {
     const current = installed.get(name)
     if (current && isOlder({ version: release.version, other: current })) {
       throw new UpdateError(

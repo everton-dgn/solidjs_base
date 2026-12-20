@@ -14,8 +14,13 @@ export type Release = {
   runtime: Dependencies
 }
 
-// spec: undefined for an override with rules of its own, which has no version.
-export type Declaration = { name: string; spec: string | undefined }
+// start, end: the place of the spec in the text of the file.
+export type Declaration = {
+  name: string
+  spec: string
+  start: number
+  end: number
+}
 
 // patches: the keys of patchedDependencies, as name@version.
 export type DeclarationFile = {
@@ -27,7 +32,14 @@ export type DeclarationFile = {
   isWorkspace: boolean
 }
 
-export type Change = { file: string; name: string; from: string; to: string }
+export type Change = {
+  file: string
+  name: string
+  from: string
+  to: string
+  start: number
+  end: number
+}
 
 // outdated: the packages installed in another version than the tested one.
 // blockers: what the command cannot change and the installation depends on.

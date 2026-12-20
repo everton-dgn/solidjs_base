@@ -5,9 +5,10 @@ import * as v from 'valibot'
 
 type InstalledPackage = { root: string; name: string }
 
-const installedSchema = v.object({ version: v.string() })
+const installedSchema = v.object({ version: v.optional(v.string()) })
 
-// The copy that the application itself loads, or undefined without one.
+// The version of the copy that the application itself loads, or undefined
+// without a copy or in a local package without a version.
 export async function installedVersion({
   root,
   name

@@ -3,6 +3,7 @@ import { promisify } from 'node:util'
 
 import * as v from 'valibot'
 
+import { isExactVersion } from '../../semver.ts'
 import { GUIDE, RUNTIME, TOOLING } from '../constants.ts'
 import type { Release } from '../types.ts'
 import { UpdateError } from '../UpdateError/index.ts'
@@ -57,7 +58,11 @@ async function readPublished({
       `npm view ${spec} printed no manifest this command reads.`
     )
   }
-  return published.output
+  const { output } = published
+  if (isExactVersion(version) && output.version !== version) {
+    throw new UpdateError(`npm view ${spec} printed ${output.version}.`)
+  }
+  return output
 }
 
 export async function readRelease(target: string): Promise<Release> {

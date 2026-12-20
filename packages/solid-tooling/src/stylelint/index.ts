@@ -1,4 +1,4 @@
-import { readdir } from 'node:fs/promises'
+import { glob, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -8,6 +8,7 @@ import { cssFilenameError } from '../css/css-filename.ts'
 import { escapeGlob } from '../escape-glob.ts'
 import { hasMatch } from '../has-match.ts'
 
+type ReferenceFiles = Pick<Config, 'referenceFiles' | '_resolvedReferenceFiles'>
 type TokenProperty = [name: string, families: string[], value?: string]
 
 type FilenameDiagnostic = {
@@ -89,15 +90,24 @@ const TOKEN_PROPERTIES: TokenProperty[] = [
   ['/^--font-(?!size-|weight-)/', ['/^--font-/'], FONT_TOKEN]
 ]
 
-async function referenceFiles(root: string): Promise<string[]> {
-  const files = await Promise.all(
+// WHY: Stylelint looks for these files from the working directory, and no escape
+// of a folder such as "app (web)" works when the command runs inside it. That
+// folder passes the list of files, which is what the search would return. The
+// option is internal to Stylelint, whose version this package pins.
+async function referenceFiles(root: string): Promise<ReferenceFiles> {
+  if (escapeGlob(root) !== root) {
+    const files: string[] = []
+    for await (const name of glob(REFERENCE_FILES, { cwd: root })) {
+      files.push(path.join(root, name))
+    }
+    return { _resolvedReferenceFiles: [{ files }] }
+  }
+  const patterns = await Promise.all(
     REFERENCE_FILES.map(async pattern =>
-      (await hasMatch({ root, pattern }))
-        ? [path.join(escapeGlob(root), pattern)]
-        : []
+      (await hasMatch({ root, pattern })) ? [path.join(root, pattern)] : []
     )
   )
-  return files.flat()
+  return { referenceFiles: patterns.flat() }
 }
 
 // The Stylelint glob skips dotfiles, node_modules and .stylelintignore; this
@@ -123,7 +133,7 @@ export async function defineStylelintConfig(appRoot: string): Promise<Config> {
   // Stylelint matches globs and overrides against absolute paths.
   const root = path.resolve(appRoot)
   return {
-    referenceFiles: await referenceFiles(root),
+    ...(await referenceFiles(root)),
     reportDescriptionlessDisables: true,
     // The path keeps the plugin resolved from this package: by name, Stylelint
     // would look in the application and its working directory.

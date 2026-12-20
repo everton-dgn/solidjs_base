@@ -23,8 +23,9 @@ const ANIMATION_CSS = '@keyframes fade_in {\n  to {\n    opacity: 1;\n  }\n}\n'
 const COMPONENT = 'src/components/atoms/Card/styles.module.css'
 const exec = promisify(execFile)
 
+const patternsSchema = v.array(v.string())
 const summarySchema = v.object({
-  referenceFiles: v.array(v.string()),
+  referenceFiles: v.optional(patternsSchema),
   plugins: v.array(v.string()),
   report: v.string(),
   hasErrors: v.boolean()
@@ -161,7 +162,10 @@ it('reads the theme of an application in a folder with glob characters', async c
       [`app (web)/${COMPONENT}`]: '.card {\n  color: var(--color-primary);\n}\n'
     }
   })
-  const summary = await check({ root: path.join(parent, 'app (web)') })
+  // WHY: the command runs in the real path of the folder, and on macOS the
+  // temporary folder is a link, which would hide a wrong escape.
+  const root = path.join(await realpath(parent), 'app (web)')
+  const summary = await check({ root })
   assert.equal(summary.report, '')
   assert.equal(summary.hasErrors, false)
 })

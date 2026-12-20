@@ -212,6 +212,9 @@ it('isolates publication saturation from normal fixtures and production routes',
         LOAD_SERVER_COUNT
       )
       assert.ok(!config.webServer.at(LAST_INDEX)?.command.includes('build'))
+      assert.ok(
+        config.webServer.at(LAST_INDEX)?.command.includes('--bypass-lock')
+      )
       assert.equal(config.fullyParallel, false)
       assert.equal(config.workers, 1)
       assert.deepEqual(config.projects, [

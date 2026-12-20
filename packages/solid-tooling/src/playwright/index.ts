@@ -188,7 +188,8 @@ function buildServers({
       ? [
           {
             ...server,
-            command: `vp run start --strictPort > ${SECONDARY_LOG} 2>&1`,
+            // WHY: Vite refuses a second preview of the same project.
+            command: `vp run start --strictPort --bypass-lock > ${SECONDARY_LOG} 2>&1`,
             env: {
               HOST: host,
               PORT: secondary.port,

@@ -41,6 +41,7 @@ const SHARED_TOOLS = [
 ]
 const ALIAS = 'npm:'
 const REFERENCE = '$'
+const TAG = /^[a-z][\w.-]*$/iu
 
 function versionOf(spec: string): string {
   return spec.startsWith(ALIAS) ? spec.slice(spec.lastIndexOf('@') + 1) : spec
@@ -58,10 +59,10 @@ function selectedName(name: string): string {
   return separator > 0 ? last.slice(0, separator) : last
 }
 
-// A range of the registry, which the command can replace by a version. A
-// catalog, a workspace, a file or a Git address has its version elsewhere.
+// A range or a tag of the registry, which the command can replace by a version.
+// A catalog, a workspace, a file or a Git address has its version elsewhere.
 function isReplaceable(spec: string): boolean {
-  return spec.startsWith(ALIAS) || isRange(spec)
+  return spec.startsWith(ALIAS) || isRange(spec) || TAG.test(spec)
 }
 
 function acceptsTarget({ declaration, target }: DeclarationRequest): boolean {
@@ -97,13 +98,14 @@ function planDependencies({
   targets
 }: DeclarationInput): UpdatePlan {
   const plan: UpdatePlan = { changes: [], outdated: [], blockers: [] }
+  const outdated = new Set<string>()
   for (const { file, dependencies } of files) {
     for (const declaration of dependencies) {
       const { name, spec = '' } = declaration
       const target = targets[name]
       if (target === undefined) continue
       const current = installed.get(name)
-      if (current !== versionOf(target)) plan.outdated.push(name)
+      if (current !== versionOf(target)) outdated.add(name)
       if (isAligned({ declaration, target, current })) continue
       if (!isReplaceable(spec)) {
         plan.blockers.push(describeBlocked({ file, declaration }))
@@ -112,7 +114,7 @@ function planDependencies({
       }
     }
   }
-  return plan
+  return { ...plan, outdated: [...outdated] }
 }
 
 function planOverrides({

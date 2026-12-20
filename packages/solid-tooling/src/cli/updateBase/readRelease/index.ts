@@ -10,6 +10,8 @@ import { UpdateError } from '../UpdateError/index.ts'
 type PackageVersion = { name: string; version: string }
 
 const run = promisify(execFile)
+// npm alone waits for a registry that does not answer for up to 15 minutes.
+const READ_TIMEOUT_MS = 120_000
 const versionsSchema = v.optional(v.record(v.string(), v.string()), {})
 const publishedSchema = v.object({
   version: v.string(),
@@ -34,12 +36,11 @@ async function readPublished({
   const spec = `${name}@${version}`
   let printed: unknown
   try {
-    const { stdout } = await run('npm', [
-      'view',
-      spec,
-      '--json',
-      '--prefer-online'
-    ])
+    const { stdout } = await run(
+      'npm',
+      ['view', spec, '--json', '--prefer-online'],
+      { timeout: READ_TIMEOUT_MS }
+    )
     printed = JSON.parse(stdout)
   } catch (error) {
     throw new UpdateError(`Could not read ${spec} from the npm registry.`, {

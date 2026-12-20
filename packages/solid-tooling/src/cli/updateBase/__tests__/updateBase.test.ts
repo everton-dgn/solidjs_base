@@ -269,6 +269,46 @@ test('reads the overrides of every section that a package manager reads', async 
   }
 })
 
+test('updates pnpm overrides whose names have no quotes', async t => {
+  const { overrides, ...manifest } = MANIFEST
+  const { vite, vitest } = overrides
+  const sandbox = await prepare(t, {
+    manifest,
+    files: {
+      'pnpm-workspace.yaml': `overrides:\n  vite: ${vite}\n  vitest: ${vitest}\n`
+    }
+  })
+  const { code, stdout } = await sandbox.run()
+  assert.equal(code, 0, stdout)
+  assert.equal(
+    await sandbox.read('pnpm-workspace.yaml'),
+    `overrides:\n  vite: ${CORE}@8.4.0\n  vitest: 5.1.2\n`
+  )
+})
+
+test('updates a tag, an empty range and a package that two sections declare', async t => {
+  const sandbox = await prepare(t, {
+    manifest: {
+      ...MANIFEST,
+      dependencies: { ...MANIFEST.dependencies, '@solidjs/web': 'latest' },
+      devDependencies: {
+        ...MANIFEST.devDependencies,
+        '@solidjs/diagnostics': '',
+        'solid-js': '^2.0.0 <2.0.5'
+      }
+    }
+  })
+  const { code, stdout } = await sandbox.run()
+  assert.equal(code, 0, stdout)
+  assert.equal(
+    await sandbox.read('package.json'),
+    formatted({
+      ...UPDATED,
+      devDependencies: { ...UPDATED.devDependencies, 'solid-js': '2.0.5' }
+    })
+  )
+})
+
 test('reads a pnpm block with a comment and refuses the one it cannot read', async t => {
   const { overrides, ...manifest } = MANIFEST
   const commented = pnpmFile(overrides).replace(

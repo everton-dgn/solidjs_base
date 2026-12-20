@@ -10,9 +10,10 @@ type Block = { file: string; text: string; block: string }
 type Replacement = { text: string; changes: Change[] }
 
 const PNPM_FILE = 'pnpm-workspace.yaml'
-// A name and its version, as package.json and the pnpm file write them.
+// A name and its version on one line, as package.json and the pnpm file write
+// them. The title of a pnpm block must not take the first entry as its value.
 const ENTRY =
-  /(?<key>(?<quote>['"]?)(?<name>[^'"\s:]+)\k<quote>\s*:\s*(?<open>['"]?))(?<value>[^'"\n#]+?)\k<open>(?=\s*(?:[,}#]|$))/gmu
+  /(?<key>(?<quote>['"]?)(?<name>[^'"\s:]+)\k<quote>\s*:[^\S\n]*(?<open>['"]?))(?<value>[^'"\n#]*?)\k<open>(?=\s*(?:[,}#]|$))/gmu
 const stringMap = v.record(v.string(), v.string())
 const versionsSchema = v.optional(stringMap, {})
 const anyMap = v.record(v.string(), v.unknown())
@@ -105,11 +106,11 @@ export async function readManifest(file: string): Promise<DeclarationFile> {
   return {
     file,
     text,
-    dependencies: toDeclarations({
-      ...output.optionalDependencies,
-      ...output.devDependencies,
-      ...output.dependencies
-    }),
+    dependencies: [
+      ...toDeclarations(output.dependencies),
+      ...toDeclarations(output.devDependencies),
+      ...toDeclarations(output.optionalDependencies)
+    ],
     overrides: [
       ...toOverrides(output.resolutions),
       ...toOverrides(output.pnpm.overrides),

@@ -145,6 +145,21 @@ jobs:
         with:
           persist-credentials: false
 
+      # WHY: release-please tags the merge of the release pull request, and this
+      # run can start from a later push to main, such as the one that publishes a
+      # failed version again. The root package.json has the catalog versions
+      # that the pack writes.
+      - name: Check the files of the release tag
+        env:
+          RELEASED: ${{ matrix.path }}
+        run: |
+          tag="$(basename "$RELEASED")@$(jq -r .version "$RELEASED/package.json")"
+          git fetch --depth=1 origin "refs/tags/$tag:refs/tags/$tag"
+          if ! git diff --exit-code --stat "$tag" HEAD -- "$RELEASED" package.json; then
+            echo "$RELEASED or package.json changed after $tag, so this commit cannot publish that version (docs/releasing.md#publishing-a-failed-version-again)." >&2
+            exit 1
+          fi
+
       - name: Set up Vite+
         uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:

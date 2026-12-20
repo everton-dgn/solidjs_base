@@ -134,7 +134,23 @@ test('keeps the installed scenarios and package builds in their jobs', () => {
       record(matrix).scenario,
       inventory.map(({ name }) => name)
     )
+    const commands = steps(workflow.scenario).flatMap(step =>
+      typeof step.run === 'string' && step['continue-on-error'] === undefined
+        ? step.run.split('\n').map(line => line.trim())
+        : []
+    )
+    assert.ok(
+      commands.includes(
+        `node packages/create-solid/tooling/scenario.ts "${expression('matrix.scenario')}"`
+      )
+    )
   }
+  const publication = steps(release.publish).map(({ name }) => name)
+  assert.ok(
+    publication.indexOf('Check the files of the release tag') <
+      publication.indexOf('Publish to npm')
+  )
+  assert.ok(publication.includes('Check the files of the release tag'))
   for (const id of ['app', 'app-e2e']) {
     const step = steps(ci[id]).find(item => item.name === 'Build the packages')
     const command = readFields({ value: step, label: id }).string('run')

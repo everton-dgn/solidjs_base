@@ -124,7 +124,7 @@ export function rewritePatchTest({ dir, pm }: PatchRewrite): void {
             '  assert.ok(entries.length > 0)',
             '  for (const [key, file] of entries) {',
             "    assert.ok(typeof file === 'string')",
-            "    assert.ok(lock.includes(key + '(patch_hash='), key + ' was installed without its patch')",
+            `    assert.ok(lock.includes(\`\${key}(patch_hash=\`), \`\${key} was installed without its patch\`)`,
             '    await access(path.join(ROOT, file))',
             '  }'
           ]

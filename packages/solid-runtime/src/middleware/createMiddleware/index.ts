@@ -1,7 +1,9 @@
+import { getRequestEvent } from '@solidjs/web'
 import { createRequestLocale } from 'virtual:solid-app/request-middleware'
 
 import { apiRoutes } from '../apiRoutes/index.ts'
 import { containFailures } from '../containFailures/index.ts'
+import { requestPageBase } from '../helpers/requestPageBase/index.ts'
 import { restrictPageMethods } from '../restrictPageMethods/index.ts'
 import type { createSecurityHeaders } from '../securityHeaders/index.ts'
 import type { Middleware, StartMiddleware } from '../types.ts'
@@ -10,6 +12,12 @@ type MiddlewareOptions = {
   security: ReturnType<typeof createSecurityHeaders>
   extra?: Middleware[]
   document?: StartMiddleware
+}
+
+// Without translations, no locale step records the page of the request.
+function keepPageBase(request: Request): void {
+  const event = getRequestEvent()
+  if (event) event.locals.localizedPageBase ??= requestPageBase(request)
 }
 
 export function createMiddleware({
@@ -26,7 +34,13 @@ export function createMiddleware({
   })
   // Inner failures keep the request locale; the outer boundary covers locale resolution.
   const localized: Middleware = (request, next) =>
-    localizeRequest({ request, next: () => run(request, next) })
+    localizeRequest({
+      request,
+      next: () => {
+        keepPageBase(request)
+        return run(request, next)
+      }
+    })
   const contained = containFailures({
     chain: [localized],
     applySecurityHeaders

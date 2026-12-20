@@ -66,7 +66,7 @@ export default defineSolidApp({
 | `routeRules`      | none                    | More Nitro route rules, applied after the static ones. A rule with the same path replaces the static one                                                                           |
 | `extend`          | none                    | `(context) => ({ plugins, nitroModules })`, for plugins and Nitro modules the application still owns                                                                               |
 | `tasks`           | none                    | Adds or replaces `vp run` tasks by name                                                                                                                                            |
-| `workspace`       | none                    | `{ dependsOn, inputs }` for an application inside a monorepo, whose `bun.lock`, `bunfig.toml` and package builds sit at the root                                                   |
+| `workspace`       | none                    | `{ dependsOn, inputs }` for an application inside a monorepo, whose lockfile, `bunfig.toml` and package builds sit at the root                                                     |
 | `test`            | defaults of `solidTest` | `{ domUrl, locale, sourcePackages }` for the test block, described in [Testing](testing.md)                                                                                        |
 
 The preset serves `virtual:solid-app/locale` in development, builds and all
@@ -247,6 +247,7 @@ configuration requires neither of them.
 | `test-tooling`      | `node --test` over `tooling/**/__tests__` except `tooling/release/`, three workers on CI, with no cache       |
 | `doctor`            | The [installed package diagnostics](#installed-package-diagnostics), with the preset's options, with no cache |
 | `agents`            | Writes the pointer block of `AGENTS.md`, or compares it with `--check`, with no cache                         |
+| `update-base`       | [Updates the Solid Base packages](#updating-the-packages), with no cache                                      |
 
 The uncached `knip`, `tsrs`, `playwright`, `lefthook` and `commitlint` tasks
 forward their arguments to binaries resolved from the package. For example, use
@@ -433,8 +434,9 @@ virtual-module types do not augment `ImportMetaEnv`; applications using
 Run `vp run doctor` in the application before changing code. It prints five
 sections:
 
-- the application folder and, when it differs, the installation root, whose
-  `package.json` holds the `overrides` that align versions;
+- the application folder and, when it differs, the installation root, the folder
+  of the lockfile of Bun, pnpm or npm, whose `package.json` holds the
+  `overrides` that align versions;
 - the Solid Base and Solid packages installed, with their versions;
 - a summary of the checks, with how many passed, warned and failed, followed by
   each warning and error with the expected and observed values, the fix and the
@@ -459,10 +461,49 @@ can open a code fence or a raw HTML block, such as one with three backticks or
 tildes or an unclosed `<pre>` or `<!--`. It never edits a code example: keep the
 block at the top.
 
+## Updating the packages
+
+`vp run update-base` raises the Solid Base packages to the latest version, or to
+the one in `--to`, together with the versions they were tested with. It reads
+them from the npm registry and changes only the names that the manifests of the
+application already declare: the Solid packages, the router, `vite-plus`,
+Paraglide, Playwright and the overrides of `vite`, `vitest`, `@solidjs/compiler`
+and `@solidjs/signals`. Then it installs with the package manager of the
+application and compares the installed versions.
+
+```bash
+vp run update-base --dry-run
+vp run update-base
+vp run update-base --to 0.13.0
+```
+
+`--dry-run` lists the changes and writes nothing. The command also writes
+nothing, and exits with status 1, when a step needs your decision:
+
+- one of those names is declared as `catalog:`, `workspace:`, a file or a Git
+  address, or its override has rules of its own;
+- the application is inside a workspace, whose overrides also apply to its
+  neighbors;
+- `patchedDependencies` has a patch for another version of a package that the
+  release raises;
+- the running Node is below the version that the release needs;
+- a newer version is already installed.
+
+With npm, it installs twice: the first run, with `--legacy-peer-deps`, only
+writes the versions to the lockfile, because npm compares each new peer with the
+version still installed and stops with `ERESOLVE`. The second run checks the
+peers.
+
+Afterwards, run `vp run agents` and `vp run doctor`. An application on 0.11.0 or
+earlier does not have the command yet:
+[Update the packages](https://github.com/everton-dgn/solidjs_base/blob/main/README.md#update-the-packages)
+has the manual steps.
+
 ## Static output
 
-Set `output: 'static'` on an SSR configuration to publish `.output/public`.
-Enable the publication features your routes implement. Use
+Set `output: 'static'` on an SSR configuration to publish `.output/public`. The
+build reads the middleware of `@evertondgn/solid-runtime`, so the application
+needs that package. Enable the publication features your routes implement. Use
 `sitemap: { static: true }` and `markdown: { static: true }` for file
 publication. Set `robots`, `llms` and `llmsFull` to their respective
 configuration objects to publish those files. Keep the Markdown middleware and

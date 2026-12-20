@@ -87,9 +87,7 @@ packs this package, installs it in a copy of the consumer fixture outside the
 workspace and runs lint. It fails unless lint reports `project(no-export-list)`
 in `src/helpers/export-list.ts`, an error from each of the other two plugins of
 the package, one from the Solid plugin and one type error, with nothing in the
-control files. Its 3 tests passed in the CI run of the 0.10.0 release pull
-request
-([Packages job](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981/job/134474054049)).
+control files.
 
 ## What the preset covers
 
@@ -118,9 +116,10 @@ request
 - Your app needs the full preset with another folder layout. The test presets,
   Knip and the CSS policy expect the boilerplate layout
   ([known limits](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/docs/limits.md#known-limits)).
-- Your server build must target a host other than Vercel's output format. Nitro
-  always uses the `vercel` preset. A client-only build (`ssr: false`) writes a
-  static `dist/` with no server
+- Your server must render on each request outside Vercel's output format. Nitro
+  uses the `vercel` preset unless `output: 'static'` prerenders the pages for a
+  static host. A client-only build (`ssr: false`) writes a static `dist/` with
+  no server
   ([applications with no server](https://github.com/everton-dgn/solidjs_base/blob/main/docs/tooling/no-server.md)).
 - You cannot pin exact versions. `vite-plus` is an exact peer of this package,
   and its plugins are pinned.
@@ -132,10 +131,11 @@ request
 
 ## Questions before you adopt it
 
-**I do not deploy to Vercel.** Use a client-only build: `ssr: false` writes a
-static `dist/` with no server, and the
+**I do not deploy to Vercel.** Use a static host: `output: 'static'` prerenders
+each page to `.output/public`, with no server functions, and `ssr: false` writes
+a client-only `dist/`. The
 [no-server guide](https://github.com/everton-dgn/solidjs_base/blob/main/docs/tooling/no-server.md)
-covers static hosts, folders and app shells. For SSR, the preset writes only
+covers client-only apps. A server that renders on each request gets only
 `.vercel/output` today, through Nitro's `vercel` preset
 ([known limits](#known-limits)).
 
@@ -258,22 +258,27 @@ An import in the wrong direction fails `vp lint` before review. See
 
 ## The configuration you stop maintaining
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/before-after-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/before-after-light.webp" />
+  <img src="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/before-after-light.webp" alt="Configuration lines kept in the app, before and after: 945 to 129 in five areas, about 86% less." width="800" />
+</picture>
+
 The original starter kept 945 lines of configuration in five areas. The
-boilerplate app in this repository keeps 130 with this package, about 86% fewer,
-counted at commit `032552d`. The shared code lives in the package, where one fix
-serves every app.
+boilerplate app in this repository keeps 129 with this package, about 86% fewer.
+The shared code lives in the package, where one fix serves every app.
 
 | Configuration                                                                                                   | Original lines | With the package |
 | --------------------------------------------------------------------------------------------------------------- | -------------: | ---------------: |
-| [Vite](https://github.com/everton-dgn/solidjs_base/blob/main/apps/boilerplate/vite.config.ts)                   |            427 |               52 |
+| [Vite](https://github.com/everton-dgn/solidjs_base/blob/main/apps/boilerplate/vite.config.ts)                   |            427 |               54 |
 | [Playwright](https://github.com/everton-dgn/solidjs_base/blob/main/apps/boilerplate/playwright.config.ts)       |            173 |               17 |
-| [Knip](https://github.com/everton-dgn/solidjs_base/blob/main/apps/boilerplate/tooling/knip.ts)                  |            129 |               41 |
+| [Knip](https://github.com/everton-dgn/solidjs_base/blob/main/apps/boilerplate/tooling/knip.ts)                  |            129 |               38 |
 | [TypeScript](https://github.com/everton-dgn/solidjs_base/blob/main/apps/boilerplate/tsconfig.json)              |             45 |                9 |
 | [Stylelint caller](https://github.com/everton-dgn/solidjs_base/blob/main/apps/boilerplate/tooling/css/check.ts) |            171 |               11 |
-| Total                                                                                                           |            945 |              130 |
+| Total                                                                                                           |            945 |              129 |
 
 The counts come from `wc -l`, blank lines and comments included, over the five
-files of the app at commit `032552d`. The baseline is the
+files of the app. The baseline is the
 [original starter at 6145493](https://github.com/everton-dgn/boilerplate_solidjs/tree/61454937472d0faa1b4fab985fd7c5da968aa9a6),
 whose Playwright and Stylelint configs lived in `tooling/playwright.ts` and
 `tooling/css/stylelint.config.mjs`. Compare its
@@ -284,6 +289,12 @@ packaged policy. The `vite.config.ts` of the
 has 20 lines in client-only, 30 in SSR and 11 in translated SSR.
 
 ### Fewer tool versions in each manifest
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/libraries-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/libraries-light.webp" />
+  <img src="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/libraries-light.webp" alt="Direct declarations before and after: boilerplate 28 to 15, client-only 16 to 6, SSR 17 to 5, translated SSR 19 to 7, lint consumer 6 to 3." width="800" />
+</picture>
 
 The package installs the build, test, type-check and hook tools it calls, at the
 versions it tests, and runs them from its own installation, including with Bun's
@@ -317,79 +328,48 @@ Build audits check that these tools stay out of the app bundles.
 
 ## Update the packages
 
-The packages share one version number, and the icons plugin comes with the
-tooling at the same version. Raise the tooling and the runtime in one command:
+The three packages share one version number. One command updates them together
+with the versions they were tested with, such as Solid, the router, Vite+ and
+the overrides:
 
 ```bash
-vp update -L @evertondgn/solid-tooling @evertondgn/solid-runtime
+vp run update-base --dry-run
+vp run update-base
 ```
 
-`-L` is needed while the packages are `0.x`: a range such as `^0.8.0` stops
-below 0.9.0. Then align the versions the packages were tested with: `vite-plus`
-to the exact peer of this package, `@inlang/paraglide-js` to its optional exact
-peer if your app has translations, `solid-js`, `@solidjs/web`, `@solidjs/router`
-and the `@solidjs/signals` override to the peers of the runtime, and the
-`@solidjs/compiler` override, which has versions of its own, as the fixtures set
-it.
-[Update the packages](https://github.com/everton-dgn/solidjs_base/blob/main/README.md#update-the-packages)
-lists each step. Do not raise `solid-js` with `-L`: the newest Solid release can
-be newer than the one the packages were tested with. Read the
+The first line only prints the changes. The second writes them, installs and
+compares what was installed
+([what it checks](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/docs/app-config.md#updating-the-packages)).
+An app on 0.11.0 or earlier, in a monorepo or with a `catalog:` follows the
+[manual update](https://github.com/everton-dgn/solidjs_base/blob/main/docs/manual-update.md).
+Read the
 [changelog](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/CHANGELOG.md)
 before you update.
 
 ## How it is tested
 
-The counts below come from the CI run of the 0.10.0 release pull request
-([run 44206537981](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981)).
-Its Packages job ran `vp run validate`, as release verification does
-([job 134474054049](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981/job/134474054049)).
+Every pull request that changes a package runs these checks, and a release runs
+them again before it publishes
+([CI coverage](https://github.com/everton-dgn/solidjs_base/blob/main/docs/development.md#ci)):
 
-- Package tests: 368 `node --test` tests ran and passed in CI. They come from
-  the 45 test files under `src/` at the head of that pull request, a count taken
-  from the source tree, and run the presets against fixtures in temporary
-  folders.
-- Tarball test: 3 tests passed in CI. They pack the package and install it in a
-  copy of the
+- 471 tests of the presets, rules and tasks, in 53 files, against fixtures in
+  temporary folders.
+- A tarball test, which packs the package and installs it in a copy of the
   [lint consumer fixture](https://github.com/everton-dgn/solidjs_base/blob/main/fixtures/consumer/package.json)
-  outside the workspace. They check that lint applies the plugins, that the
-  shared hooks and commitlint config accept a valid message and refuse an
-  invalid one, and that the fixture declares the workspace versions.
-- Installed application scenarios: the packed tooling, runtime and icons plugin
-  are installed in the
-  [three fixture apps](https://github.com/everton-dgn/solidjs_base/tree/main/fixtures/apps)
-  with Bun's `hoisted` and `isolated` linkers, then built and tested. All 14
-  application cases passed in CI: 3 client-only, 9 SSR and 2 translated SSR.
-  Their test file ran 22 tests: the 14 cases, the version alignment check, the
-  Node version check of the packages and 6 checks of the no-server guide and its
-  local server. A case fails when a disabled feature leaves its modules in the
-  bundle, or when a packaged development tool reaches an emitted module.
-  Negative probes, run by hand with `SCENARIO_MUTATION`, inject a regression
-  into a temporary copy and must make their case fail
+  outside the workspace. It checks the lint plugins, the shared hooks and the
+  commitlint config.
+- 17 installed applications: 3 client-only, 11 SSR and 3 translated SSR. Each
+  one installs the packed tooling, runtime and icons plugin with Bun's `hoisted`
+  or `isolated` linker, then builds and runs. A case fails when a disabled
+  feature leaves its modules in the bundle, or when a development tool reaches
+  an emitted module
   ([ADR 0021](https://github.com/everton-dgn/solidjs_base/blob/main/docs/ADRs/0021-installed-application-scenarios.md)).
-- The boilerplate app runs on this preset. In the same CI run, its 185 Vitest
-  tests passed
-  ([job](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981/job/134474053995))
-  and 164 end-to-end cases passed against its E2E build
-  ([job](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981/job/134474053917));
-  the
-  [app README](https://github.com/everton-dgn/solidjs_base/blob/main/apps/boilerplate/README.md)
-  breaks them down.
-- The runtime has its own suite: 1,047 Vitest tests in 104 files passed in the
-  same Packages job; the
-  [runtime README](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/README.md)
-  describes them.
-- The runtime package is linted with this preset, loaded from the tooling
-  sources by its
-  [`vite.config.ts`](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/vite.config.ts).
+- The checks and the tests of the
+  [boilerplate app](https://github.com/everton-dgn/solidjs_base/blob/main/apps/boilerplate/README.md#how-it-is-tested),
+  which runs on this preset.
 
-CI picks jobs by changed paths, and a package change runs the packages and the
-complete boilerplate app
-([CI coverage](https://github.com/everton-dgn/solidjs_base/blob/main/docs/development.md#ci)).
-
-The release workflow publishes to npm through trusted publishing, with no stored
-npm token. Each version it publishes carries npm provenance (an SLSA v1
-provenance statement) that names the commit and the workflow run that built it.
-The first version of each package was published by hand and has none
+Each version published by the release workflow carries npm provenance that names
+its commit and its workflow run
 ([security policy](https://github.com/everton-dgn/solidjs_base/blob/main/SECURITY.md)).
 To check the packages you installed, run `npm audit signatures` in your app.
 
@@ -399,9 +379,9 @@ To check the packages you installed, run `npm audit signatures` in your app.
   layout: tests named by suffix, page tests in `src/tests/pages/`, pages in
   `src/routes/`, the theme in `src/theme/`, and the CSS and Knip scripts in
   `tooling/`.
-- Nitro always uses the `vercel` preset. The plugin packages are pinned, so a
-  new version of Solid, Nitro, the router or the icons plugin needs a package
-  version tested with it.
+- Nitro uses the `vercel` preset unless `output: 'static'` prerenders the pages
+  for a static host. The plugin packages are pinned, so a new version of Solid,
+  Nitro, the router or the icons plugin needs a package version tested with it.
 - The package installs the tools of every feature, including the ones your app
   does not use ([measured cost](#fewer-tool-versions-in-each-manifest)).
 - The translation catalogs are limited to 8 MiB in total, by
@@ -445,7 +425,7 @@ The package exports 27 entries, counted from `exports` in its `package.json`:
 | `./stylelint`                   | `checkCss(root)` and `defineStylelintConfig(root)`, the CSS lint                                                                                                                    |
 | `./commitlint`                  | The commitlint config                                                                                                                                                               |
 | `./lefthook.yml`                | The Git hooks, extended from the app's `.lefthook.yml`                                                                                                                              |
-| `./cli`                         | Command entry for packaged Knip, TypeScript, Playwright, Lefthook and commitlint                                                                                                    |
+| `./cli`                         | Command entry for packaged Knip, `tsrs`, Playwright, Lefthook and commitlint, and for `doctor`, `agents` and `update-base`                                                          |
 | `./i18n-generate`               | Compiled catalog generator run by the preset's `i18n-generate` task                                                                                                                 |
 | `./paraglide`                   | `defineParaglideConfig(locales)`, the Paraglide compiler profile                                                                                                                    |
 | `./icons-generate`              | Compiled writer of the icon declarations, run by the `icons-generate` task                                                                                                          |

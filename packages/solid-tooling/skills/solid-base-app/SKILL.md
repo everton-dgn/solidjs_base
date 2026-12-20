@@ -13,9 +13,11 @@ to read and the commands that validate a change.
 
 ## Features of defineSolidApp
 
-- SSR is the default and requires `securityHeaders`. `ssr: false` builds a
-  client-only application, with no Nitro and no server functions, and throws on
-  a server option such as `seo`, `middleware`, `serverSetup` or `staticPaths`.
+- SSR is the default and requires `securityHeaders`. Nitro uses the `vercel`
+  preset unless `output: 'static'` prerenders the pages for a static host.
+  `ssr: false` builds a client-only application, with no Nitro and no server
+  functions, and throws on a server option such as `seo`, `middleware`,
+  `serverSetup` or `staticPaths`.
 - `project.inlang/settings.json` turns translations on: the catalog validator,
   the Paraglide plugin, the `i18n-generate` task and the test setup. Without it
   there is one locale, `language` (`en`). The Paraglide lint rule follows

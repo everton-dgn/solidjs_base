@@ -61,7 +61,7 @@ const SVG_START = '<svg'
 const BARE_SVG_START = /^<svg(?=[/>])/u
 // What can hold the text of a root before the root itself, and the root.
 const PROLOG_OR_ROOT =
-  /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!(?:DOCTYPE|doctype)(?:"[^"]*"|'[^']*'|\[[^\]]*\]|[^>"'[])*>|<svg/gu
+  /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!(?:DOCTYPE|doctype)(?:"[^"]*"|'[^']*'|\[(?:<!--[\s\S]*?-->|"[^"]*"|'[^']*'|(?!<!--)[^\]"'])*\]|[^>"'[])*>|<svg/gu
 // WHY: the listing of the folder is cached, so a file that became a link
 // after it is refused when it opens. Without O_NONBLOCK a FIFO in its place
 // would block the open. Windows has no O_NOFOLLOW, and keeps the checks of
@@ -227,8 +227,12 @@ async function checkListedFile({
 }
 
 function rootStart(text: string): number | undefined {
-  for (const match of text.matchAll(PROLOG_OR_ROOT)) {
-    if (match[0] === SVG_START) return match.index
+  let end = 0
+  for (const { 0: part, index } of text.matchAll(PROLOG_OR_ROOT)) {
+    // Another element or text before <svg> makes a file that is not well formed.
+    if (text.slice(end, index).trim() !== '') return undefined
+    if (part === SVG_START) return index
+    end = index + part.length
   }
   return undefined
 }

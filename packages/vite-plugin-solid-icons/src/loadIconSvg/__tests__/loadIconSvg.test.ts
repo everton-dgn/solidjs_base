@@ -471,11 +471,23 @@ describe('loadIconSvg of a folder', () => {
       `<!-- ${STAR} -->\n`,
       '<?note <svg> ?>',
       '<!DOCTYPE svg [<!ENTITY root "<svg>">]>',
-      '<!doctype svg [<!ENTITY root "<svg>">]>'
+      '<!doctype svg [<!ENTITY root "<svg>">]>',
+      `<!DOCTYPE svg [<!-- it's ] <svg> --> <!ENTITY root "] <svg>">]>`
     ]) {
       await writeFile(path.join(folder, 'star.svg'), `${prolog}${STAR}`)
       const { svg } = await loadStar(await listed(folder))
       assert.match(svg, /^<svg [^<]*><path d="M0 0"\/><\/svg>$/u, prolog)
+    }
+  })
+
+  it('refuses a file with an element or a text before the root', async context => {
+    const folder = await iconFolder(context)
+    for (const before of ['<g/>', 'text', '<?note?> text <!-- note -->']) {
+      await writeFile(path.join(folder, 'star.svg'), `${before}${STAR}`)
+      await assert.rejects(
+        loadStar(await listed(folder)),
+        /the file has no <svg> root element/u
+      )
     }
   })
 

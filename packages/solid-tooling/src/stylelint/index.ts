@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import stylelint, { type Config } from 'stylelint'
 
 import { cssFilenameError } from '../css/css-filename.ts'
+import { escapeGlob } from '../escape-glob.ts'
 import { hasMatch } from '../has-match.ts'
 
 type TokenProperty = [name: string, families: string[], value?: string]
@@ -91,7 +92,9 @@ const TOKEN_PROPERTIES: TokenProperty[] = [
 async function referenceFiles(root: string): Promise<string[]> {
   const files = await Promise.all(
     REFERENCE_FILES.map(async pattern =>
-      (await hasMatch({ root, pattern })) ? [path.join(root, pattern)] : []
+      (await hasMatch({ root, pattern }))
+        ? [path.join(escapeGlob(root), pattern)]
+        : []
     )
   )
   return files.flat()
@@ -213,7 +216,7 @@ export async function defineStylelintConfig(appRoot: string): Promise<Config> {
     },
     overrides: [
       {
-        files: [path.join(root, 'src/theme/**/*.css')],
+        files: [path.join(escapeGlob(root), 'src/theme/**/*.css')],
         rules: {
           'function-disallowed-list': [
             'rgb',
@@ -244,6 +247,8 @@ export async function checkCss(appRoot: string): Promise<CssCheck> {
       cwd: root,
       files: [CSS_FILES],
       config,
+      // The names of the files are reported even when no file is linted.
+      allowEmptyInput: true,
       formatter: 'string'
     })
   ])

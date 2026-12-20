@@ -142,6 +142,30 @@ it('fails on a file name alone', async context => {
   assert.equal(summary.report.split('\n').filter(Boolean).length, 1)
 })
 
+it('reports the name of a file when Stylelint has none to check', async context => {
+  const root = await createAppFixture({
+    context,
+    files: { 'src/components/atoms/Card/.hidden.css': '' }
+  })
+  const summary = await check({ root })
+  assert.equal(summary.hasErrors, true)
+  assert.match(summary.report, /\.hidden\.css:1 error project\/css-filename: /u)
+})
+
+it('reads the theme of an application in a folder with glob characters', async context => {
+  const parent = await createAppFixture({
+    context,
+    files: {
+      [`app (web)/${TOKENS}`]:
+        ':root {\n  --color-primary: oklch(0.6 0.2 25);\n}\n',
+      [`app (web)/${COMPONENT}`]: '.card {\n  color: var(--color-primary);\n}\n'
+    }
+  })
+  const summary = await check({ root: path.join(parent, 'app (web)') })
+  assert.equal(summary.report, '')
+  assert.equal(summary.hasErrors, false)
+})
+
 it('resolves a relative root from the working directory', async context => {
   const root = await createAppFixture({
     context,

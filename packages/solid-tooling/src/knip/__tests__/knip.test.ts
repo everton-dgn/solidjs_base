@@ -84,6 +84,18 @@ it('lists the convention entries, the routes and the fixture routes', async cont
   assert.ok(config.project.includes('tooling/**/*.ts'))
 })
 
+it('gives the folder of a dynamic route to Knip as a literal path', async context => {
+  const root = await createAppFixture({
+    context,
+    files: { 'src/routes/(base)/[id]/index.tsx': PAGE }
+  })
+  const config = await readConfig({ root })
+  assert.ok(
+    config.entry.includes('src/routes/[(]base[)]/[[]id[]]/index.tsx!'),
+    config.entry.join('\n')
+  )
+})
+
 it('leaves the Solid entries to Knip when vite.config.ts imports solid() statically', async context => {
   const config = await readConfig({
     root: await createApp(context),

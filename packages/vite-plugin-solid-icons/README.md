@@ -48,6 +48,12 @@ Applications built on `@evertondgn/solid-tooling` do not install this package:
 
 ## See it work
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/icons-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/icons-light.webp" />
+  <img src="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/icons-light.webp" alt="A folder of SVG files declared in vite.config.ts becomes typed imports such as Solid from icon:brand." width="800" />
+</picture>
+
 ### A typo in an icon name stops the build
 
 An import by name is checked twice, by the build and by the type check:
@@ -290,45 +296,38 @@ solidIcons({
 
 ## Update the packages
 
-In an app on the tooling, the plugin comes with `@evertondgn/solid-tooling`, at
-the same version. Raise the tooling and the runtime in one command:
+With the tooling, the plugin comes at the same version, and one command updates
+everything, as
+[Update the packages](https://github.com/everton-dgn/solidjs_base/blob/main/README.md#update-the-packages)
+shows:
 
 ```bash
-vp update -L @evertondgn/solid-tooling @evertondgn/solid-runtime
+vp run update-base
 ```
-
-Then align the versions the packages were tested with: `solid-js`,
-`@solidjs/web` and the Solid overrides, `vite-plus`, and Paraglide in an app
-with translations. The root README explains each step in
-[Update the packages](https://github.com/everton-dgn/solidjs_base/blob/main/README.md#update-the-packages).
 
 An app that installs the plugin alone raises it by its name:
 
 ```bash
 vp update -L @evertondgn/vite-plugin-solid-icons
+npm view @evertondgn/vite-plugin-solid-icons peerDependencies
 ```
 
 `-L` is needed while the package is `0.x`: a range such as `^0.8.0` stops below
-0.9.0. Then set `vite-plus` and `@solidjs/web` to the exact versions in the
-`peerDependencies` of the new version, which
-`npm view @evertondgn/vite-plugin-solid-icons peerDependencies` prints, with the
-`vite` alias that `vp migrate` writes for that `vite-plus`, and align `solid-js`
-and the Solid overrides as the root README describes. Do not raise `solid-js`
-with `-L`: the newest Solid release can be newer than the one the plugin was
-tested with. The
+0.9.0. Then set `vite-plus` and `@solidjs/web` to the exact versions that the
+second line prints, and align `solid-js` and the overrides as the
+[manual update](https://github.com/everton-dgn/solidjs_base/blob/main/docs/manual-update.md)
+describes. The
 [release notes](https://github.com/everton-dgn/solidjs_base/releases) list the
 breaking changes.
 
 ## How it is tested
 
-In the CI run of the 0.10.0 release pull request, the
-[Packages job](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981/job/134474054049)
-ran 194 tests of the plugin in 39 suites and the 8 tests of its packed tarball,
-and all of them passed (`ℹ tests 194` and `ℹ tests 8` in the job log). The
-package has 25 test files, counted in the source tree, including the tarball
-test. The files in `src/__tests__/` build apps or start a dev server with Vite+
-and the Solid plugin in temporary folders, and the browser tests run in the CI
-runner's Chrome. Three files cover security, hostile names and hydration:
+Every pull request that changes a package runs the 198 tests of the plugin, in
+24 files, and the test of its packed tarball
+([CI coverage](https://github.com/everton-dgn/solidjs_base/blob/main/docs/development.md#ci)).
+They build apps or start a dev server with Vite+ and the Solid plugin in
+temporary folders, and some of them run in Chromium. Three files cover security,
+hostile names and hydration:
 
 - [`security.test.ts`](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/src/__tests__/security.test.ts):
   text and attribute values that would run code if they reached the page as
@@ -357,11 +356,9 @@ carries the license, publishes no test, ships every target of its `exports`,
 keeps build tools out of its dependencies and loads in plain Node, and that the
 app types the icon imports and gets a type error for a typo in a named import.
 
-The installed application scenarios of `@evertondgn/solid-tooling` install this
-tarball too and build fixture apps that declare an icon folder: 14 application
-cases passed in the same job, as the
-[tooling README](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/README.md#how-it-is-tested)
-describes.
+The installed applications of `@evertondgn/solid-tooling` use this tarball too,
+with an icon folder of their own
+([the cases](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/README.md#how-it-is-tested)).
 
 ## Known limits
 

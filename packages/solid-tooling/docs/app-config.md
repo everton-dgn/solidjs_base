@@ -471,6 +471,10 @@ Paraglide, Playwright and the overrides of `vite`, `vitest`, `@solidjs/compiler`
 and `@solidjs/signals`. Then it installs with the package manager of the
 application and compares the installed versions.
 
+A dependency that is already installed in the tested version keeps the range you
+wrote. The exception is a package whose override the command changes: both get
+the same version, because npm stops with `EOVERRIDE` when they differ.
+
 ```bash
 vp run update-base --dry-run
 vp run update-base

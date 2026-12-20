@@ -218,7 +218,11 @@ it('isolates publication saturation from normal fixtures and production routes',
       assert.equal(config.fullyParallel, false)
       assert.equal(config.workers, 1)
       assert.deepEqual(config.projects, [
-        { name: 'publication-load', testMatch: SUITES.publicationLoad }
+        {
+          name: 'publication-load',
+          testMatch: SUITES.publicationLoad,
+          testIgnore: ['**/*.production.e2e.test.ts']
+        }
       ])
       continue
     }
@@ -380,6 +384,7 @@ it('rejects a base URL that is missing, has no port or leaves none for the secon
     ['http://127.0.0.1', /explicit port/u],
     ['http://127.0.0.1:80', /explicit port/u],
     ['http://127.0.0.1:0', /explicit port/u],
+    ['http://127.0.0.1:78', /no port for the secondary server/u],
     ['http://127.0.0.1:65534', /no port for the secondary server/u]
   ] as const) {
     await assert.rejects(

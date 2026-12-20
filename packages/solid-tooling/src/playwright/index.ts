@@ -74,6 +74,12 @@ function readRunMode(suites: SerialSuites): RunMode {
   return mode
 }
 
+function secondaryUrl(baseUrl: string): URL {
+  const url = new URL(baseUrl)
+  url.port = String(Number(url.port) + SECONDARY_PORT_OFFSET)
+  return url
+}
+
 // The tests join paths to baseURL as text, so the value keeps the exact form
 // of .env.test: a trailing slash added by URL would double the slash.
 function readBaseUrl(mode: RunMode): string {
@@ -90,7 +96,8 @@ function readBaseUrl(mode: RunMode): string {
   }
   if (
     mode.isPublicationLoad &&
-    Number(baseUrl.port) + SECONDARY_PORT_OFFSET > MAX_PORT
+    (Number(baseUrl.port) + SECONDARY_PORT_OFFSET > MAX_PORT ||
+      !secondaryUrl(env.BASE_URL_TEST).port)
   ) {
     throw new Error('BASE_URL_TEST leaves no port for the secondary server')
   }
@@ -102,15 +109,15 @@ function readWorkers(mode: RunMode): number | undefined {
   return env.CI ? CI_WORKERS : undefined
 }
 
-function secondaryUrl(baseUrl: string): URL {
-  const url = new URL(baseUrl)
-  url.port = String(Number(url.port) + SECONDARY_PORT_OFFSET)
-  return url
-}
-
 function buildProjects({ mode, suites }: ProjectsInput): Project[] {
   if (mode.isPublicationLoad) {
-    return [{ name: 'publication-load', testMatch: suites.publicationLoad }]
+    return [
+      {
+        name: 'publication-load',
+        testMatch: suites.publicationLoad,
+        testIgnore: [PRODUCTION_TESTS]
+      }
+    ]
   }
   if (mode.isProduction) return [{ name: 'chromium' }]
   // The suite that counts fixed lines of the server log runs as the teardown

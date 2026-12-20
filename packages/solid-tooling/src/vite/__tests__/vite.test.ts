@@ -425,7 +425,10 @@ it('declares the tasks with the application inputs outside a workspace', async c
         'tooling/css/**',
         'package.json',
         'bun.lock',
-        'bunfig.toml'
+        'bunfig.toml',
+        'pnpm-lock.yaml',
+        'pnpm-workspace.yaml',
+        'package-lock.json'
       ]
     }
   })
@@ -453,6 +456,9 @@ it('reads the lockfile and the package build from the workspace root', async con
         'package.json',
         fromWorkspace('bun.lock'),
         fromWorkspace('bunfig.toml'),
+        fromWorkspace('pnpm-lock.yaml'),
+        fromWorkspace('pnpm-workspace.yaml'),
+        fromWorkspace('package-lock.json'),
         fromWorkspace('packages/tooling/dist/**')
       ]
     }
@@ -469,6 +475,9 @@ it('reads the lockfile and the package build from the workspace root', async con
         'package.json',
         fromWorkspace('bun.lock'),
         fromWorkspace('bunfig.toml'),
+        fromWorkspace('pnpm-lock.yaml'),
+        fromWorkspace('pnpm-workspace.yaml'),
+        fromWorkspace('package-lock.json'),
         fromWorkspace('packages/tooling/dist/**')
       ],
       output: ['paraglide/**', '.paraglide/messages/**']

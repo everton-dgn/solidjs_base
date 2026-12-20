@@ -163,6 +163,45 @@ test('resolves each application and its peers from their declaring manifests', a
   }
 })
 
+for (const { lockfile, overrides } of [
+  { lockfile: 'package-lock.json', overrides: 'package.json' },
+  { lockfile: 'pnpm-lock.yaml', overrides: 'pnpm-workspace.yaml' }
+]) {
+  test(`names the file that holds the overrides beside ${lockfile}`, async t => {
+    const temporary = await mkdtemp(path.join(tmpdir(), 'solid-overrides-'))
+    const workspace = await realpath(temporary)
+    t.after(() => rm(workspace, { recursive: true, force: true }))
+    const root = path.join(workspace, 'apps/web')
+    for (const name of [lockfile, overrides]) {
+      await write({ file: path.join(workspace, name), value: '' })
+    }
+    await write({
+      file: path.join(root, 'package.json'),
+      value: JSON.stringify({
+        dependencies: { 'solid-js': '2.0.5', '@solidjs/web': '2.0.4' }
+      })
+    })
+    for (const [name, version] of [
+      ['solid-js', '2.0.5'],
+      ['@solidjs/web', '2.0.4']
+    ]) {
+      await write({
+        file: path.join(root, 'node_modules', name ?? '', 'package.json'),
+        value: JSON.stringify({ name, version })
+      })
+    }
+    const report = await doctor({ root })
+    assert.equal(report.workspaceRoot, workspace)
+    const misaligned = report.checks.filter(
+      item => item.id === 'solid-family-version' && item.status === 'error'
+    )
+    assert.deepEqual(
+      misaligned.map(item => item.file),
+      [path.join(workspace, overrides)]
+    )
+  })
+}
+
 test('classifies optional features from the preset and application files', async t => {
   const root = await mkdtemp(path.join(tmpdir(), 'solid-features-'))
   t.after(() => rm(root, { recursive: true, force: true }))

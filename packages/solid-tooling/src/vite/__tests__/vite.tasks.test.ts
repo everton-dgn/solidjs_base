@@ -47,6 +47,9 @@ it('writes the icon declarations before the lint and the check', () => {
         'package.json',
         fromWorkspace('bun.lock'),
         fromWorkspace('bunfig.toml'),
+        fromWorkspace('pnpm-lock.yaml'),
+        fromWorkspace('pnpm-workspace.yaml'),
+        fromWorkspace('package-lock.json'),
         fromWorkspace('packages/tooling/dist/**')
       ],
       output: ['src/icon-collections.d.ts']

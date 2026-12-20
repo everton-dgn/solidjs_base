@@ -496,16 +496,32 @@ writes the versions to the lockfile, because npm compares each new peer with the
 version still installed and stops with `ERESOLVE`. The second run checks the
 peers.
 
-Afterwards, run `vp run agents` and `vp run doctor`. An application on 0.11.0 or
-earlier does not have the command yet:
+Afterwards, run `vp run agents` and `vp run doctor`. When the version of
+Playwright changed, also download its Chromium, which the installation does not
+do: `vp run playwright install chromium`. An application on 0.11.0 or earlier
+does not have the command yet:
 [Update the packages](https://github.com/everton-dgn/solidjs_base/blob/main/README.md#update-the-packages)
 has the manual steps.
 
 ## Static output
 
-Set `output: 'static'` on an SSR configuration to publish `.output/public`. The
-build reads the middleware of `@evertondgn/solid-runtime`, so the application
-needs that package. Enable the publication features your routes implement. Use
+Set `output: 'static'` on an SSR configuration to publish `.output/public`. It
+fits an application where:
+
+- every page has a fixed path, with no parameter such as `[id]`;
+- the only routes with a `GET` handler are robots, `llms.txt` and the sitemap
+  ones;
+- the sitemap has no array or partitioned source;
+- no page converts its Markdown on each request (`markdown: 'dynamic'`);
+- no module declares a server function.
+
+The build stops on any of the others. To try it in a copy of the SSR fixture,
+remove the `articles` and `catalog` routes, pass `sources: []` to
+`createSitemapRoutes` and follow the
+[sitemap of fixed pages](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/sitemaps-and-publication.md#sitemap-of-fixed-pages-written-by-the-build).
+[Static hosting](limits.md#static-hosting) has the remaining limits. The build
+reads the middleware of `@evertondgn/solid-runtime`, so the application needs
+that package. Enable the publication features your routes implement. Use
 `sitemap: { static: true }` and `markdown: { static: true }` for file
 publication. Set `robots`, `llms` and `llmsFull` to their respective
 configuration objects to publish those files. Keep the Markdown middleware and

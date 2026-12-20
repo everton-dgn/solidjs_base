@@ -166,8 +166,12 @@ test('keeps the installed scenarios and package builds in their jobs', () => {
         command =>
           typeof command === 'string' && command.startsWith('vp run test:e2e')
       ),
-    ['vp run test:e2e', 'vp run test:e2e:production']
+    ['vp run test:e2e', 'vp run test:e2e:production', 'vp run test:e2e']
   )
+  // WHY: The load suite fills the publication slots, so it runs after the other suites.
+  assert.deepEqual(record(steps(ci['app-e2e']).at(-1)).env, {
+    TEST_PUBLICATION_LOAD: true
+  })
   assert.equal(
     steps(release.publish).find(
       step => step.name === 'Build published packages'

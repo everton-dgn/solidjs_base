@@ -29,7 +29,9 @@ const security = createSecurityHeaders({
 })
 const LOG_MESSAGE = '[middleware] Unexpected failure; private details omitted'
 
+const HTML = { 'content-type': 'text/html' }
 const HTTP_INTERNAL_SERVER_ERROR = 500
+const HTTP_MOVED = 308
 const HTTP_TEMPORARY_REDIRECT = 307
 
 function pageEvent(path = '/fr/page'): RequestEvent {
@@ -94,6 +96,44 @@ describe('runtime middleware chain', () => {
       heads: [[LOG_MESSAGE, 'Error']],
       leaks: []
     })
+  })
+
+  it('applies the security headers to an extra step that answers by itself', async () => {
+    const answers = [
+      () => new Response('<h1>Maintenance</h1>', { headers: HTML }),
+      () => Response.redirect('http://localhost/fr/moved', HTTP_MOVED)
+    ]
+    for (const answer of answers) {
+      const event = pageEvent()
+      const next = vi.fn<() => Promise<Response>>()
+      const middleware = createMiddleware({
+        security,
+        extra: [() => Promise.resolve(answer())]
+      })
+      const response = await provideRequestEvent(event, () =>
+        middleware(event, next)
+      )
+
+      expect(next).not.toHaveBeenCalled()
+      expect(response.status).toBe(answer().status)
+      expect(response.headers.get('x-application-policy')).toBe('configured')
+      expect(response.headers.has('content-security-policy')).toBe(true)
+    }
+  })
+
+  it('keeps the header that an extra step changes in the secured response', async () => {
+    const event = pageEvent()
+    const extra: Middleware = async (_request, next) => {
+      const response = await next()
+      response.headers.set('x-application-policy', 'changed')
+      return response
+    }
+    const middleware = createMiddleware({ security, extra: [extra] })
+    const response = await provideRequestEvent(event, () =>
+      middleware(event, () => Promise.resolve(new Response('page')))
+    )
+
+    expect(response.headers.get('x-application-policy')).toBe('changed')
   })
 
   it('contains failures of locale resolution outside the inner chain', async () => {

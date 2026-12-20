@@ -1,4 +1,4 @@
-import { getRequestEvent } from '@solidjs/web'
+import { getRequestEvent, type RequestEvent } from '@solidjs/web'
 import { createRequestLocale } from 'virtual:solid-app/request-middleware'
 
 import { apiRoutes } from '../apiRoutes/index.ts'
@@ -14,6 +14,33 @@ type MiddlewareOptions = {
   document?: StartMiddleware
 }
 
+type SecuredChain = Pick<MiddlewareOptions, 'security'> & {
+  extra: Middleware[]
+}
+
+// An extra step can answer by itself, before the security step runs. Only that
+// response takes the headers here: one that the security step wrote may have
+// been changed by an extra step on its way out.
+function secureChain({ security, extra }: SecuredChain): Middleware[] {
+  if (extra.length === 0) return [security.securityHeaders]
+  const reached = new WeakSet<RequestEvent>()
+  return [
+    async (_request, next) => {
+      const response = await next()
+      const event = getRequestEvent()
+      return event && reached.has(event)
+        ? response
+        : security.applySecurityHeaders(response)
+    },
+    ...extra,
+    (request, next) => {
+      const event = getRequestEvent()
+      if (event) reached.add(event)
+      return security.securityHeaders(request, next)
+    }
+  ]
+}
+
 // Without translations, no locale step records the page of the request.
 function keepPageBase(request: Request): void {
   const event = getRequestEvent()
@@ -25,11 +52,15 @@ export function createMiddleware({
   extra = [],
   document
 }: MiddlewareOptions): StartMiddleware {
-  const { securityHeaders, applySecurityHeaders } = security
+  const { applySecurityHeaders } = security
   const localizeRequest = createRequestLocale({ applySecurityHeaders })
   // API handlers may terminate the chain, including POST handlers on pages.
   const run = containFailures({
-    chain: [...extra, securityHeaders, apiRoutes, restrictPageMethods],
+    chain: [
+      ...secureChain({ security, extra }),
+      apiRoutes,
+      restrictPageMethods
+    ],
     applySecurityHeaders
   })
   // Inner failures keep the request locale; the outer boundary covers locale resolution.

@@ -5,6 +5,7 @@ import { createReadStream } from 'node:fs'
 import {
   access,
   appendFile,
+  glob,
   mkdir,
   readFile,
   rm,
@@ -268,6 +269,12 @@ export async function checkStaticOutput({
     HashManifestSchema,
     JSON.parse(hashFile)
   )
+  const publicFolder = file('.output/public')
+  for await (const name of glob('**/*.html', { cwd: publicFolder })) {
+    const html = await readFile(path.join(publicFolder, name), 'utf8')
+    const hashes = new Set(pageHashes[`/${name}`])
+    assert.deepEqual(hashes, inlineScriptHashes(html), name)
+  }
   const scriptSources = union.map(hash => `'${hash}'`).join(' ')
   const server = createServer((request, response) => {
     response.setHeader(

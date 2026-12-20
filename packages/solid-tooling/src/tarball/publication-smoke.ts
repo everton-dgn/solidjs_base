@@ -197,6 +197,7 @@ export async function smokePublication({
     } else {
       assert.equal(response.status, missingStatus)
       assertNoPublication(response)
+      assert.doesNotMatch(text, /^# /u)
     }
     const full = await fetch(`${origin}/llms-full.txt`, {
       method,

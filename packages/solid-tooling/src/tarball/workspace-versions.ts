@@ -12,6 +12,7 @@ const pinnedSchema = v.looseObject({
   dependencies: versionsSchema,
   devDependencies: versionsSchema,
   optionalDependencies: versionsSchema,
+  peerDependencies: versionsSchema,
   engines: v.optional(v.unknown()),
   devEngines: v.optional(v.unknown()),
   packageManager: v.optional(v.string())
@@ -113,15 +114,24 @@ export function checkApplicationVersions({
       `runtime dependency: ${name}`
     )
   }
+  for (const [name, version] of Object.entries(
+    resolveCatalog({ versions: runtime.peerDependencies, catalog })
+  )) {
+    assert.equal(version, expected[name], `runtime peer: ${name}`)
+  }
   const overrides = resolveCatalog({ versions: workspace.overrides, catalog })
   const toolingFile = path.join(root, 'packages/solid-tooling/package.json')
   const published: unknown = JSON.parse(readFileSync(toolingFile, 'utf8'))
   const { solidBase } = v.parse(toolingSchema, published)
   // The update-base command writes these versions in the applications.
   assert.deepEqual(solidBase.overrides, overrides, 'solidBase.overrides')
-  for (const [name, version] of Object.entries(solidBase.dependencies)) {
-    assert.equal(version, expected[name], `solidBase.dependencies: ${name}`)
-  }
+  // An application declares it, and neither package has it as a peer.
+  const messageFormat = '@inlang/plugin-message-format'
+  assert.deepEqual(
+    solidBase.dependencies,
+    { [messageFormat]: expected[messageFormat] },
+    'solidBase.dependencies'
+  )
   for (const scenario of scenarios) {
     const app = readPinned(
       path.join(root, 'fixtures/apps', scenario, 'package.json')

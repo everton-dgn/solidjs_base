@@ -153,9 +153,10 @@ required.
 
 Run `vp run lint:css` to check every CSS file of `src/`. The command is part of
 `vp run lint` and `vp run check:ci`. The pre-push hook and the CI run that
-check. The pre-commit hook uses `vp run check:fix`, which generates the i18n and runs `vp fmt` and `vp lint --fix` on the whole application, without the CSS lint.
-`vp lint` and `vp check` called directly are still the built-in commands of
-Vite+.
+check. The pre-commit hook uses `vp run check:fix`, which generates the i18n and
+runs `vp fmt` and `vp lint --fix` on the whole application, without the CSS
+lint. `vp lint` and `vp check` called directly are still the built-in commands
+of Vite+.
 
 - Classes across the project use snake_case, such as `.home_link` and
   `.sr_only`. One-word names, such as `.btn` and `.page`, are still valid.

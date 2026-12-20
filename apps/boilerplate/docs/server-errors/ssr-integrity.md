@@ -133,6 +133,6 @@ behavior. `containFailures` recognizes that rejection by identity with
 `signal.reason`, so the reason has to arrive unwrapped; otherwise, the
 cancellation goes back to the `[middleware]` log. The regression tests are in
 `markdownContent.abort.node.test.ts` in the application,
-`containFailures.abort.node.test.ts` in the runtime,
-`publication.node.test.ts` and the HTTP disconnection scenario of
-`PublicationLoad`. When upgrading Solid, check this contract too.
+`containFailures.abort.node.test.ts` in the runtime, `publication.node.test.ts`
+and the HTTP disconnection scenario of `PublicationLoad`. When upgrading Solid,
+check this contract too.

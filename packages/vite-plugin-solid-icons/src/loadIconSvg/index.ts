@@ -61,7 +61,7 @@ const SVG_START = '<svg'
 const BARE_SVG_START = /^<svg(?=[/>])/u
 // What can hold the text of a root before the root itself, and the root.
 const PROLOG_OR_ROOT =
-  /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE(?:"[^"]*"|'[^']*'|\[[^\]]*\]|[^>"'[])*>|<svg/gu
+  /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!(?:DOCTYPE|doctype)(?:"[^"]*"|'[^']*'|\[[^\]]*\]|[^>"'[])*>|<svg/gu
 // WHY: the listing of the folder is cached, so a file that became a link
 // after it is refused when it opens. Without O_NONBLOCK a FIFO in its place
 // would block the open. Windows has no O_NOFOLLOW, and keeps the checks of

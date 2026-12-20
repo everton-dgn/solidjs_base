@@ -470,7 +470,8 @@ describe('loadIconSvg of a folder', () => {
       '<!-- exported from <svg> tool -->',
       `<!-- ${STAR} -->\n`,
       '<?note <svg> ?>',
-      '<!DOCTYPE svg [<!ENTITY root "<svg>">]>'
+      '<!DOCTYPE svg [<!ENTITY root "<svg>">]>',
+      '<!doctype svg [<!ENTITY root "<svg>">]>'
     ]) {
       await writeFile(path.join(folder, 'star.svg'), `${prolog}${STAR}`)
       const { svg } = await loadStar(await listed(folder))

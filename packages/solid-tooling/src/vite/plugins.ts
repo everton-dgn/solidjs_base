@@ -186,12 +186,12 @@ function hasStaticMarkdown(options: ServerAppOptions): boolean {
 }
 async function createPublication(options: ServerAppOptions) {
   const features = typeof options.seo === 'object' ? options.seo : {}
-  const enabled =
+  const isEnabled =
     hasStaticMarkdown(options) ||
     typeof features.llms === 'object' ||
     typeof features.sitemap === 'object'
   let publication: ReturnType<typeof publicationBuild> | undefined
-  if (enabled) {
+  if (isEnabled) {
     const { publicationBuild } = await import('../publication/index.ts')
     publication = publicationBuild({
       features,

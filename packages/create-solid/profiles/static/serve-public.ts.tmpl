@@ -32,7 +32,8 @@ const types: Record<string, string> = {
 
 async function isPublishedFile(file: string): Promise<boolean> {
   try {
-    return (await stat(file)).isFile()
+    const entry = await stat(file)
+    return entry.isFile()
   } catch {
     return false
   }

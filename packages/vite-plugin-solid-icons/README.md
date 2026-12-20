@@ -193,13 +193,6 @@ server and the build write, `src/icon-collections.d.ts` by default. A
 add the plugin next to its Solid plugin, as [Set up](#set-up) shows. An app on
 the tooling does not install it at all ([Install](#install)).
 
-**Is an SVG file safe once it builds?** The build stops on markup that runs code
-in a page, such as a `<script>`, an event handler attribute, a `javascript:`
-URL, an HTML element or a `<foreignObject>`. The checks do not make an untrusted
-SVG safe: they leave external references, such as an `<image>` that points to a
-URL, or a CSS `url()`. Review the SVG files of a folder as you review code
-([the full list](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/svg-files.md)).
-
 **Does it render on the server and hydrate?** Yes. The icon module goes through
 the Solid plugin of the app, so a server build and the dev server render it with
 `renderToString`. The test
@@ -326,30 +319,18 @@ Every pull request that changes a package runs the 198 tests of the plugin, in
 24 files, and the test of its packed tarball
 ([CI coverage](https://github.com/everton-dgn/solidjs_base/blob/main/docs/development.md#ci)).
 They build apps or start a dev server with Vite+ and the Solid plugin in
-temporary folders, and some of them run in Chromium. Three files cover security,
-hostile names and hydration:
+temporary folders, and some of them run in Chromium. Three files are worth
+reading before you trust the plugin with a folder of SVG files:
 
 - [`security.test.ts`](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/src/__tests__/security.test.ts):
-  text and attribute values that would run code if they reached the page as
-  written, such as a `{...}` expression in a text or `"><img onerror="...">` in
-  an attribute value, render as text on the server and in the browser, without
-  running. A `<script>` element, an element that is not SVG, markup that would
-  leave the SVG, a file that is not well-formed and a DOCTYPE entity stop the
-  build with the icon and the problem. An import reads no file outside the
-  folder of its collection, the dev server refuses a path traversal, and a
-  symbolic link out of the folder is not followed. These checks leave external
-  references and a CSS `url()` in place, so they do not make an untrusted SVG
-  safe.
+  values that would run code as written render as text, dangerous markup stops
+  the build, and no import reads a file outside the folder of its collection.
 - [`hostileNames.test.ts`](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/src/writeIconTypes/__tests__/hostileNames.test.ts):
-  file and icon names that would close a comment, open a string or a template,
-  break a line or reach the prototype keep the declaration file valid
-  TypeScript. An installed collection whose name an import cannot spell is left
-  out, neither of two names that differ only in case is exported, and imports of
-  names that are keywords are rewritten.
+  file and icon names that would close a comment, a string or a template keep
+  the declaration file valid TypeScript.
 - [`hydration.test.ts`](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/src/__tests__/hydration.test.ts):
-  a server build renders two icons, one with a text of several lines and one
-  with a `<style>`, and the client hydrates them in the browser without adding,
-  replacing or changing a node.
+  two server-rendered icons hydrate in a browser without adding, replacing or
+  changing a node.
 
 The tarball tests install the packed package in a new app. They check that it
 carries the license, publishes no test, ships every target of its `exports`,
@@ -371,9 +352,6 @@ with an icon folder of their own
   others; a file that cannot be written keeps its last content. `writeIconTypes`
   writes the same file and returns the warnings, and `checkIconTypes` fails on
   them.
-- The declaration file is written to a temporary file next to it and renamed, so
-  a type check that reads it while the dev server or a build writes it reads a
-  whole file.
 - An installed collection is read once per process, and the declaration file
   lists the collections of the `package.json` when the dev server starts. After
   you add or update an `@iconify-json/<collection>` package, stop and start the
@@ -396,16 +374,9 @@ with an icon folder of their own
 The reference ships in this package, in
 [`docs/`](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/README.md),
 so `node_modules/@evertondgn/vite-plugin-solid-icons/docs/` holds the reference
-of the version your app installed.
-
-- [Icons plugin reference, by task](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/README.md)
-- [Imports](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/imports.md):
-  by name, by path, `?raw`, server rendering and the forms the build refuses
-- [Collections](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/collections.md):
-  installed collections, your own folders and SVG edits without a restart
-- [What the plugin does with your SVG files](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/svg-files.md)
-- [Names you can predict](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/names.md)
-- [Typed names and a suggestion on a typo](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/types.md)
+of the version your app installed. The
+[icons plugin reference](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/README.md)
+lists the guides by task.
 
 ## Versions and license
 

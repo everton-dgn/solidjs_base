@@ -15,7 +15,7 @@ const FeaturesSchema = v.object({
 })
 const REQUEST_TIMEOUT = 5000
 const HTTP_OK = 200
-const HTTP_SERVER_ERROR = 500
+const HTTP_NOT_FOUND = 404
 // The value of LLMS_DESCRIBEDBY_LINK in the runtime, which the tooling does not
 // depend on.
 const LLMS_DESCRIBEDBY_LINK = '</llms.txt>; rel="describedby"'
@@ -113,6 +113,8 @@ export async function smokePublication({
   if (scenario === 'client-only') return
   const features = readFeatures(app)
   const prefix = scenario === 'ssr-i18n' ? '/fr' : ''
+  // The ssr-i18n fixture has no router and renders its page for every path.
+  const missingStatus = scenario === 'ssr-plain' ? HTTP_NOT_FOUND : HTTP_OK
   if (features.markdown) {
     const converted = await fetch(`${origin}${prefix}/converter.md`, {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT)
@@ -127,7 +129,7 @@ export async function smokePublication({
         method,
         signal: AbortSignal.timeout(REQUEST_TIMEOUT)
       })
-      assert.equal(response.status, HTTP_OK)
+      assert.equal(response.status, features.markdown ? HTTP_OK : missingStatus)
       const text = await response.text()
       if (features.markdown) {
         assert.equal(
@@ -164,8 +166,7 @@ export async function smokePublication({
         assert.equal(text.includes('/llms-full.txt'), features.full)
       }
     } else {
-      // The fixtures have no not-found route, so the app shell answers 200.
-      assert.ok(response.status < HTTP_SERVER_ERROR, `${response.status}`)
+      assert.equal(response.status, missingStatus)
       assert.doesNotMatch(text, /^# Scenario application\n/u)
       // The 404 page keeps the preload values that Solid writes in Link.
       assert.deepEqual(describedBy(response.headers.get('link')), [])
@@ -180,7 +181,7 @@ export async function smokePublication({
       if (method === 'HEAD') assert.equal(body, '')
       else assert.ok(body.includes('Scenario application'))
     } else {
-      assert.ok(full.status < HTTP_SERVER_ERROR, `${full.status}`)
+      assert.equal(full.status, missingStatus)
       assert.doesNotMatch(
         full.headers.get('content-type') ?? '',
         /text\/(?:plain|markdown)/u

@@ -99,8 +99,10 @@ await import('./serve.ts')
       extra.headers.get('content-security-policy'),
       [...CSP_DIRECTIVES, "script-src 'self'"].join('; ')
     )
-    const folder = await fetch(new URL('docs/v1.2/', origin))
-    assert.equal(await folder.text(), 'version')
+    for (const name of ['docs/v1.2/', 'docs/v1.2']) {
+      const folder = await fetch(new URL(name, origin))
+      assert.equal(await folder.text(), 'version', name)
+    }
     const post = await fetch(origin, { method: 'POST' })
     assert.equal(post.status, methodNotAllowed)
     assert.equal(post.headers.get('allow'), 'GET, HEAD')

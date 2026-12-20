@@ -24,14 +24,14 @@ type SecuredChain = Pick<MiddlewareOptions, 'security'> & {
 function secureChain({ security, extra }: SecuredChain): Middleware[] {
   if (extra.length === 0) return [security.securityHeaders]
   const reached = new WeakSet<RequestEvent>()
+  function secureEarlyResponse(response: Response): Response {
+    const event = getRequestEvent()
+    return event && reached.has(event)
+      ? response
+      : security.applySecurityHeaders(response)
+  }
   return [
-    async (_request, next) => {
-      const response = await next()
-      const event = getRequestEvent()
-      return event && reached.has(event)
-        ? response
-        : security.applySecurityHeaders(response)
-    },
+    async (_request, next) => secureEarlyResponse(await next()),
     ...extra,
     (request, next) => {
       const event = getRequestEvent()

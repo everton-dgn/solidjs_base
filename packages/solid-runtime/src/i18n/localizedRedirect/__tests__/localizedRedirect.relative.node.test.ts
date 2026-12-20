@@ -85,7 +85,7 @@ describe('relative localized redirects', () => {
   it.each([
     ['..//evil.example/next', '/fr/evil.example/next'],
     ['../..//evil.example', '/fr/evil.example'],
-    ['..\\\\evil.example', '/fr/evil.example']
+    [String.raw`..\\evil.example`, '/fr/evil.example']
   ])('keeps %s inside the site', async (href, expected) => {
     const response = await redirectRequest({ href, url: `${ORIGIN}/fr/docs` })
     expect(response.headers.get('location')).toBe(expected)

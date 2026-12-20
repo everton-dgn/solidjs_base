@@ -38,6 +38,14 @@ function pageEvent(path = '/fr/page'): RequestEvent {
   return createRequestEvent(new Request(`http://localhost${path}`))
 }
 
+function withChangedPolicy(response: Response): Response {
+  response.headers.set('x-application-policy', 'changed')
+  return response
+}
+
+const changePolicyHeader: Middleware = async (_request, next) =>
+  withChangedPolicy(await next())
+
 describe('runtime middleware chain', () => {
   beforeEach(() => {
     vi.stubEnv('DEV', false)
@@ -96,44 +104,6 @@ describe('runtime middleware chain', () => {
       heads: [[LOG_MESSAGE, 'Error']],
       leaks: []
     })
-  })
-
-  it('applies the security headers to an extra step that answers by itself', async () => {
-    const answers = [
-      () => new Response('<h1>Maintenance</h1>', { headers: HTML }),
-      () => Response.redirect('http://localhost/fr/moved', HTTP_MOVED)
-    ]
-    for (const answer of answers) {
-      const event = pageEvent()
-      const next = vi.fn<() => Promise<Response>>()
-      const middleware = createMiddleware({
-        security,
-        extra: [() => Promise.resolve(answer())]
-      })
-      const response = await provideRequestEvent(event, () =>
-        middleware(event, next)
-      )
-
-      expect(next).not.toHaveBeenCalled()
-      expect(response.status).toBe(answer().status)
-      expect(response.headers.get('x-application-policy')).toBe('configured')
-      expect(response.headers.has('content-security-policy')).toBe(true)
-    }
-  })
-
-  it('keeps the header that an extra step changes in the secured response', async () => {
-    const event = pageEvent()
-    const extra: Middleware = async (_request, next) => {
-      const response = await next()
-      response.headers.set('x-application-policy', 'changed')
-      return response
-    }
-    const middleware = createMiddleware({ security, extra: [extra] })
-    const response = await provideRequestEvent(event, () =>
-      middleware(event, () => Promise.resolve(new Response('page')))
-    )
-
-    expect(response.headers.get('x-application-policy')).toBe('changed')
   })
 
   it('contains failures of locale resolution outside the inner chain', async () => {
@@ -253,5 +223,50 @@ describe('runtime middleware chain', () => {
       )
     ).rejects.toBe(error)
     expect(console.error).not.toHaveBeenCalled()
+  })
+})
+
+describe('extra steps of the runtime middleware chain', () => {
+  beforeEach(() => {
+    vi.stubEnv('DEV', false)
+  })
+
+  it('applies the security headers to an extra step that answers by itself', async () => {
+    const answers = [
+      () => new Response('<h1>Maintenance</h1>', { headers: HTML }),
+      () => Response.redirect('http://localhost/fr/moved', HTTP_MOVED)
+    ]
+    for (const answer of answers) {
+      const event = pageEvent()
+      const next = vi.fn<() => Promise<Response>>()
+      const middleware = createMiddleware({
+        security,
+        extra: [() => Promise.resolve(answer())]
+      })
+      const response = await provideRequestEvent(event, () =>
+        middleware(event, next)
+      )
+
+      expect(next).not.toHaveBeenCalled()
+      expect(response.status).toBe(answer().status)
+      expect(response.headers.get('x-application-policy')).toBe('configured')
+      expect(response.headers.has('content-security-policy')).toBe(true)
+    }
+  })
+
+  it('keeps the header that an extra step changes in the secured response', async () => {
+    const event = pageEvent()
+    const next = vi
+      .fn<() => Promise<Response>>()
+      .mockResolvedValue(new Response('page'))
+    const middleware = createMiddleware({
+      security,
+      extra: [changePolicyHeader]
+    })
+    const response = await provideRequestEvent(event, () =>
+      middleware(event, next)
+    )
+
+    expect(response.headers.get('x-application-policy')).toBe('changed')
   })
 })

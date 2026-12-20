@@ -320,7 +320,7 @@ describe('source compatibility and life cycle', () => {
     expect(wrong.status).toBe(HTTP_SERVICE_UNAVAILABLE)
   })
 
-  it('HEAD keeps the status and headers without a body; an empty part is 404', async () => {
+  it('answers HEAD with the status and headers and no body; an empty part is 404', async () => {
     const options = {
       publication,
       manifest,

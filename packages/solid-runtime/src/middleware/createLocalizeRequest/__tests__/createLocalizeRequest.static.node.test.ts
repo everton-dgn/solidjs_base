@@ -9,7 +9,7 @@ import { createLocalizeRequest } from '../index.ts'
 // could redirect.
 vi.mock(import('virtual:solid-app/locale-request'), async importOriginal => ({
   ...(await importOriginal()),
-  shouldRedirect: () => undefined
+  shouldRedirect: vi.fn<() => undefined>()
 }))
 
 describe('localized request of a static output', () => {

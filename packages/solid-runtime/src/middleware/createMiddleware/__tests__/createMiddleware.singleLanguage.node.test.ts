@@ -23,10 +23,11 @@ vi.mock(import('virtual:solid-app/locale'), () => ({
   locales: ['en'],
   baseLocale: 'en',
   getLocale: () => 'en',
-  setLocale: () => undefined,
-  extractLocaleFromUrl: () => undefined,
+  setLocale: vi.fn<() => undefined>(),
+  extractLocaleFromUrl: vi.fn<() => undefined>(),
   localizeHref: (href: string) => href,
-  deLocalizeUrl: (url: URL | string) => new URL(url)
+  deLocalizeUrl: (url: string | { readonly href: string }) =>
+    new URL(typeof url === 'string' ? url : url.href)
 }))
 
 async function redirectFrom({ href, path, referer }: Visit) {

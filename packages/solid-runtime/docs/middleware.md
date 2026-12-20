@@ -76,6 +76,20 @@ containment window. See
 
 ## Security headers
 
+The defaults:
+
+| Header                         | Default                                                                                                                                                                                |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict-transport-security`    | `max-age=63072000; includeSubDomains`, two years                                                                                                                                       |
+| `x-frame-options`              | `DENY`                                                                                                                                                                                 |
+| `x-content-type-options`       | `nosniff`                                                                                                                                                                              |
+| `referrer-policy`              | `strict-origin-when-cross-origin`                                                                                                                                                      |
+| `permissions-policy`           | `camera=(), microphone=(), geolocation=()`                                                                                                                                             |
+| `cross-origin-opener-policy`   | `same-origin`                                                                                                                                                                          |
+| `cross-origin-embedder-policy` | `require-corp`                                                                                                                                                                         |
+| `cross-origin-resource-policy` | `same-origin`                                                                                                                                                                          |
+| `content-security-policy`      | `default-src 'self'`, `style-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` and `frame-ancestors 'none'`, plus the nonce `script-src`, in production builds |
+
 The application calls `createSecurityHeaders` once, in its own module, and every
 step that writes a response imports `securityHeaders` or `applySecurityHeaders`
 from there, so all responses carry the same values. `requestNonce` comes from

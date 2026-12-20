@@ -133,7 +133,9 @@ code imports it.
 | Fonts with matching preloads                            | `fonts/font-links`                                                  | [Fonts with matching preloads](#fonts-with-matching-preloads)                          |
 
 [Entry points and requirements](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/entry-points.md)
-lists all 64 entries and the virtual modules each one reads.
+lists all 64 entries and the virtual modules each one reads: 34 read none and
+work without the preset, 3 read only those of the routing and Solid plugins, and
+27 read `virtual:solid-app/*` modules, which only `defineSolidApp` serves.
 
 ## Who it fits
 
@@ -223,18 +225,8 @@ line break, fails when the application starts, before any request. That check
 covers the directive names, the shape of each item and whether the policy can be
 sent as a header. The application chooses the permitted sources, so
 `'unsafe-inline'` in `style-src` passes.
-
-| Header                         | Default                                                                                                                                                                                |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `strict-transport-security`    | `max-age=63072000; includeSubDomains`, two years                                                                                                                                       |
-| `x-frame-options`              | `DENY`                                                                                                                                                                                 |
-| `x-content-type-options`       | `nosniff`                                                                                                                                                                              |
-| `referrer-policy`              | `strict-origin-when-cross-origin`                                                                                                                                                      |
-| `permissions-policy`           | `camera=(), microphone=(), geolocation=()`                                                                                                                                             |
-| `cross-origin-opener-policy`   | `same-origin`                                                                                                                                                                          |
-| `cross-origin-embedder-policy` | `require-corp`                                                                                                                                                                         |
-| `cross-origin-resource-policy` | `same-origin`                                                                                                                                                                          |
-| `content-security-policy`      | `default-src 'self'`, `style-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` and `frame-ancestors 'none'`, plus the nonce `script-src`, in production builds |
+[Security headers](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/middleware.md#security-headers)
+lists the default of each header.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/middleware-dark.webp" />
@@ -409,41 +401,17 @@ its `.md` URL or with `Accept: text/markdown`. The Markdown is converted from
 the HTML that the same page rendered, so there is no second copy of the content
 to keep in sync. `llms.txt` and `llms-full.txt` give agents an index of those
 pages. Each document has a byte budget, and an index over its budget fails
-instead of being truncated. The boilerplate app binds both factories:
+instead of being truncated. The preset takes the options:
 
 ```ts
 // vite.config.ts, inside defineSolidApp
 seo: { sitemap: { static: true }, markdown: { static: true }, llms: {}, llmsFull: {} }
 ```
 
-```ts
-// src/middleware/markdownContent/index.ts
-export const markdownContent = createMarkdownContent({
-  publication,
-  router: Router,
-  siteUrl: resolveSiteUrl('/'),
-  applySecurityHeaders,
-  notFoundMessage: () => m.notFound_description()
-})
-```
-
-```ts
-// src/routes/(seo)/llms.txt/index.ts
-export const GET = createLlms({
-  site: SITE,
-  router: Router,
-  notes: LLMS_NOTES,
-  pages: LLMS_USE_CASES,
-  cacheControl: SITE_CACHE_CONTROL,
-  fullPage: LLMS_FULL_PAGE
-})
-```
-
-`markdownContent` goes in the `document` slot of `createMiddleware`, and
-`publication` is the controller shared with sitemaps. The boilerplate app's
-[complete bindings](https://github.com/everton-dgn/solidjs_base/blob/main/apps/boilerplate/src/middleware/markdownContent/index.ts)
-show the imports. See
-[Markdown and editorial indexes](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/markdown.md).
+The app binds two factories, `createMarkdownContent` in the middleware and
+`createLlms` in the `llms.txt` route.
+[Markdown and editorial indexes](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/markdown.md)
+shows both.
 
 ## Sitemaps with bounded work
 
@@ -454,63 +422,17 @@ deadlines and byte budgets. Overload answers `503` with `Retry-After: 1`, and an
 oversized source answers an empty `503`; neither sends partial XML. These quotas
 belong to one server process: there is no global quota across processes. A
 source that ignores cancellation keeps its slot until it settles, and an array
-source returns its complete list on each request. This source is complete, from
-the SSR fixture:
+source returns its complete list on each request.
 
-```ts
-// src/infra/server/sitemap/index.ts
-import 'server-only'
-import { origin } from '@evertondgn/solid-runtime/seo/origin'
-import { createSitemapRoutes } from '@evertondgn/solid-runtime/seo/sitemap-routes'
-import type { SitemapPartitionSource } from '@evertondgn/solid-runtime/seo/sitemap-types'
-import { createPublicationController } from '@evertondgn/solid-runtime/server/publication'
-
-const sources: readonly SitemapPartitionSource[] = [
-  {
-    id: 'articles',
-    routePath: '/articles/:id',
-    listPartitions: ({ limit, signal }) => {
-      signal.throwIfAborted()
-      return Promise.resolve(['first'].slice(0, limit))
-    },
-    readPartition: ({ id, limit, signal }) => {
-      signal.throwIfAborted()
-      return Promise.resolve(
-        id === 'first'
-          ? [{ path: '/articles/42', lastmod: '2026-10-01' }].slice(0, limit)
-          : []
-      )
-    }
-  }
-]
-export const { index, pages, array, source } = createSitemapRoutes({
-  publication: createPublicationController(),
-  sources,
-  siteUrl: origin
-})
-```
+A route re-exports a handler of `createSitemapRoutes`:
 
 ```ts
 // src/routes/sitemap.xml/index.ts
 export { index as GET } from '@/infra/server/sitemap/index.ts'
 ```
 
-| Default                           | Value                                                       |
-| --------------------------------- | ----------------------------------------------------------- |
-| Concurrent publications           | 4 in total, 2 per kind                                      |
-| Concurrent source reads           | 4 in total, 2 per source                                    |
-| Reserved output                   | 16,777,216 bytes (16 MiB) across 4 live outputs             |
-| Deadline of a dynamic sitemap     | 10,000 ms                                                   |
-| Sitemap response budget           | 4,194,304 bytes (4 MiB)                                     |
-| URLs per sitemap, parts per index | 50,000 each, 2,048 characters per location, protocol limits |
-| Markdown                          | 2 MiB of HTML in, 2 MiB of Markdown out, 15 seconds         |
-| `llms.txt`, `llms-full.txt`       | 1 MiB and 10 MiB                                            |
-| Overload                          | `503` with `no-store` and `Retry-After: 1`                  |
-
-The fixture publishes only sitemaps, so it creates its controller inline. Once
-sitemaps and Markdown both publish, share one controller between them, as the
-boilerplate app does, so the quotas stay where you set them. See
-[Sitemap and publication](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/sitemaps-and-publication.md).
+[Sitemap and publication](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/sitemaps-and-publication.md)
+has a complete source, the routes and the default of each limit.
 
 ## Environment values checked at startup
 
@@ -558,22 +480,6 @@ import { FontLinks } from '@evertondgn/solid-runtime/fonts/font-links'
 Client-only apps get the links in `index.html` with no import. Font files,
 licenses and typography tokens stay in your app. See
 [Optional fonts](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/fonts.md).
-
-## Import only what you use
-
-The package has 64 entry points in 8 groups and no barrel: `seo` 15,
-`middleware` 12, `server` 12, `theme` 11, `i18n` 10, `routing` 2, `env` 1 and
-`fonts` 1, the keys of `exports` in the
-[package manifest](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/package.json).
-A single-language app needs no translation project, and a theme or SEO module
-enters the bundle only when your code imports it. The installed scenarios check
-that on real builds ([How it is tested](#how-it-is-tested)).
-
-Of the 64 entries, 34 import no virtual module and work without the preset, 3
-import only the virtual modules of the routing and Solid plugins, and 27 import
-`virtual:solid-app/*` modules, which only `defineSolidApp` serves.
-[Entry points and requirements](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/entry-points.md)
-lists every entry by feature, with the virtual modules in its import graph.
 
 ## Update the packages
 
@@ -647,19 +553,9 @@ To check the packages you installed, run `npm audit signatures` in your app.
 <a name="optional-seo"></a>The reference ships in this package, in
 [`docs/`](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/README.md),
 so `node_modules/@evertondgn/solid-runtime/docs/` holds the reference of the
-version your app installed.
-
-- [Runtime reference, by task](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/README.md)
-- [Entry points and requirements](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/entry-points.md)
-- [Middleware and security headers](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/middleware.md)
-- [Server error protection](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/server-errors.md)
-- [Locale support](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/i18n.md)
-- [Optional theme](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/theme.md)
-- [Optional SEO](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/seo.md)
-- [Markdown and editorial indexes](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/markdown.md)
-- [Sitemap and publication](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/sitemaps-and-publication.md)
-- [Optional environment validation](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/env.md)
-- [Optional fonts](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/fonts.md)
+version your app installed. The
+[runtime reference](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/docs/README.md)
+lists the guides by task.
 
 ## Versions and license
 

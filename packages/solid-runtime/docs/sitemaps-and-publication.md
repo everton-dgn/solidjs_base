@@ -38,11 +38,47 @@ export const publication = createPublicationController()
 export const { runPublication, getMetrics: getPublicationMetrics } = publication
 ```
 
-Bind explicit application sources to the factory. Take the sources of
-[Sitemaps with bounded work](../README.md#sitemaps-with-bounded-work) and pass
-this shared controller instead of a new one. Their in-memory catalog is only an
-example: replace the read inside the server-only source with an adapter that
-honors the requested limit and signal.
+Bind explicit application sources to the factory. This module is complete, from
+the SSR fixture, which publishes only sitemaps and so creates its controller
+inline:
+
+```ts
+// src/infra/server/sitemap/index.ts
+import 'server-only'
+import { origin } from '@evertondgn/solid-runtime/seo/origin'
+import { createSitemapRoutes } from '@evertondgn/solid-runtime/seo/sitemap-routes'
+import type { SitemapPartitionSource } from '@evertondgn/solid-runtime/seo/sitemap-types'
+import { createPublicationController } from '@evertondgn/solid-runtime/server/publication'
+
+const sources: readonly SitemapPartitionSource[] = [
+  {
+    id: 'articles',
+    routePath: '/articles/:id',
+    listPartitions: ({ limit, signal }) => {
+      signal.throwIfAborted()
+      return Promise.resolve(['first'].slice(0, limit))
+    },
+    readPartition: ({ id, limit, signal }) => {
+      signal.throwIfAborted()
+      return Promise.resolve(
+        id === 'first'
+          ? [{ path: '/articles/42', lastmod: '2026-10-01' }].slice(0, limit)
+          : []
+      )
+    }
+  }
+]
+export const { index, pages, array, source } = createSitemapRoutes({
+  publication: createPublicationController(),
+  sources,
+  siteUrl: origin
+})
+```
+
+Once sitemaps and Markdown both publish, pass the shared controller instead, so
+the quotas stay where you set them. The in-memory catalog is only an example:
+replace the read inside the server-only source with an adapter that honors the
+requested limit and signal.
 
 ```ts
 // src/infra/server/sitemap/index.ts, with the sources of the example above

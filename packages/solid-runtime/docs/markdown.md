@@ -27,6 +27,35 @@ metadata types come from `seo/markdown-types`, which exports `MarkdownMatch`,
 pure path and metadata helpers. A route opts in with `info: { markdown: true }`,
 or `'dynamic'` for request-time conversion only.
 
+The boilerplate app binds both factories like this:
+
+```ts
+// src/middleware/markdownContent/index.ts
+export const markdownContent = createMarkdownContent({
+  publication,
+  router: Router,
+  siteUrl: resolveSiteUrl('/'),
+  applySecurityHeaders,
+  notFoundMessage: () => m.notFound_description()
+})
+```
+
+```ts
+// src/routes/(seo)/llms.txt/index.ts
+export const GET = createLlms({
+  site: SITE,
+  router: Router,
+  notes: LLMS_NOTES,
+  pages: LLMS_USE_CASES,
+  cacheControl: SITE_CACHE_CONTROL,
+  fullPage: LLMS_FULL_PAGE
+})
+```
+
+`publication` is the controller shared with sitemaps. The
+[complete module](https://github.com/everton-dgn/solidjs_base/blob/main/apps/boilerplate/src/middleware/markdownContent/index.ts)
+shows the imports.
+
 Enable generation with
 `seo: { markdown: { static: true }, llms: {}, llmsFull: {} }` in
 `defineSolidApp`. Omitted or false features stay disabled. Dynamic Markdown uses

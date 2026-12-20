@@ -4805,7 +4805,7 @@ Path(env['DONE']).touch()
             ("boxed instructions", "┌─", "app with space", plain, ("cd 'app with space'", *ready[1:])),
             ("current directory", "┌─", ".", plain, ready[1:]),
             ("installation completed", "Dependencies installed with Bun", "app", ("--yes", "--install", "--no-git"), ("cd app", "bun run dev")),
-            ("Git retry", "┌─", "app", ("--yes", "--install", "--git"), ("cd app", "git init", "bun run dev")),
+            ("Git retry", "┌─", "app", ("--yes", "--install", "--git"), ("cd app", "git init", "bun run prepare", "bun run dev")),
             ("framed note", "Next steps", "app", framed, ready),
             ("framed outro", "Project created.", "app", framed, ready),
             ("known failure before success", "Next steps", "app", framed, ready),

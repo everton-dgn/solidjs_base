@@ -182,7 +182,7 @@ diff --git a/source/README.md b/example/README.md
  ```
  
  This excerpt keeps the title, the summary, the section headings and one link
-@@ -85,7 +97,7 @@ and `llms-full.txt` of the production build. CI does not run it
+@@ -84,7 +96,7 @@ and `llms-full.txt` of the production build.
  ## Running it
  
  Install the global [Vite+](https://viteplus.dev/guide/) CLI and Bun. Install
@@ -191,7 +191,7 @@ diff --git a/source/README.md b/example/README.md
  
  ```bash
  vp run test:browser:install
-@@ -107,9 +119,9 @@ HOST=127.0.0.1 PORT=3000 NODE_ENV=production vp run start
+@@ -106,9 +118,9 @@ HOST=127.0.0.1 PORT=3000 NODE_ENV=production vp run start
  ```
  
  <picture>
@@ -204,7 +204,7 @@ diff --git a/source/README.md b/example/README.md
  </picture>
  
  `curl -sI http://127.0.0.1:3000/en` then shows the security headers and a CSP
-@@ -145,9 +157,9 @@ both suites.
+@@ -143,9 +155,9 @@ cover each part. "(production)" marks cases of the production suite, and
  ### The same page in three languages
  
  <picture>
@@ -217,7 +217,7 @@ diff --git a/source/README.md b/example/README.md
  </picture>
  
  Every page lives under `/pt`, `/en` or `/es`, with `lang`, the navigation and
-@@ -170,9 +182,9 @@ z-index values, counted as the custom properties declared in each file.
+@@ -168,9 +180,9 @@ z-index values, counted as the custom properties declared in each file.
  ### Outdated pages after a deploy
  
  <picture>
@@ -230,29 +230,29 @@ diff --git a/source/README.md b/example/README.md
  </picture>
  
  `installOutdatedPageDetection` marks the page when a chunk of the previous build
-@@ -216,16 +228,16 @@ refuses, so it never shares a run with the other suites. See
- [publication load](docs/testing.md#publication-load).
+@@ -186,7 +198,7 @@ back within 30 seconds, the error page appears with a manual reload
+ 
+ The CI of the Solid Base repository runs these suites on every pull request that
+ changes the app, a package, a fixture or the root configuration
+-([CI coverage](../../docs/development.md#ci)):
++([CI coverage](https://github.com/everton-dgn/solidjs_base/blob/create-solid@{version}/docs/development.md#ci)):
+ 
+ - Vitest: 187 tests in 33 files. The `node` project has 70 tests in 13 files,
+   `dom` has 87 in 13 files in happy-dom, and `browser` has 30 in 7 files in
+@@ -206,9 +218,9 @@ Run them locally with `vp run test`, `vp run test:e2e`,
+ `vp run test:e2e:production` and `TEST_PUBLICATION_LOAD=true vp run test:e2e`.
  
  <picture>
 -  <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/e2e-coverage-dark.webp" />
 -  <source media="(prefers-color-scheme: light)" srcset="../../docs/assets/readme/e2e-coverage-light.webp" />
--  <img src="../../docs/assets/readme/e2e-coverage-light.webp" alt="The boilerplate app's Playwright cases by area, split between the E2E build that CI runs and the production build." width="800" />
+-  <img src="../../docs/assets/readme/e2e-coverage-light.webp" alt="The boilerplate app's Playwright cases by area, split between the E2E build and the production build." width="800" />
 +  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/everton-dgn/solidjs_base/raw/create-solid@{version}/docs/assets/readme/e2e-coverage-dark.webp" />
 +  <source media="(prefers-color-scheme: light)" srcset="https://github.com/everton-dgn/solidjs_base/raw/create-solid@{version}/docs/assets/readme/e2e-coverage-light.webp" />
-+  <img src="https://github.com/everton-dgn/solidjs_base/raw/create-solid@{version}/docs/assets/readme/e2e-coverage-light.webp" alt="The boilerplate app's Playwright cases by area, split between the E2E build that CI runs and the production build." width="800" />
++  <img src="https://github.com/everton-dgn/solidjs_base/raw/create-solid@{version}/docs/assets/readme/e2e-coverage-light.webp" alt="The boilerplate app's Playwright cases by area, split between the E2E build and the production build." width="800" />
  </picture>
  
- The upstream CI runs the app's check, Node type check, dead code, Vitest with
- coverage, tooling tests and the `e2e` suite on every pull request that changes
- the app, a package, a fixture or the root configuration
--([CI coverage](../../docs/development.md#ci)). The
--[reference](#playwright-cases-by-area) lists the cases by area.
-+([CI coverage](https://github.com/everton-dgn/solidjs_base/blob/create-solid@{version}/docs/development.md#ci)).
-+The [reference](#playwright-cases-by-area) lists the cases by area.
- 
- ## Limits
- 
-@@ -236,18 +248,22 @@ the app, a package, a fixture or the root configuration
+ It also runs the app's check, the Node type check, dead code and the tooling
+@@ -220,18 +232,22 @@ tests. The [reference](#playwright-cases-by-area) lists the cases by area.
    not prove production capacity. The thresholds of `PublicationLoad` are a local
    starting point and set no production SLO
    ([publication load](docs/testing.md#publication-load)).
@@ -277,6 +277,15 @@ diff --git a/source/README.md b/example/README.md
  of the tooling README for the line counts by area.
  
  The package supplies tools that the application does not import itself. Its
+@@ -259,7 +275,7 @@ patch ([limits](#limits)).
+ 
+ In an application that installs the packages from npm, `vp run update-base`
+ raises them with the versions they were tested with
+-([Update the packages](../../README.md#update-the-packages)).
++([Update the packages](https://github.com/everton-dgn/solidjs_base/blob/create-solid@{version}/README.md#update-the-packages)).
+ 
+ ### Development scripts
+ 
 diff --git a/example/bunfig.toml b/example/bunfig.toml
 new file mode 100644
 --- /dev/null
@@ -783,6 +792,16 @@ diff --git a/source/docs/server-errors/ssr-integrity.md b/example/docs/server-er
  and stores it in `event.locals.ssrRenderState` before the entry calls
  `renderToStream`. Its returned options carry the request nonce, signal and
  completion callback; the authored Document/App tree stays in the application.
+@@ -133,6 +133,6 @@ behavior. `containFailures` recognizes that rejection by identity with
+ `signal.reason`, so the reason has to arrive unwrapped; otherwise, the
+ cancellation goes back to the `[middleware]` log. The regression tests are in
+ `markdownContent.abort.node.test.ts` in the application,
+-`containFailures.abort.node.test.ts` in the runtime,
+-`publication.node.test.ts` and the HTTP disconnection scenario of
+-`PublicationLoad`. When upgrading Solid, check this contract too.
++`containFailures.abort.node.test.ts` in the runtime, `publication.node.test.ts`
++and the HTTP disconnection scenario of `PublicationLoad`. When upgrading Solid,
++check this contract too.
 diff --git a/source/docs/server-errors.md b/example/docs/server-errors.md
 --- a/source/docs/server-errors.md
 +++ b/example/docs/server-errors.md
@@ -875,7 +894,7 @@ diff --git a/source/docs/testing.md b/example/docs/testing.md
  
  ### Publication load
  
-@@ -359,7 +360,7 @@ production routes. If an earlier `vp run test:e2e` left an E2E fixture build in
+@@ -358,7 +359,7 @@ production routes. If an earlier `vp run test:e2e` left an E2E fixture build in
  `.vercel/output`, Playwright stops before the preview and reports
  `TEST_PREBUILT found an e2e build`; run `vp run build` in the app to replace it
  with a production build, then run the prebuilt command again. The
@@ -887,7 +906,7 @@ diff --git a/source/docs/testing.md b/example/docs/testing.md
 diff --git a/source/docs/ui.md b/example/docs/ui.md
 --- a/source/docs/ui.md
 +++ b/example/docs/ui.md
-@@ -144,10 +144,10 @@ would fall back to the system font. Check the coverage of a file with
+@@ -144,18 +144,19 @@ would fall back to the system font. Check the coverage of a file with
  `fc-query --format='%{charset}\n' <file>`.
  
  The font loading contract and complete examples are in the tooling package’s
@@ -902,7 +921,19 @@ diff --git a/source/docs/ui.md b/example/docs/ui.md
  
  ## CSS rules
  
-@@ -273,9 +273,9 @@ command reuses that validation for every CSS file in `src/`, those without
+ Run `vp run lint:css` to check every CSS file of `src/`. The command is part of
+ `vp run lint` and `vp run check:ci`. The pre-push hook and the CI run that
+-check. The pre-commit hook uses `vp run check:fix`, which generates the i18n and runs `vp fmt` and `vp lint --fix` on the whole application, without the CSS lint.
+-`vp lint` and `vp check` called directly are still the built-in commands of
+-Vite+.
++check. The pre-commit hook uses `vp run check:fix`, which generates the i18n and
++runs `vp fmt` and `vp lint --fix` on the whole application, without the CSS
++lint. `vp lint` and `vp check` called directly are still the built-in commands
++of Vite+.
+ 
+ - Classes across the project use snake_case, such as `.home_link` and
+   `.sr_only`. One-word names, such as `.btn` and `.page`, are still valid.
+@@ -272,9 +273,9 @@ command reuses that validation for every CSS file in `src/`, those without
  imports in JS/TS included.
  
  The rules and the name check come from `checkCss` in `@evertondgn/solid-tooling`
@@ -1648,7 +1679,7 @@ diff --git a/source/src/tests/pages/I18n/I18n.seo.production.e2e.test.ts b/examp
 diff --git a/source/tooling/__tests__/patched-dependencies.test.ts b/example/tooling/__tests__/patched-dependencies.test.ts
 --- a/source/tooling/__tests__/patched-dependencies.test.ts
 +++ b/example/tooling/__tests__/patched-dependencies.test.ts
-@@ -1,31 +1,30 @@
+@@ -1,31 +1,34 @@
  import assert from 'node:assert/strict'
 +import { execFile } from 'node:child_process'
  import { access, readFile } from 'node:fs/promises'
@@ -1676,10 +1707,6 @@ diff --git a/source/tooling/__tests__/patched-dependencies.test.ts b/example/too
 -  const patches = Object.entries(manifest.patchedDependencies)
 -
 -  for (const [key] of patches) {
--    assert.ok(
--      lock.includes(`: ["${key}",`),
--      `${key} is not resolved in bun.lock`
--    )
 +it('checks the installed Markdown converter patch policy', async () => {
 +  const lock = await readFile(path.join(ROOT, 'pnpm-lock.yaml'), 'utf8')
 +  const { stdout: decoded } = await promisify(execFile)(
@@ -1697,7 +1724,13 @@ diff --git a/source/tooling/__tests__/patched-dependencies.test.ts b/example/too
 +  const entries = Object.entries(patches)
 +  assert.ok(entries.length > 0)
 +  for (const [key, file] of entries) {
-+    assert.ok(typeof file === 'string' && lock.includes(key))
++    assert.ok(typeof file === 'string')
+     assert.ok(
+-      lock.includes(`: ["${key}",`),
+-      `${key} is not resolved in bun.lock`
++      lock.includes(key + '(patch_hash='),
++      key + ' was installed without its patch'
+     )
 +    await access(path.join(ROOT, file))
    }
 -  await Promise.all(patches.map(([, file]) => access(path.join(ROOT, file))))

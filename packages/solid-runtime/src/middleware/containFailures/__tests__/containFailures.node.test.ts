@@ -128,7 +128,7 @@ describe('middleware failure containment', () => {
 
   it('returns a public 500 even when logging fails', async () => {
     vi.mocked(console.error).mockImplementationOnce(() => {
-      throw new Error('stderr indisponível')
+      throw new Error('stderr unavailable')
     })
 
     const response = await failingWith(new Error('PRIVATE'))(

@@ -57,7 +57,7 @@ const options = {
 }
 const encoder = new TextEncoder()
 
-describe('fontes em array com partes estáticas', () => {
+describe('array sources with static parts', () => {
   beforeEach(() => {
     vi.stubEnv('DEV', false)
     vi.spyOn(console, 'error').mockReturnValue()
@@ -66,7 +66,7 @@ describe('fontes em array com partes estáticas', () => {
   afterEach(() => vi.restoreAllMocks())
 
   it.each(['/blog/static', '/about'])(
-    'descarta a duplicata estática %s sem publicar os metadados da fonte em array',
+    'discards the static duplicate %s without publishing the metadata of the array source',
     async staticPath => {
       const context = {
         ...options,
@@ -107,7 +107,7 @@ describe('fontes em array com partes estáticas', () => {
     { values: [] },
     { values: [{ path: '/blog/static' }] },
     { values: [{ path: '/about' }] }
-  ])('omite a parte de array sem entradas próprias', async ({ values }) => {
+  ])('omits the array part without entries of its own', async ({ values }) => {
     const readArraySource = vi.fn<() => SitemapEntry[]>(() => values)
     const pages = [...entries, { path: '/about' }]
     const byteBudget = Math.max(
@@ -138,7 +138,7 @@ describe('fontes em array com partes estáticas', () => {
     }).toStrictEqual({ status: HTTP_NOT_FOUND, cacheControl: 'no-store' })
   })
 
-  it('serializa a resposta de array.xml uma única vez', async () => {
+  it('serializes the array.xml response only once', async () => {
     vi.mocked(buildSitemap).mockClear()
     const part = await buildSitemapPartResponse({
       ...options,
@@ -150,7 +150,7 @@ describe('fontes em array com partes estáticas', () => {
     expect(buildSitemap).toHaveBeenCalledOnce()
   })
 
-  it('publica índice quando estáticos e fonte em array cabem separados, mas a união excede bytes', async () => {
+  it('publishes an index when static pages and the array source fit apart but their union exceeds the bytes', async () => {
     const readArraySource = vi.fn<() => SitemapEntry[]>(() => [arrayEntry])
     const byteBudget = Math.max(
       ...[entries, [arrayEntry]].map(
@@ -182,7 +182,7 @@ describe('fontes em array com partes estáticas', () => {
   })
 
   it(
-    'publica índice quando só a união excede a contagem',
+    'publishes an index when only the union exceeds the count',
     { timeout: 30_000 },
     async () => {
       const count = Math.floor(SITEMAP_URL_LIMIT / locales.length)

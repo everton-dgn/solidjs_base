@@ -32,6 +32,7 @@ const LOG_MESSAGE = '[middleware] Unexpected failure; private details omitted'
 const HTML = { 'content-type': 'text/html' }
 const HTTP_INTERNAL_SERVER_ERROR = 500
 const HTTP_MOVED = 308
+const HTTP_OK = 200
 const HTTP_TEMPORARY_REDIRECT = 307
 
 function pageEvent(path = '/fr/page'): RequestEvent {
@@ -43,8 +44,19 @@ function withChangedPolicy(response: Response): Response {
   return response
 }
 
+function withReplacedBody({ status }: Response): Response {
+  return new Response('<h1>Replaced</h1>', { status, headers: HTML })
+}
+
 const changePolicyHeader: Middleware = async (_request, next) =>
   withChangedPolicy(await next())
+
+async function replacePage(
+  _request: Request,
+  next: () => Promise<Response> | Response
+): Promise<Response> {
+  return withReplacedBody(await next())
+}
 
 describe('runtime middleware chain', () => {
   beforeEach(() => {
@@ -268,5 +280,62 @@ describe('extra steps of the runtime middleware chain', () => {
     )
 
     expect(response.headers.get('x-application-policy')).toBe('changed')
+  })
+
+  it('completes a response whose headers are immutable, such as the one of fetch', async () => {
+    const event = pageEvent()
+    const upstream = await fetch('data:text/html,<h1>Blog</h1>')
+    const middleware = createMiddleware({
+      security,
+      extra: [() => Promise.resolve(upstream)]
+    })
+    const response = await provideRequestEvent(event, () =>
+      middleware(event, vi.fn<() => Promise<Response>>())
+    )
+
+    expect(response.status).toBe(HTTP_OK)
+    await expect(response.text()).resolves.toBe('<h1>Blog</h1>')
+    expect(response.headers.get('x-application-policy')).toBe('configured')
+    expect(response.headers.has('content-security-policy')).toBe(true)
+  })
+
+  it('keeps the policy that an extra step gives to its own response', async () => {
+    const event = pageEvent()
+    const policy = 'frame-ancestors https://partner.example'
+    const middleware = createMiddleware({
+      security,
+      extra: [
+        () =>
+          Promise.resolve(
+            new Response('<h1>Widget</h1>', {
+              headers: { ...HTML, 'content-security-policy': policy }
+            })
+          )
+      ]
+    })
+    const response = await provideRequestEvent(event, () =>
+      middleware(event, vi.fn<() => Promise<Response>>())
+    )
+
+    expect(response.headers.get('content-security-policy')).toBe(policy)
+    expect(response.headers.get('x-application-policy')).toBe('configured')
+  })
+
+  it('completes the response that an extra step puts in place of the page', async () => {
+    const event = pageEvent()
+    const next = vi
+      .fn<() => Promise<Response>>()
+      .mockResolvedValue(new Response('page'))
+    const middleware = createMiddleware({
+      security,
+      extra: [replacePage]
+    })
+    const response = await provideRequestEvent(event, () =>
+      middleware(event, next)
+    )
+
+    await expect(response.text()).resolves.toBe('<h1>Replaced</h1>')
+    expect(response.headers.get('x-application-policy')).toBe('configured')
+    expect(response.headers.has('content-security-policy')).toBe(true)
   })
 })

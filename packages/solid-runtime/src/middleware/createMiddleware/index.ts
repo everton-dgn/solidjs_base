@@ -1,8 +1,9 @@
-import { getRequestEvent, type RequestEvent } from '@solidjs/web'
+import { getRequestEvent } from '@solidjs/web'
 import { createRequestLocale } from 'virtual:solid-app/request-middleware'
 
 import { apiRoutes } from '../apiRoutes/index.ts'
 import { containFailures } from '../containFailures/index.ts'
+import { completeSecurityHeaders } from '../helpers/completeSecurityHeaders/index.ts'
 import { requestPageBase } from '../helpers/requestPageBase/index.ts'
 import { restrictPageMethods } from '../restrictPageMethods/index.ts'
 import type { createSecurityHeaders } from '../securityHeaders/index.ts'
@@ -18,25 +19,24 @@ type SecuredChain = Pick<MiddlewareOptions, 'security'> & {
   extra: Middleware[]
 }
 
-// An extra step can answer by itself, before the security step runs. Only that
-// response takes the headers here: one that the security step wrote may have
-// been changed by an extra step on its way out.
+// An extra step can answer by itself, or replace the response after next().
+// The response of the security step goes out as the extra steps left it.
 function secureChain({ security, extra }: SecuredChain): Middleware[] {
   if (extra.length === 0) return [security.securityHeaders]
-  const reached = new WeakSet<RequestEvent>()
-  function secureEarlyResponse(response: Response): Response {
-    const event = getRequestEvent()
-    return event && reached.has(event)
+  const { applySecurityHeaders } = security
+  const secured = new WeakSet<Response>()
+  function secureResponse(response: Response): Response {
+    return secured.has(response)
       ? response
-      : security.applySecurityHeaders(response)
+      : completeSecurityHeaders({ response, applySecurityHeaders })
   }
   return [
-    async (_request, next) => secureEarlyResponse(await next()),
+    async (_request, next) => secureResponse(await next()),
     ...extra,
-    (request, next) => {
-      const event = getRequestEvent()
-      if (event) reached.add(event)
-      return security.securityHeaders(request, next)
+    async (request, next) => {
+      const response = await security.securityHeaders(request, next)
+      secured.add(response)
+      return response
     }
   ]
 }

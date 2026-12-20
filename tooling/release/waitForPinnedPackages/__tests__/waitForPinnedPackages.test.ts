@@ -8,7 +8,7 @@ import { promisify } from 'node:util'
 import { TIMED_OUT_EXIT_CODE } from '../../mergePullRequest/runner.ts'
 import type { CommandResult } from '../../mergePullRequest/types.ts'
 import { waitForPinnedPackages } from '../index.ts'
-import { readRegistry } from '../registry.ts'
+import { readRegistry } from '../read-registry.ts'
 import { readPackedManifest } from '../tarball.ts'
 import {
   failed,

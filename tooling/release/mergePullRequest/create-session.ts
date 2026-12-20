@@ -1,5 +1,5 @@
-import { createGitHub } from './github.ts'
-import { createRegistry } from './registry.ts'
+import { createGitHub } from './create-github.ts'
+import { createRegistry } from './create-registry.ts'
 import type { Environment, RunCommand, Session, Timing } from './types.ts'
 
 type SessionOptions = {

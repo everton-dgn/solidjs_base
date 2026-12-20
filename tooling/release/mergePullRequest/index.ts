@@ -1,4 +1,5 @@
 import { inspectCi, waitForCi } from './ci.ts'
+import { createSession } from './create-session.ts'
 import {
   describeOpenThreads,
   isReleasePullRequest,
@@ -8,14 +9,13 @@ import {
   shortSha
 } from './decisions.ts'
 import { describePublication, verifyPublication } from './publication.ts'
-import { createSession } from './session.ts'
 import type {
   MergeOutcome,
   MergeRequest,
   PullRequest,
   Session
 } from './types.ts'
-import { updateBranch } from './update.ts'
+import { updateBranch } from './update-branch.ts'
 import { readAgain } from './wait.ts'
 
 type Step = { session: Session; pullRequest: PullRequest }

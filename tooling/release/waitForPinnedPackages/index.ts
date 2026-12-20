@@ -5,7 +5,7 @@ import {
   findTemplatePins,
   readWorkspaceNames
 } from './pinned.ts'
-import { readRegistry } from './registry.ts'
+import { readRegistry } from './read-registry.ts'
 import { readPackedManifest } from './tarball.ts'
 import type { PinnedPackage, RegistryReading, WaitRequest } from './types.ts'
 

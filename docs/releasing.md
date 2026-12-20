@@ -211,7 +211,9 @@ on npm, and optional for the others. Without `--dry-run`, the command:
    request from a branch of this repository. For any other pull request it
    stops, so you review the changes and approve the run on GitHub.
 4. Reads the pull request and its conversations again, because both can change
-   during the wait, and stops when the base changed or a conversation is open.
+   during the wait, and stops when the pull request has another base branch or
+   an open conversation. When the base branch got new commits, GitHub refuses
+   the merge, because the ruleset requires an updated branch.
 5. Merges with `sha` set to that head, so GitHub refuses the merge when the head
    changed in the meantime, and checks that the API answered `merged: true`.
    GitHub may have merged a pull request when the merge call stops at the time

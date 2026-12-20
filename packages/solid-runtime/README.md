@@ -504,8 +504,8 @@ one the packages were tested with.
 
 ## How it is tested
 
-Every pull request that changes a package runs these checks, and a release runs
-them again before it publishes
+Every pull request that changes the code of a package runs these checks, and a
+release runs them again before it publishes
 ([CI coverage](https://github.com/everton-dgn/solidjs_base/blob/main/docs/development.md#ci)):
 
 - 1,067 Vitest tests in 108 files: 952 in Node, 113 in happy-dom and 2 in

@@ -124,4 +124,5 @@ it('tracks root TypeScript imports of the Node configuration', () => {
   const cache = tasks['typecheck-node']?.cache
   assert.ok(typeof cache === 'object')
   assert.ok(cache.input?.includes('*.ts'))
+  assert.ok(cache.input?.includes('tsconfig*.json'))
 })

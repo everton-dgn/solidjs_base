@@ -237,8 +237,7 @@ export function createTasks({
       ...dependsOn,
       cache: {
         input: [
-          'tsconfig.json',
-          'tsconfig.node.json',
+          'tsconfig*.json',
           '*.ts',
           'tooling/**/*.ts',
           // tooling imports modules from src, and the tsconfig includes the

@@ -108,7 +108,7 @@ export function testFilenameError(file: string): string | undefined {
         candidate
       )
   if (!match?.groups) {
-    return 'In src/, name the test Name[.qualifier].<node|dom|browser|e2e>.test.ts(x), or Name[.qualifier].test-d.ts(x) for a type test. In tooling/, use Name[.qualifier].test.ts.'
+    return 'In src/, name the test Name[.qualifier].<node|dom|browser>.test.ts(x), Name[.qualifier].e2e.test.ts for a page, or Name[.qualifier].test-d.ts(x) for a type test. In tooling/, use Name[.qualifier].test.ts.'
   }
   const { environment } = match.groups
   const subject = dotted ?? match.groups.subject

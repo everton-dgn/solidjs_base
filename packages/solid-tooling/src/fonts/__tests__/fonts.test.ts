@@ -166,18 +166,24 @@ it('reads the fonts again after a read that failed', async context => {
   })
   try {
     const file = await realpath(path.join(options.root, 'small.woff2'))
-    const update = async (): Promise<unknown> => {
-      const hook = plugin?.handleHotUpdate
+    const { client } = server.environments
+    const update = async (type: string): Promise<unknown> => {
+      const hook = plugin?.hotUpdate
       assert.ok(typeof hook === 'function')
-      const result: unknown = await Reflect.apply(hook, undefined, [
-        { file, server }
-      ])
+      const result: unknown = await Reflect.apply(
+        hook,
+        { environment: client },
+        [{ type, file, server }]
+      )
       return result
     }
     await rm(file)
-    await assert.rejects(update(), { code: 'ENOENT' })
+    await assert.rejects(update('update'), { code: 'ENOENT' })
+    assert.equal(await update('delete'), undefined)
     await writeFile(file, FONT_FIXTURE)
-    assert.deepEqual(await update(), [])
+    assert.deepEqual(await update('create'), [])
+    const module = await client.pluginContainer.load('\0solid-app:fonts')
+    assert.notEqual(module, null)
   } finally {
     // Stop the server before the fixture's cleanup removes its source files.
     await server.close()

@@ -1,4 +1,8 @@
-import type { HtmlTagDescriptor, ModuleNode, Plugin } from 'vite-plus'
+import type {
+  EnvironmentModuleNode,
+  HtmlTagDescriptor,
+  Plugin
+} from 'vite-plus'
 
 import { readFontAssets } from './assets.ts'
 import type { FontAssets, FontOptions } from './types.ts'
@@ -104,8 +108,16 @@ export function fontsPlugin(options: FontOptions): Plugin | undefined {
         })()
       })
     },
-    async handleHotUpdate({ file, server }): Promise<ModuleNode[] | undefined> {
-      if (!watched.includes(file)) return undefined
+    // WHY: handleHotUpdate does not run for a file that was removed and created
+    // again, as a checkout of another branch can do.
+    async hotUpdate({
+      type,
+      file,
+      server
+    }): Promise<EnvironmentModuleNode[] | undefined> {
+      if (type === 'delete' || !watched.includes(file)) return undefined
+      // Vite calls the hook for each environment, and one read serves them all.
+      if (this.environment.name !== 'client') return []
       assets = read()
       await assets
       for (const environment of Object.values(server.environments)) {

@@ -8,7 +8,7 @@ plugin, declares the versions in a `catalog:` or sits in a monorepo.
 1. Read the versions that the new release was tested with:
 
    ```bash
-   npm view @evertondgn/solid-tooling version peerDependencies solidBase
+   npm view @evertondgn/solid-tooling version engines peerDependencies solidBase
    npm view @evertondgn/solid-runtime peerDependencies
    ```
 
@@ -17,7 +17,11 @@ plugin, declares the versions in a `catalog:` or sits in a monorepo.
    `package.json` of the closest fixture at the tag of the version, such as
    [client-only at `solid-tooling@0.11.0`](https://github.com/everton-dgn/solidjs_base/blob/solid-tooling@0.11.0/fixtures/apps/client-only/package.json).
 
-2. Edit `package.json` with those versions, for the names it already declares:
+2. When the release needs a newer Node, raise `engines.node` and
+   `devEngines.runtime.version` in `package.json`, and the version that your CI
+   and your server use. `vp` downloads the one in `devEngines`.
+
+3. Edit `package.json` with those versions, for the names it already declares:
    - `@evertondgn/solid-tooling`, `@evertondgn/solid-runtime` and
      `@evertondgn/vite-plugin-solid-icons`, which share one version;
    - `solid-js`, `@solidjs/web`, `@solidjs/router` and `vite-plus`, from the
@@ -30,12 +34,14 @@ plugin, declares the versions in a `catalog:` or sits in a monorepo.
      `npm view @evertondgn/solid-tooling dependencies.playwright`, so the
      application and the tooling share one copy;
    - the overrides of `vite`, `vitest`, `@solidjs/signals` and
-     `@solidjs/compiler`. With pnpm, they are in `pnpm-workspace.yaml`.
+     `@solidjs/compiler`. With pnpm, they are in `pnpm-workspace.yaml`;
+   - `vite`, when it is also a dependency, with the same value as its override.
+     npm refuses to install when the two differ.
 
    With only the icons plugin, take `vite-plus` and `@solidjs/web` from
    `npm view @evertondgn/vite-plugin-solid-icons peerDependencies`.
 
-3. Install. npm compares each new exact peer with the version still installed
+4. Install. npm compares each new exact peer with the version still installed
    and stops with `ERESOLVE`, so it needs a first run that only writes the
    versions:
 
@@ -46,10 +52,10 @@ plugin, declares the versions in a `catalog:` or sits in a monorepo.
    vp install --no-frozen-lockfile
    ```
 
-4. When the version of Playwright changed, download its Chromium, which the
+5. When the version of Playwright changed, download its Chromium, which the
    boilerplate does with `vp run test:browser:install`.
 
-5. Run `vp run agents` and `vp run doctor`, which compares the installed
+6. Run `vp run agents` and `vp run doctor`, which compares the installed
    versions and names the file to fix.
 
 In a monorepo, the overrides of the root apply to every application of the

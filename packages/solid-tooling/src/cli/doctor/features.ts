@@ -4,6 +4,7 @@ import path from 'node:path'
 
 import * as v from 'valibot'
 
+import { importRequests } from '../../import-requests.ts'
 import type { Check, Preset } from './types.ts'
 
 const strings = v.array(v.string())
@@ -98,20 +99,16 @@ async function iconChecks({
       continue
     }
     if (!contents.includes('icon:')) continue
-    const { parse } = await import('vite-plus')
-    const { module } = await parse(source, contents)
-    for (const request of module.staticImports) {
-      const collection = /^icon:(?<name>[a-z0-9-]+)(?:\/|$)/u.exec(
-        request.moduleRequest.value
-      )?.groups?.name
-      if (
-        !collection ||
-        seen.has(collection) ||
-        seen.has(request.moduleRequest.value)
-      ) {
+    for (const request of await importRequests({
+      file: source,
+      source: contents
+    })) {
+      const collection = /^icon:(?<name>[a-z0-9-]+)(?:\/|$)/u.exec(request)
+        ?.groups?.name
+      if (!collection || seen.has(collection) || seen.has(request)) {
         continue
       }
-      seen.add(request.moduleRequest.value)
+      seen.add(request)
       const name = `@iconify-json/${collection}`
       if (
         !dependencies.includes(name) &&
@@ -121,7 +118,7 @@ async function iconChecks({
       ) {
         if (resolves(`${name}/icons.json`)) continue
         if (
-          request.moduleRequest.value.includes('/') &&
+          request.includes('/') &&
           resolves(`@iconify/json/json/${collection}.json`)
         ) {
           continue
@@ -133,7 +130,7 @@ async function iconChecks({
           source: absolute,
           file,
           expected: 'declared Iconify collection',
-          observed: request.moduleRequest.value,
+          observed: request,
           fix: `Declare ${name} or configure a local folder.`,
           status: 'warning'
         })

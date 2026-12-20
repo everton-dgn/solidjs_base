@@ -114,10 +114,9 @@ test('prints each section, with the problems and the skill paths to read', () =>
     positions
   )
   assert.ok(lines.includes(`  installation root  ${INSTALLATION}`))
-  assert.ok(
-    lines.indexOf('  @evertondgn/solid-tooling  0.10.0') <
-      lines.indexOf('  solid-js                   2.0.0')
-  )
+  const tooling = lines.indexOf('  @evertondgn/solid-tooling  0.10.0')
+  const solid = lines.indexOf('  solid-js                   2.0.0')
+  assert.ok(tooling > 0 && solid > tooling, output)
   const error = lines.indexOf('  error peer-version @solidjs/web')
   const warning = lines.indexOf(
     '  warning i18n-dependency @inlang/paraglide-js'

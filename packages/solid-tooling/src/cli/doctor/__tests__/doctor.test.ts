@@ -225,7 +225,7 @@ test('classifies optional features from the preset and application files', async
   }
   await write({
     file: path.join(root, 'node_modules/@iconify/json/collections.json'),
-    value: '{"mdi":{},"solar":{}}'
+    value: '{"mdi":{},"solar":{},"ph":{},"tabler":{}}'
   })
   await write({
     file: path.join(root, 'node_modules/@iconify/json/json/mdi.json'),
@@ -235,6 +235,11 @@ test('classifies optional features from the preset and application files', async
     file: path.join(root, 'src/more.ts'),
     value:
       "import Home from 'icon:mdi/home'\nimport Mystery from 'icon:unknown/mystery'\nimport Sun from 'icon:solar/sun'\nimport Star from 'icon:solar/star'"
+  })
+  await write({
+    file: path.join(root, 'src/indirect.ts'),
+    value:
+      "export { default } from 'icon:ph/house'\nexport const load = () => import('icon:tabler/home')"
   })
   const unreadable = path.join(root, 'src/unreadable.ts')
   await write({ file: unreadable, value: '' })
@@ -247,8 +252,8 @@ test('classifies optional features from the preset and application files', async
   )
   const warnings = report.checks.filter(item => item.id === 'icon-collection')
   assert.deepEqual(
-    warnings.map(item => item.package),
-    ['@iconify-json/solar']
+    new Set(warnings.map(item => item.package)),
+    new Set(['@iconify-json/ph', '@iconify-json/solar', '@iconify-json/tabler'])
   )
   assert.ok(report.checks.every(item => item.id !== 'i18n-dependency'))
   const unknown = await doctor({ root })
@@ -264,6 +269,58 @@ test('classifies optional features from the preset and application files', async
   })
   const disabled = await doctor({ root })
   assert.ok(disabled.checks.every(item => item.id !== 'i18n-dependency'))
+})
+
+test('goes on after a package without a manifest, a runtime without its entry and two routers', async t => {
+  const temporary = await mkdtemp(path.join(tmpdir(), 'solid-doctor-'))
+  const root = await realpath(temporary)
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const runtime = '@evertondgn/solid-runtime'
+  const router = '@solidjs/router'
+  const modules = path.join(root, 'node_modules')
+  await writeFile(path.join(root, 'bun.lock'), '')
+  await mkdir(path.join(modules, 'solid-js'), { recursive: true })
+  await write({
+    file: path.join(root, 'package.json'),
+    value: JSON.stringify({
+      name: 'app',
+      dependencies: { 'solid-js': '2', [router]: '2', [runtime]: '1' }
+    })
+  })
+  await write({
+    file: path.join(modules, runtime, 'package.json'),
+    value: JSON.stringify({
+      name: runtime,
+      version: '1.0.0',
+      exports: { './theme': './theme.ts' },
+      peerDependencies: { [router]: '2.0.1' }
+    })
+  })
+  for (const [folder, version] of [
+    [modules, '2.0.0'],
+    [path.join(modules, runtime, 'node_modules'), '2.0.1']
+  ] as const) {
+    await write({
+      file: path.join(folder, router, 'package.json'),
+      value: JSON.stringify({ name: router, version })
+    })
+  }
+
+  const report = await doctor({ root })
+
+  assert.ok(
+    report.checks.some(
+      item => item.id === 'dependency-manifest' && item.package === 'solid-js'
+    )
+  )
+  assert.equal(
+    report.packages.find(item => item.package === runtime)?.version,
+    '1.0.0'
+  )
+  const routers = report.checks.filter(
+    item => item.package === router && item.id === 'solid-family-version'
+  )
+  assert.deepEqual(routers.map(item => item.status).toSorted(), ['error', 'ok'])
 })
 
 test('uses the root to identify an unnamed application', async t => {

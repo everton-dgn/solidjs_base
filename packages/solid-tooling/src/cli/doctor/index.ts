@@ -55,8 +55,11 @@ const FAMILY = new Set([
   '@solidjs/web',
   '@solidjs/compiler',
   '@solidjs/signals',
-  '@solidjs/diagnostics'
+  '@solidjs/diagnostics',
+  '@solidjs/router'
 ])
+// The packages of the family with a version of their own.
+const OWN_VERSION = new Set(['@solidjs/compiler', '@solidjs/router'])
 const VALIDATION_TASKS = new Set([
   'validate',
   'check:ci',
@@ -78,6 +81,16 @@ async function manifest(file: string): Promise<Manifest> {
     throw new ManifestError(file, { cause: error })
   }
 }
+// A runtime without this entry still has a package.json with its version.
+function runtimeEntryFolder(source: string): string | undefined {
+  try {
+    return path.dirname(
+      createRequire(source).resolve('@evertondgn/solid-runtime/env')
+    )
+  } catch {
+    return undefined
+  }
+}
 async function resolvePackage({
   name,
   source
@@ -86,7 +99,7 @@ async function resolvePackage({
   try {
     candidate = findPackageJSON(name, pathToFileURL(source))
     if (name === '@evertondgn/solid-runtime') {
-      let dir = path.dirname(createRequire(source).resolve(`${name}/env`))
+      let dir = runtimeEntryFolder(source) ?? path.parse(source).root
       while (dir !== path.dirname(dir)) {
         const file = path.join(dir, 'package.json')
         const parent = (await hasFile(file)) ? await manifest(file) : undefined
@@ -115,7 +128,12 @@ async function resolvePackage({
     }
   }
   if (!candidate) return undefined
-  const file = await realpath(candidate)
+  let file: string
+  try {
+    file = await realpath(candidate)
+  } catch (error) {
+    throw new ManifestError(candidate, { cause: error })
+  }
   return { file, source, manifest: await manifest(file) }
 }
 async function inspectSkills({ dep, skill, report }: SkillInspection) {
@@ -246,7 +264,7 @@ export async function doctor({ root, preset }: DoctorInput): Promise<Report> {
     packages.push({ ...context, file: dep.file, version })
     const group = skill ? 'solid-base-version' : 'solid-family-version'
     if (skill || FAMILY.has(name)) {
-      const key = name === '@solidjs/compiler' ? name : group
+      const key = OWN_VERSION.has(name) ? name : group
       const expected = versions.get(key) ?? version
       versions.set(key, expected)
       checks.push({

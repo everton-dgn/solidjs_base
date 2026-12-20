@@ -1706,8 +1706,8 @@ diff --git a/source/tooling/__tests__/patched-dependencies.test.ts b/example/too
      assert.ok(
 -      lock.includes(`: ["${key}",`),
 -      `${key} is not resolved in bun.lock`
-+      lock.includes(key + '(patch_hash='),
-+      key + ' was installed without its patch'
++      lock.includes(`${key}(patch_hash=`),
++      `${key} was installed without its patch`
      )
 +    await access(path.join(ROOT, file))
    }

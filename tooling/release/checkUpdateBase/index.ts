@@ -6,8 +6,17 @@ import { ICONS, RUNTIME, TOOLING } from './constants.ts'
 import { findMismatches, readExpectedVersions } from './installed-versions.ts'
 import { prepareApp } from './prepare-app.ts'
 import { runStep } from './run-step.ts'
-import type { UpdateCheck } from './types.ts'
+import type { Versions } from './types.ts'
 import { compareVersions, findPreviousVersion } from './versions.ts'
+
+// folder is an empty folder that the check writes the application in.
+type UpdateCheck = {
+  root: string
+  folder: string
+  versions: Versions
+  timing: Timing
+  environment: Environment
+}
 
 type ReleaseWait = { environment: Environment; version: string; timing: Timing }
 

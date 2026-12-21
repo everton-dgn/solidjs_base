@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { RELEASE_WORKFLOW } from '../decisions.ts'
+import { RELEASE_WORKFLOW, UPDATE_CHECK_JOB } from '../decisions.ts'
 import { mergePullRequest } from '../index.ts'
 import { TIMED_OUT_EXIT_CODE } from '../runner.ts'
 import type { RunCommand } from '../types.ts'
@@ -702,6 +702,79 @@ describe('mergePullRequest publication', () => {
       mergePullRequest(request),
       /@evertondgn\/solid-tooling@0\.7\.0 did not appear on npm within 10 second/u
     )
+  })
+})
+
+describe('mergePullRequest update check', () => {
+  it('checks npm when only the update check failed, then fails with its link', async () => {
+    const github = releaseGitHub()
+    github.workflowRuns[MERGE_SHA] = [
+      [
+        workflowRun({
+          id: 700,
+          path: RELEASE_WORKFLOW,
+          event: 'push',
+          conclusion: 'failure',
+          headSha: MERGE_SHA
+        })
+      ]
+    ]
+    const jobs = github.jobs['700']
+    assert.ok(jobs)
+    jobs.push({
+      name: UPDATE_CHECK_JOB,
+      status: 'completed',
+      conclusion: 'failure'
+    })
+    const { request, calls, lines } = createHarness({ github })
+
+    await assert.rejects(
+      mergePullRequest(request),
+      new RegExp(
+        `The packages are published, but ${UPDATE_CHECK_JOB} ended as failure: https://\\S+\nFollow docs/releasing\\.md#when-the-update-check-fails\\.`,
+        'u'
+      )
+    )
+    assert.ok(
+      lines.includes(
+        `@evertondgn/solid-runtime@0.7.0 is on npm, with provenance ${PROVENANCE}.`
+      )
+    )
+    assert.ok(calls.some(call => call.file === 'npm'))
+  })
+
+  it('stops before npm when the update check failed with another job', async () => {
+    const github = releaseGitHub()
+    github.workflowRuns[MERGE_SHA] = [
+      [
+        workflowRun({
+          id: 700,
+          path: RELEASE_WORKFLOW,
+          event: 'push',
+          conclusion: 'failure',
+          headSha: MERGE_SHA
+        })
+      ]
+    ]
+    const jobs = github.jobs['700']
+    assert.ok(jobs)
+    jobs.push({
+      name: UPDATE_CHECK_JOB,
+      status: 'completed',
+      conclusion: 'failure'
+    })
+    const runtimeJob = jobs.find(
+      job => job.name === 'Publish packages/solid-runtime'
+    )
+    assert.ok(runtimeJob)
+    runtimeJob.conclusion = 'failure'
+    const { request, calls } = createHarness({ github })
+
+    await assert.rejects(
+      mergePullRequest(request),
+      /The Release workflow ended as failure: https:\/\/github\.com\/.+\/runs\/700/u
+    )
+    assert.ok(calls.every(call => call.file === 'gh'))
   })
 })
 

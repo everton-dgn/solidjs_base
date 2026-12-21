@@ -64,7 +64,7 @@ packages/vite-plugin-solid-icons/   published package: the icons plugin that the
 apps/boilerplate/                   copy of boilerplate_solidjs that runs on the workspace package
 fixtures/consumer/                  small application that installs the packed tarball
 fixtures/apps/                      minimal applications that install, test and build from the tarballs
-tooling/release/                    the merge command, the wait in the publish job and the release lockfile check
+tooling/release/                    the merge command, the wait in the publish job, the update check and the release lockfile check
 docs/                               guides and architecture decision records (ADRs)
 .github/workflows/                  CI and the release workflows
 ```

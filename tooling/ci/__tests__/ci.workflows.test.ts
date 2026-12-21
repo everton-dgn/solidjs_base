@@ -8,6 +8,7 @@ import manifest from '../../../package.json' with { type: 'json' }
 import generator from '../../../packages/create-solid/package.json' with { type: 'json' }
 import inventory from '../../../packages/create-solid/tooling/scenarios.json' with { type: 'json' }
 import releaseConfig from '../../../release-please-config.json' with { type: 'json' }
+import { UPDATE_CHECK_JOB } from '../../release/mergePullRequest/decisions.ts'
 import { readFields } from '../../release/mergePullRequest/json.ts'
 import { classify } from '../classify.ts'
 
@@ -222,6 +223,29 @@ test('keeps the installed scenarios and package builds in their jobs', () => {
   assert.equal(
     manifest.scripts['test:scenarios:published'],
     'node --test --test-timeout=180000 packages/solid-tooling/src/tarball/__tests__/tarball.scenarios.test.ts'
+  )
+})
+
+// WHY: release:merge reads the failure of this job alone as a published
+// release whose update check failed, by the name of the job.
+test('updates an application from the previous release after the publication', () => {
+  const job = record(release['update-check'])
+  assert.equal(job.name, UPDATE_CHECK_JOB)
+  assert.deepEqual(job.needs, ['release-please', 'publish'])
+  assert.equal(
+    job.if,
+    "needs.release-please.outputs.releases-created == 'true'"
+  )
+  assert.deepEqual(job.permissions, { contents: 'read' })
+  assert.equal(job['continue-on-error'], undefined)
+  assert.ok(
+    steps(job).some(
+      step =>
+        typeof step.run === 'string' &&
+        step.run
+          .trim()
+          .startsWith('node tooling/release/check-update-base.ts --to ')
+    )
   )
 })
 

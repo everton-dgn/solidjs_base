@@ -103,6 +103,11 @@ export const CI_WORKFLOW = '.github/workflows/ci.yml'
 
 export const RELEASE_WORKFLOW = '.github/workflows/release.yml'
 
+// The job of the Release workflow that updates an application from the
+// previous release, after the packages reach npm.
+export const UPDATE_CHECK_JOB =
+  'Update an application from the previous release'
+
 export function shortSha(sha: string): string {
   return sha.slice(0, SHORT_SHA_LENGTH)
 }

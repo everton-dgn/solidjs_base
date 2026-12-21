@@ -21,7 +21,9 @@ versions from Conventional Commits. It runs only in CI, from
    The workflow validates published packages once and installs all the generated
    apps before it packs each package and publishes it once the packages of this
    repository it pins are on npm
-   ([The order of the publication](#the-order-of-the-publication)).
+   ([The order of the publication](#the-order-of-the-publication)). A last job
+   updates an application from the previous release to the versions on npm
+   ([The update check](#the-update-check)).
 
 The workflow runs release-please in two jobs. `Tags and GitHub Releases` uses
 the workflow's `GITHUB_TOKEN` and only creates the tags and GitHub Releases of a
@@ -95,6 +97,41 @@ read them.
   keep the dependencies between the packages one way.
 
 `vp run test:release` runs the tests of the command.
+
+## The update check
+
+The installed scenarios install the packages of the commit from files, and
+`update-base` reads the versions of a release from npm. So after the publish
+jobs pass, the `Update an application from the previous release` job runs
+`tooling/release/check-update-base.ts` with the version of the release:
+
+1. It finds on npm the highest version of the tooling below the release. A
+   version before 0.12.0 has no `update-base` command, and the check ends there.
+2. It copies `fixtures/apps/ssr-plain` from the tag of that version, so the
+   application declares the versions that release tested, adds the runtime and
+   the tooling of that version, and installs it from npm.
+3. It waits up to 10 minutes for npm to have the three packages of the release,
+   then runs `vp run update-base --to <version>`, which is the command of the
+   previous release, as in an application that updates.
+4. It compares `node_modules` with the versions that the release lists on npm:
+   the `solidBase` overrides, the peers of the runtime, the required peers of
+   the tooling and the three packages, plus the `solidBase` dependencies and the
+   optional peers that the application declares.
+5. It runs `vp run doctor`.
+
+The job never stops a publication, because it starts after it. Its failure fails
+the run, and `release:merge` reports it after checking npm. To run the check by
+hand, such as after a fix:
+
+```bash
+node tooling/release/check-update-base.ts --to 0.13.0
+node tooling/release/check-update-base.ts --from 0.12.0 --to 0.12.0
+```
+
+The second form updates a release to itself, which checks the installation, the
+comparison and the doctor without a version change. A failed check keeps the
+application and prints its folder. `vp run test:release` runs the tests of the
+command.
 
 ## The lockfile of the release pull request
 
@@ -229,7 +266,10 @@ on npm, and optional for the others. Without `--dry-run`, the command:
    the `Release pull request` job fails, it stops before checking npm, although
    the packages may be published. Fix that job
    ([When the release pull request job fails](#when-the-release-pull-request-job-fails))
-   and run the command again.
+   and run the command again. The exception is the update check, which starts
+   after the publication: when it is the only job that did not pass, the command
+   checks npm and then fails with the link of that job
+   ([When the update check fails](#when-the-update-check-fails)).
 
 For a release pull request that is already merged, the command runs only the
 last step, with its merge commit and without `--sha`. Run it again when the
@@ -805,6 +845,28 @@ and if the fix is not on `main` yet, the publish job fails again. release-please
 writes the release notes again from the release pull request, so copy them
 before step 3 if someone edited them on GitHub.
 
+## When the update check fails
+
+The packages are on npm, because the job starts only after every publish job
+passed. `release:merge` prints the jobs, checks each version on npm and then
+fails with the link of the job. Read the end of its log:
+
+- `did not appear on npm within`: npm did not show the release within 10
+  minutes. Once `npm view @evertondgn/solid-tooling@<version> version` prints
+  it, choose "Re-run failed jobs", which runs only this job, and run
+  `release:merge` again for the merged pull request.
+- `vp install` of the previous release failed: the cause is in that release or
+  in the registry. Run the job again; when it fails again, run the check by hand
+  ([The update check](#the-update-check)) to see the application.
+- `vp run update-base` failed, the log lists versions that the release does not
+  list, or the doctor failed: an application that updates from the previous
+  release hits the same failure, and the command that failed is already on npm.
+  Add the steps to update by hand, from
+  [Update the packages by hand](manual-update.md), to the GitHub Release of each
+  package
+  ([Fixing the notes of a published version](#fixing-the-notes-of-a-published-version)),
+  and ship the fix in the next release.
+
 ## Checking the provenance of a version
 
 Each version that the release workflow publishes carries an SLSA v1 provenance
@@ -873,6 +935,9 @@ Replace `0.1.0` with the version in the package `package.json`.
   the icons plugin before the tooling. Before `npm publish`, the command of the
   workflow checks the tarball:
   `node tooling/release/wait-for-pinned-packages.ts <tarball>`.
+- After the last package, run the update check that the workflow runs after the
+  publication: `node tooling/release/check-update-base.ts --to <version>`
+  ([The update check](#the-update-check)).
 - The npm account needs two-factor authentication. `npm publish` prints a link
   and waits for the confirmation in the browser, so run it in an interactive
   terminal. The link is valid for five minutes.

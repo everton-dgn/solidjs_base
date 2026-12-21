@@ -3,10 +3,12 @@ import {
   isPublished,
   RELEASE_WORKFLOW,
   releasedVersions,
-  shortSha
+  shortSha,
+  UPDATE_CHECK_JOB
 } from './decisions.ts'
 import { parseJson, readFields, readManifest } from './json.ts'
 import type {
+  Job,
   Manifest,
   PackageVersion,
   RegistryReading,
@@ -137,12 +139,21 @@ export async function verifyPublication({
     session,
     read: () => session.github.listJobs(run.id)
   })
+  const unsettled: Job[] = []
   for (const job of jobs) {
     const result = job.conclusion ?? job.status
-    const link = SETTLED_CONCLUSIONS.has(result) ? '' : ` ${job.url}`
-    log(`  ${job.name}: ${result}${link}`)
+    const isSettled = SETTLED_CONCLUSIONS.has(result)
+    if (!isSettled) unsettled.push(job)
+    log(`  ${job.name}: ${result}${isSettled ? '' : ` ${job.url}`}`)
   }
-  if (run.conclusion !== 'success') {
+  // WHY: the update check starts after every publish job passed, so when it is
+  // the only job that did not pass, the packages are on npm and still get
+  // their check.
+  const updateCheck =
+    unsettled.length === 1 && unsettled[0]?.name === UPDATE_CHECK_JOB
+      ? unsettled[0]
+      : undefined
+  if (run.conclusion !== 'success' && !updateCheck) {
     throw new Error(
       `The Release workflow ended as ${run.conclusion ?? run.status}: ${run.url}`
     )
@@ -152,6 +163,11 @@ export async function verifyPublication({
     const reading = await waitForPackage({ session, release })
     log(
       `${release.name}@${release.version} is on npm, with provenance ${reading.provenance ?? ''}.`
+    )
+  }
+  if (updateCheck) {
+    throw new Error(
+      `The packages are published, but ${UPDATE_CHECK_JOB} ended as ${updateCheck.conclusion ?? updateCheck.status}: ${updateCheck.url}\nFollow docs/releasing.md#when-the-update-check-fails.`
     )
   }
 }

@@ -206,6 +206,39 @@ jobs:
       - name: Publish to npm
         run: npm publish "$RUNNER_TEMP"/release/*.tgz --access public
 
+  # WHY: the scenarios install the packages of this commit from files, and
+  # update-base reads the versions of a release on npm. This job runs the
+  # update-base of the previous release against the versions that this run
+  # published, as an application that updates does. It starts after the
+  # publication, so a failure is fixed in the next release
+  # (docs/releasing.md#when-the-update-check-fails).
+  update-check:
+    name: Update an application from the previous release
+    needs: [release-please, publish]
+    if: needs.release-please.outputs.releases-created == 'true'
+    runs-on: ubuntu-latest
+    # Above the sum of the limits of the command, so a step that hangs fails
+    # with its message before the job times out.
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Vite+
+        uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+        with:
+          run-install: false
+
+      # The packages share one version, so the tooling has the version of
+      # the release.
+      - name: Update the fixture application
+        run: |
+          node tooling/release/check-update-base.ts --to "$(jq -r .version packages/solid-tooling/package.json)"
+
   # WHY: GitHub holds the CI of a pull request opened with the GITHUB_TOKEN
   # until someone approves it; with the App token the CI starts on its own. The
   # job needs release-please so the tags exist before the next release pull

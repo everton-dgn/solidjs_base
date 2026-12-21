@@ -126,7 +126,6 @@ FORWARDING_LAUNCHER = "const c = require('child_process').spawn(process.argv[1],
 CLEANING_INSTALLER = """
 const { appendFileSync, existsSync, writeFileSync } = require('node:fs');
 const now = () => (performance.timeOrigin + performance.now()).toFixed(1);
-writeFileSync(process.env.PID_FILE, String(process.pid));
 let isCleaning = false;
 const clean = name => {
   if (process.env.SIGNALS) appendFileSync(process.env.SIGNALS, `${name} ${now()}\\n`);
@@ -144,6 +143,8 @@ const clean = name => {
   }, 10);
 };
 for (const name of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(name, clean);
+// The test signals as soon as it reads the PID, so the handlers come first.
+writeFileSync(process.env.PID_FILE, String(process.pid));
 setInterval(() => {}, 1000);
 """
 # The CLI forces an installer that has not ended this long after the first signal (cleanupLimitMs in src/generate.ts).

@@ -42,11 +42,13 @@ export function createRunner(timeout: number): RunCommand {
   return async ({
     file,
     args,
-    timeout: commandTimeout = timeout
+    timeout: commandTimeout = timeout,
+    cwd
   }: Command): Promise<CommandResult> => {
     const limit = Math.min(timeout, commandTimeout)
     try {
       const { stdout, stderr } = await execute(file, args, {
+        cwd,
         encoding: 'utf8',
         maxBuffer: MAX_OUTPUT_BYTES,
         timeout: limit,

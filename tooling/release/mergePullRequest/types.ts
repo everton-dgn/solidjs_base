@@ -4,10 +4,11 @@
 // whole number of milliseconds above zero, because execFile reads 0 as no
 // limit.
 export type Command = {
-  file: 'gh' | 'npm'
+  file: 'gh' | 'npm' | 'git' | 'tar' | 'vp'
   args: readonly string[]
   isWrite: boolean
   timeout?: number
+  cwd?: string
 }
 
 export type CommandResult = { exitCode: number; stdout: string; stderr: string }

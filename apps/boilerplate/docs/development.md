@@ -201,6 +201,7 @@ which run on the build, and Vitest do not load it. To turn it off, pass
 | `vp run test:ci`              | Run Vitest with coverage and stop at the first failure                  |
 | `vp run test:coverage`        | Run Vitest with coverage                                                |
 | `vp run test:unit`            | Only the `node` and `dom` (happy-dom) projects                          |
+| `vp run test:affected`        | Only the tests that import a file changed since the last commit         |
 | `vp run test:watch`           | Tests in watch mode                                                     |
 | `vp run test:shuffle`         | Tests in random order, to find order dependencies                       |
 | `vp run test:browser`         | Only the `browser` project (headless Chromium)                          |
@@ -215,6 +216,12 @@ which run on the build, and Vitest do not load it. To turn it off, pass
 | `vp run dead-code:fix`        | Apply the Knip fixes and format with `vp fmt`                           |
 | `vp run scan:secrets`         | Look for secrets with Kingfisher (requires installation)                |
 | `vp run validate`             | check:ci + typecheck:node + dead-code + test:coverage + tooling + build |
+
+`vp run test:affected` passes `--changed` to Vitest, which reads the changes
+from Git and stops when the folder is not in a repository. It follows the
+imports of each test, so a test that reaches a file only through the routes,
+such as `src/__tests__/App.dom.test.tsx`, does not run. Run `vp run test` before
+a push.
 
 ## Execution and cache
 

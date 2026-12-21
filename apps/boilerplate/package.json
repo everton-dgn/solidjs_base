@@ -22,6 +22,7 @@
     "test:ci": "vp run i18n:generate && vp test run --bail=1 --coverage",
     "test:coverage": "vp run i18n:generate && vp test run --coverage",
     "test:unit": "vp run i18n:generate && vp test run --project node --project dom",
+    "test:affected": "vp run i18n:generate && vp test run --changed",
     "test:watch": "vp run i18n:generate && vp test watch",
     "test:shuffle": "vp run i18n:generate && vp test run --sequence.shuffle",
     "test:browser": "vp run i18n:generate && vp test run --project browser",

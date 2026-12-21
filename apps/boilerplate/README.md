@@ -264,10 +264,11 @@ raises them with the versions they were tested with
 ### Development scripts
 
 The development scripts include `vp run dev:phone`, to open the app on a phone
-in the same network, `vp run test:shuffle`, to find tests that depend on their
-order, and `vp run detect:duplicates`. In `vp run dev`, the first server HTML of
-a page already carries its route styles, so the page does not appear unstyled
-while its JavaScript loads
+in the same network, `vp run test:affected`, to run only the tests of the files
+changed since the last commit, `vp run test:shuffle`, to find tests that depend
+on their order, and `vp run detect:duplicates`. In `vp run dev`, the first
+server HTML of a page already carries its route styles, so the page does not
+appear unstyled while its JavaScript loads
 ([styles on the first load](docs/development.md#styles-on-the-first-load-in-development)).
 The [scripts table](docs/development.md#scripts) lists every command.
 

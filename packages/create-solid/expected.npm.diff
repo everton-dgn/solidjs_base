@@ -384,7 +384,7 @@ diff --git a/source/docs/development.md b/example/docs/development.md
  
  Nitro is defined in [package.json](../package.json). When updating it, check the
  Vercel build, the local preview and the E2E tests. The generated `.output/`,
-@@ -253,18 +235,18 @@ record the whole environment.
+@@ -260,18 +242,18 @@ record the whole environment.
  
  The automatic tracking records the files the type-aware lint reads, the types in
  `node_modules` included. `typecheck-node` declares its inputs explicitly,
@@ -415,7 +415,7 @@ diff --git a/source/docs/development.md b/example/docs/development.md
  
  The cache keeps `typeAware` and `typeCheck` on and tells in the output when it
  replays an earlier result. To run everything again, use `vp run --no-cache lint`
-@@ -281,194 +263,15 @@ as a document for scripts. To find out why a task missed the cache, run it with
+@@ -288,194 +270,15 @@ as a document for scripts. To find out why a task missed the cache, run it with
  included; `-vv` adds the unchanged inputs and the outputs a hit restores. The
  plan does not replace the invalidation check described above.
  
@@ -615,7 +615,7 @@ diff --git a/source/docs/development.md b/example/docs/development.md
  
  ## Maintenance conventions
  
-@@ -496,8 +299,8 @@ The generated application installs Lefthook through its prepare script. See the
+@@ -503,8 +306,8 @@ The generated application installs Lefthook through its prepare script. See the
  - The CI, the pre-push and `vp run validate` combine `check:ci` with
    `typecheck:node`, which runs `tsrs` with `tsconfig.node.json` and checks the
    tooling without the DOM types.
@@ -939,7 +939,7 @@ diff --git a/source/package.json b/example/package.json
    "scripts": {
      "dev": "bun --bun node_modules/vite-plus/bin/vp dev",
      "dev:phone": "bun --bun node_modules/vite-plus/bin/vp dev --host 0.0.0.0",
-@@ -35,10 +33,11 @@
+@@ -36,10 +34,11 @@
      "dead-code": "vp run i18n:generate && vp run dead-code-project",
      "dead-code:fix": "vp run i18n:generate && vp run knip --config tooling/knip.ts --fix && vp fmt",
      "scan:secrets": "kingfisher scan . --git-history none --no-validate --redact --exclude node_modules --exclude dist --exclude dist-ssr --exclude .nitro --exclude .output --exclude .vercel --exclude .tsbuild --exclude playwright-report --exclude test-results --exclude coverage --exclude .vitest",
@@ -953,7 +953,7 @@ diff --git a/source/package.json b/example/package.json
      "@inlang/paraglide-js": "3.5.1",
      "@solidjs/router": "2.0.1",
      "@solidjs/web": "2.0.5",
-@@ -47,15 +46,18 @@
+@@ -48,15 +47,18 @@
      "valibot": "1.6.0"
    },
    "devDependencies": {
@@ -976,7 +976,7 @@ diff --git a/source/package.json b/example/package.json
    "engines": {
      "node": ">=26.15.1 <27"
    },
-@@ -66,5 +68,12 @@
+@@ -67,5 +69,12 @@
        "onFail": "download"
      }
    },

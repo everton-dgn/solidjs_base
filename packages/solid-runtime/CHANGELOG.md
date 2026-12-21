@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.12.0](https://github.com/everton-dgn/solidjs_base/compare/solid-runtime@0.11.0...solid-runtime@0.12.0) (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* **runtime:** @evertondgn/solid-runtime takes @solidjs/web 2.0.5 as its exact peer, up from 2.0.3. Update solid-js, @solidjs/web and, when the application declares it, @solidjs/diagnostics to 2.0.5 together, and set the overrides of @solidjs/signals to 2.0.5 and of @solidjs/compiler to 2.0.4.
+* **runtime:** @evertondgn/solid-runtime declares Node 26.15.1 or later in engines.node, up from 26.13.1. Run the application, including its production server, on Node 26.15.1 or a later 26.x version. A package manager that checks engines warns about, or refuses, an older Node.
+
+### Bug Fixes
+
+* **runtime:** apply the security headers to an extra step that answers by itself ([289913f](https://github.com/everton-dgn/solidjs_base/commit/289913f93e40e9d435c00e5ffd714c07007cd011))
+* **runtime:** complete the headers of a response that an extra step returns or replaces ([0ba59e7](https://github.com/everton-dgn/solidjs_base/commit/0ba59e7e2f50d359e2ba1fd905482e964a2759d1))
+* **runtime:** declare @solidjs/router as an exact peer ([6b2aeb6](https://github.com/everton-dgn/solidjs_base/commit/6b2aeb6e2da6605144747dff633502e57593bf30))
+* **runtime:** declare solid-js as an exact peer ([a89aa4f](https://github.com/everton-dgn/solidjs_base/commit/a89aa4ffe0358085d636c6080ad89020d735cc97))
+* **runtime:** keep a relative localized href inside the site ([85361b5](https://github.com/everton-dgn/solidjs_base/commit/85361b5361bb3f9c82bf755ce6372ee21055d966))
+* **runtime:** keep a root-relative href with dot segments inside the site ([f3ee36e](https://github.com/everton-dgn/solidjs_base/commit/f3ee36e2376ca220da7786c0b54a2c698cddc5dd))
+* **runtime:** keep the base of the page when the document fails without translations ([3a39d28](https://github.com/everton-dgn/solidjs_base/commit/3a39d28c3a80f43903ea87ebbabe443026d995ad))
+* **runtime:** keep the headers of a fetched response writable ([cca748d](https://github.com/everton-dgn/solidjs_base/commit/cca748d6e0840df27cd7a5ccce7865110ea921e1))
+* **runtime:** report the missing function directory of the sitemap in English ([1090e39](https://github.com/everton-dgn/solidjs_base/commit/1090e3929a21a4844b8a83ac62c1204557d5a3ef))
+* **runtime:** require Node 26.15.1 ([79da2b7](https://github.com/everton-dgn/solidjs_base/commit/79da2b7edb81e5763e36f19ff26b367a3479ce58))
+* **runtime:** require Solid 2.0.5 ([437c3ed](https://github.com/everton-dgn/solidjs_base/commit/437c3ed38743d5097a0a68180503e47a1116ba5f))
+* **runtime:** resolve relative redirects in an application without translations ([d66d9cc](https://github.com/everton-dgn/solidjs_base/commit/d66d9ccf7ac83c9dcdb38e71d7ba26de08ea966c))
+
 ## [0.11.0](https://github.com/everton-dgn/solidjs_base/compare/solid-runtime@0.10.0...solid-runtime@0.11.0) (2026-11-28)
 
 

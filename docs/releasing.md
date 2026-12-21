@@ -298,14 +298,17 @@ into the branch, never rebase it, and wait for `CI required` again.
    request body, which becomes the GitHub Release notes. Push from your account
    with the commands of
    [When the release pull request has a conflict](#when-the-release-pull-request-has-a-conflict),
-   right before merging, with no merge into `main` in between: release-please
-   keeps the pull request only while its body equals the notes it generates, so
-   the next merge writes the pull request again and discards the edit, even when
-   the release does not change. Editing the notes does not change the version.
-   When the version is wrong too, do not edit `package.json` or the manifest by
-   hand: merge a pull request that sets `release-as` for every package in
-   `release-please-config.json`, let release-please write the release pull
-   request again, and remove `release-as` after the release.
+   right before merging. release-please keeps the pull request only while its
+   body equals the notes it generates, so its next run writes the pull request
+   again and discards the edit, even when the release does not change. Wait for
+   the `Release` runs of `main` to finish before the edit, and until the merge
+   do not merge into `main` or run the `Release pull request` job again. A
+   rewrite changes the head, so `release:merge --sha` stops on it. Editing the
+   notes does not change the version. When the version is wrong too, do not edit
+   `package.json` or the manifest by hand: merge a pull request that sets
+   `release-as` for every package in `release-please-config.json`, let
+   release-please write the release pull request again, and remove `release-as`
+   after the release.
 4. For the first automated release of a package, create the trusted publisher
    now
    ([First automated release of a package](#first-automated-release-of-a-package)).

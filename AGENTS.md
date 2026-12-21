@@ -3,14 +3,14 @@
 This monorepo publishes three npm packages and keeps a copy of the boilerplate
 application:
 
-| Folder                             | Content                                                                           |
-| ---------------------------------- | --------------------------------------------------------------------------------- |
-| `packages/solid-tooling`           | `@evertondgn/solid-tooling`: presets, lint rules, tasks and test setup            |
-| `packages/solid-runtime`           | `@evertondgn/solid-runtime`: runtime helpers, published as TypeScript source      |
-| `packages/vite-plugin-solid-icons` | `@evertondgn/vite-plugin-solid-icons`: the Vite plugin of the icons               |
-| `apps/boilerplate`                 | The boilerplate application, with its own [AGENTS.md](apps/boilerplate/AGENTS.md) |
-| `fixtures/apps`                    | Minimal applications for the installed application scenarios                      |
-| `tooling/release`                  | The merge command, the wait in the publish job and the release lockfile check     |
+| Folder                             | Content                                                                                         |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `packages/solid-tooling`           | `@evertondgn/solid-tooling`: presets, lint rules, tasks and test setup                          |
+| `packages/solid-runtime`           | `@evertondgn/solid-runtime`: runtime helpers, published as TypeScript source                    |
+| `packages/vite-plugin-solid-icons` | `@evertondgn/vite-plugin-solid-icons`: the Vite plugin of the icons                             |
+| `apps/boilerplate`                 | The boilerplate application, with its own [AGENTS.md](apps/boilerplate/AGENTS.md)               |
+| `fixtures/apps`                    | Minimal applications for the installed application scenarios                                    |
+| `tooling/release`                  | The merge command, the wait in the publish job, the update check and the release lockfile check |
 
 Read [Contributing](CONTRIBUTING.md), [Development](docs/development.md) and
 [Releasing](docs/releasing.md) before changing a package. The rules below are

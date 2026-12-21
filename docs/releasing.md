@@ -298,10 +298,14 @@ into the branch, never rebase it, and wait for `CI required` again.
    request body, which becomes the GitHub Release notes. Push from your account
    with the commands of
    [When the release pull request has a conflict](#when-the-release-pull-request-has-a-conflict),
-   right before merging: release-please writes the pull request again, and
-   discards the edit, when a new merge changes the release it computes. Editing
-   the notes does not change the version. When the version is wrong too, do not
-   edit `package.json` or the manifest by hand: merge a pull request that sets
+   right before merging. release-please keeps the pull request only while its
+   body equals the notes it generates, so its next run writes the pull request
+   again and discards the edit, even when the release does not change. Wait for
+   the `Release` runs of `main` to finish before the edit, and until the merge
+   do not merge into `main` or run the `Release pull request` job again. A
+   rewrite changes the head, so `release:merge --sha` stops on it. Editing the
+   notes does not change the version. When the version is wrong too, do not edit
+   `package.json` or the manifest by hand: merge a pull request that sets
    `release-as` for every package in `release-please-config.json`, let
    release-please write the release pull request again, and remove `release-as`
    after the release.
@@ -581,8 +585,10 @@ packages are published, so the release stays in part off npm until
 A pull request merged after release-please opened the release pull request can
 touch the lines it changes. In the package `package.json`, the `description`
 sits next to the `version`, so a new description is enough. release-please
-rewrites the release pull request only when the release it computes changes, so
-the conflict stays: the `Release pull request` job logs that the pull request
+rewrites the release pull request only when the notes it generates differ from
+the body of the pull request
+([source](https://github.com/googleapis/release-please/blob/v17.13.1/src/manifest.ts#L1118-L1130)),
+so the conflict stays: the `Release pull request` job logs that the pull request
 "remained the same".
 
 Merge `main` into the release branch, keeping the version and changelog of the
@@ -639,8 +645,9 @@ its log says `There are untagged, merged release PRs outstanding - aborting`, a
 merged release pull request still has the `autorelease: pending` label, so
 release-please waits for its tags. If the tags and GitHub Releases of that pull
 request exist, swap the label for `autorelease: tagged` and run the job again.
-The message "remained the same" is another case: the release did not change, so
-the pull request was left as it was.
+The message "remained the same" is another case: the notes that release-please
+generated equal the body of the pull request, so the pull request was left as it
+was.
 
 ## When the release lockfile workflow fails
 

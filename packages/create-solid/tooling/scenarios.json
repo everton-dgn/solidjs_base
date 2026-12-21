@@ -39,6 +39,7 @@
     "tasks": [
       "check:ci",
       "test",
+      "test:affected",
       "build",
       "typecheck:node",
       "dead-code",

@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.12.0](https://github.com/everton-dgn/solidjs_base/compare/vite-plugin-solid-icons@0.11.0...vite-plugin-solid-icons@0.12.0) (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* **icons:** @evertondgn/vite-plugin-solid-icons takes @solidjs/web 2.0.5 as its exact peer, up from 2.0.3. Update solid-js, @solidjs/web and, when the application declares it, @solidjs/diagnostics to 2.0.5 together, and set the overrides of @solidjs/signals to 2.0.5 and of @solidjs/compiler to 2.0.4.
+* **icons:** @evertondgn/vite-plugin-solid-icons takes vite-plus 1.11.1 as its exact peer, up from 1.7.0. Update vite-plus and the vite alias of the application with vp migrate.
+* **icons:** @evertondgn/vite-plugin-solid-icons declares Node 26.15.1 or later in engines.node, up from 26.13.1. Run the build of the application on Node 26.15.1 or a later 26.x version. A package manager that checks engines warns about, or refuses, an older Node.
+* **icons:** the build stops on an SVG file with an element or text before &lt;svg&gt;, where 0.11.0 dropped that part. Remove it from the file.
+
+### Bug Fixes
+
+* **icons:** find the root of an SVG after a lowercase doctype ([0a35f6f](https://github.com/everton-dgn/solidjs_base/commit/0a35f6ff224be23383402d113ee0225509971d70))
+* **icons:** find the root of an SVG after a prolog that mentions &lt;svg&gt; ([fb54137](https://github.com/everton-dgn/solidjs_base/commit/fb54137cc89afa60589f0c6ba22e5567f57438f3))
+* **icons:** refuse an SVG file with content before its root ([6e7ae0b](https://github.com/everton-dgn/solidjs_base/commit/6e7ae0bbd844f03e1b4c4b45b24cdc1e536bdf13))
+* **icons:** require Node 26.15.1 ([c03f5d1](https://github.com/everton-dgn/solidjs_base/commit/c03f5d10128348a19b33e8b0318f605c973dcf03))
+* **icons:** require Solid 2.0.5 ([4235725](https://github.com/everton-dgn/solidjs_base/commit/423572523683f9ae476bc79371390cfe0956b2ac))
+* **icons:** require Vite+ 1.11.1 ([9bbf305](https://github.com/everton-dgn/solidjs_base/commit/9bbf305291273924ff6e04a879aa9ba3adb78c4b))
+* **icons:** update magic-string to 1.5.1 and @iconify/utils to 3.1.8 ([75fa4bf](https://github.com/everton-dgn/solidjs_base/commit/75fa4bf3466d85ad5ea1c098cec8a81155a29181))
+
 ## [0.11.0](https://github.com/everton-dgn/solidjs_base/compare/vite-plugin-solid-icons@0.10.0...vite-plugin-solid-icons@0.11.0) (2026-11-28)
 
 

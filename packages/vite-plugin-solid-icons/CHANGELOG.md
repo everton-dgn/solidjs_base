@@ -8,6 +8,7 @@
 * **icons:** @evertondgn/vite-plugin-solid-icons takes @solidjs/web 2.0.5 as its exact peer, up from 2.0.3. Update solid-js, @solidjs/web and, when the application declares it, @solidjs/diagnostics to 2.0.5 together, and set the overrides of @solidjs/signals to 2.0.5 and of @solidjs/compiler to 2.0.4.
 * **icons:** @evertondgn/vite-plugin-solid-icons takes vite-plus 1.11.1 as its exact peer, up from 1.7.0. Update vite-plus and the vite alias of the application with vp migrate.
 * **icons:** @evertondgn/vite-plugin-solid-icons declares Node 26.15.1 or later in engines.node, up from 26.13.1. Run the build of the application on Node 26.15.1 or a later 26.x version. A package manager that checks engines warns about, or refuses, an older Node.
+* **icons:** the build stops on an SVG file with an element or text before &lt;svg&gt;, where 0.11.0 dropped that part. Remove it from the file.
 
 ### Bug Fixes
 

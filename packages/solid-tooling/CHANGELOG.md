@@ -5,48 +5,43 @@
 
 ### ⚠ BREAKING CHANGES
 
-* **tooling:** @evertondgn/solid-tooling takes @inlang/paraglide-js 3.5.1 as its exact optional peer, up from 3.2.2. An application with translations updates @inlang/paraglide-js to 3.5.1 and @inlang/plugin-message-format to 4.6.4 together.
-* **tooling:** @evertondgn/solid-tooling takes vite-plus 1.11.1 as its exact peer, up from 1.7.0. Run vp migrate in the application to update vite-plus, the vite alias and Vitest, and set the tsrs entry to 7.1.0-rc.5 where the application pins it. Oxfmt 0.83 formats negated conditions and test blocks differently, so run vp check --fix once.
+* **tooling:** @evertondgn/solid-tooling takes @inlang/paraglide-js 3.5.1 as its exact optional peer, up from 3.2.2. An application with translations updates @inlang/paraglide-js to 3.5.1 and @inlang/plugin-message-format to 4.6.4 together. From Paraglide 3.3, the catch-all path of localizeUrl and deLocalizeUrl applies trailingSlash.
+* **tooling:** @evertondgn/solid-tooling takes vite-plus 1.11.1 as its exact peer, up from 1.7.0. Run vp migrate in the application to update vite-plus, the vite alias and Vitest. Oxfmt 0.83 formats negated conditions differently, and Oxlint 1.98 reports more test blocks without a blank line around them, so run vp check --fix once.
 * **tooling:** @evertondgn/solid-tooling declares Node 26.15.1 or later in engines.node, up from 26.13.1. Run the application, its scripts and its CI on Node 26.15.1 or a later 26.x version. A package manager that checks engines warns about, or refuses, an older Node.
+* **tooling:** @evertondgn/solid-tooling installs @evertondgn/vite-plugin-solid-icons 0.12.0, which takes @solidjs/web 2.0.5 as its exact peer. Update Solid as the notes of @evertondgn/solid-runtime 0.12.0 describe.
+* **tooling:** @evertondgn/solid-tooling installs @playwright/test and playwright 1.66.1, up from 1.65.1, and valibot 1.6.0, up from 1.5.0. An application that declares any of them updates it to the same version: the Playwright config of the tooling and the tests of the application have to load the same @playwright/test, and with two copies `playwright test` stops with "Requiring @playwright/test second time". Then install the matching Chromium with `vp run playwright install chromium`.
+* **tooling:** Nitro 3.0.261211-rc counts a route that throws during the prerender as a failure, and the tooling stops the build on it wherever it prerenders, as with `output: 'static'`. Fix such a route before updating.
+* **tooling:** with `output: 'static'`, the node test project no longer answers a page request with the locale redirect of a server, which a static output does not have, so a test that expects that 307 requests the path with the locale. The type of `seo` there accepts `sitemap` and `markdown` only with `static: true`, as the build already required.
 
 ### Features
 
-* **tooling:** add update-base to move an application to a release ([9fe829a](https://github.com/everton-dgn/solidjs_base/commit/9fe829a36e7d76e220d4aac8f0a7dfbbeab593d3))
+* **tooling:** add update-base to move an application to a release. An application on 0.11.0 or earlier does not have the command yet, so it updates to 0.12.0 once by hand, as [Update the packages by hand](https://github.com/everton-dgn/solidjs_base/blob/main/docs/manual-update.md) describes ([9fe829a](https://github.com/everton-dgn/solidjs_base/commit/9fe829a36e7d76e220d4aac8f0a7dfbbeab593d3))
 
 
 ### Bug Fixes
 
-* **tooling:** edit only the versions that update-base read ([587b876](https://github.com/everton-dgn/solidjs_base/commit/587b876a7bfe9ddc8a1fb0203f12fd328c98fe11))
 * **tooling:** find the commitlint parser in an installation without hoisting ([ddf6510](https://github.com/everton-dgn/solidjs_base/commit/ddf6510964f15cd0e7cf0ed6d350d7023c2c886d))
-* **tooling:** find the package of a build folder with its own package.json ([bda02f9](https://github.com/everton-dgn/solidjs_base/commit/bda02f9635444e71a656fb91a08b902d9544f5f4))
 * **tooling:** follow the static output in the node tests and in the seo types ([be7b7d3](https://github.com/everton-dgn/solidjs_base/commit/be7b7d3add6314b7d20442a7680521a56920d5ec))
-* **tooling:** give Knip and Stylelint the literal path of a folder with glob characters ([ccc4412](https://github.com/everton-dgn/solidjs_base/commit/ccc4412a310d73b661b82a0293e3141154b096db))
-* **tooling:** give the node test project the Node build of a package that publishes JSX ([cd2e417](https://github.com/everton-dgn/solidjs_base/commit/cd2e417c90c3d8fec8cbdcf5dfa41bc89993a547))
-* **tooling:** keep a dependency equal to its override in update-base ([e4ac9b3](https://github.com/everton-dgn/solidjs_base/commit/e4ac9b333de1d6e50cce46ed9d3beb8ea8b0c340))
+* **tooling:** give Knip and Stylelint the literal path of a folder with glob characters, such as app (web), also when the CSS check runs inside it ([ccc4412](https://github.com/everton-dgn/solidjs_base/commit/ccc4412a310d73b661b82a0293e3141154b096db))
+* **tooling:** give the node test project the Node build of a package that publishes JSX, which Vite 8.4 resolves to its source through the solid condition of the tsconfig ([cd2e417](https://github.com/everton-dgn/solidjs_base/commit/cd2e417c90c3d8fec8cbdcf5dfa41bc89993a547))
 * **tooling:** keep the doctor report when a package is damaged and check every icon import ([218e522](https://github.com/everton-dgn/solidjs_base/commit/218e5228153aaa94b145e798aa672bbe17c5e625))
-* **tooling:** keep the other conditions of the tsconfig in the node test project ([e326bd1](https://github.com/everton-dgn/solidjs_base/commit/e326bd1ad2cc73ae7b1008aada815bab5c0f951f))
 * **tooling:** leave the production tests out of the load project ([10b76fd](https://github.com/everton-dgn/solidjs_base/commit/10b76fde46fa0c5a70dad428016500f429288b7f))
 * **tooling:** name defineSolidApp and the missing requirement in every configuration error ([ab6993e](https://github.com/everton-dgn/solidjs_base/commit/ab6993e3825d5aa7f2d7814ecdc4e420e2961011))
 * **tooling:** name the extension of an e2e test in the lint message ([85fd123](https://github.com/everton-dgn/solidjs_base/commit/85fd123022619b91a458ece613fdc6ae31d56aff))
 * **tooling:** read every module extension and the pnpm overrides in doctor ([f6a2df7](https://github.com/everton-dgn/solidjs_base/commit/f6a2df76f3e4fd9478eb3fb3d3f503177bd84929))
 * **tooling:** read the npm and pnpm installation files in the doctor and the task cache ([ada1a57](https://github.com/everton-dgn/solidjs_base/commit/ada1a574b9f2a736d833976ee73922f8cb5f4ec3))
-* **tooling:** read the theme when the CSS check runs in a folder with glob characters ([fc5e580](https://github.com/everton-dgn/solidjs_base/commit/fc5e5801f992ddf7cb54f4f6302d5ec1edfaf077))
 * **tooling:** refuse a message catalog that is not UTF-8 ([610a0dc](https://github.com/everton-dgn/solidjs_base/commit/610a0dca889e16e1047632615007058185c6ee5a))
 * **tooling:** refuse an end-to-end test in a .tsx file, which Playwright does not collect ([1c7e18d](https://github.com/everton-dgn/solidjs_base/commit/1c7e18dbd10ade5996c50cd45f5ca372d4cc8348))
 * **tooling:** reload a font file that was removed and created again ([9e90525](https://github.com/everton-dgn/solidjs_base/commit/9e905256413afcbbdc0746c434d5c0180a949e93))
 * **tooling:** require Node 26.15.1 ([00d2b7c](https://github.com/everton-dgn/solidjs_base/commit/00d2b7cd0848706884500309417c2c4dae80335b))
 * **tooling:** require Paraglide 3.5.1 and use the Inlang SDK 4.3.2 ([86cf01a](https://github.com/everton-dgn/solidjs_base/commit/86cf01a098bc8914d6b26f286aa7e14dd6f7b998))
 * **tooling:** require Vite+ 1.11.1 ([9bc8995](https://github.com/everton-dgn/solidjs_base/commit/9bc899585ac75dd977fa17d302cfeb4b6bc8dbc5))
-* **tooling:** resolve a solid package again without the tsconfig in the node test project ([6ff65d4](https://github.com/everton-dgn/solidjs_base/commit/6ff65d424d2795634a40639da76558fa0ed2dd37))
 * **tooling:** run the server log suite alone and read the base URL of Playwright as written ([0a3f655](https://github.com/everton-dgn/solidjs_base/commit/0a3f655fa7dc68f9918a2cbfee037c55882acd49))
 * **tooling:** run typecheck-node again when any tsconfig of the application changes ([590e559](https://github.com/everton-dgn/solidjs_base/commit/590e55971bff603b54218e45d1b8e1f36885f297))
 * **tooling:** serve fonts with a name that the URL encodes and read them again after a failed read ([a3da60d](https://github.com/everton-dgn/solidjs_base/commit/a3da60d67f6bad45af70baf2d142867454b4a08e))
 * **tooling:** start the second server of the publication load suite ([627806b](https://github.com/everton-dgn/solidjs_base/commit/627806b54e6c2d0272d1bedd93f1956e1f47ab7d))
-* **tooling:** stop update-base at a patch of a peer, a local path and an override it cannot read ([3630277](https://github.com/everton-dgn/solidjs_base/commit/3630277c62e67bb444a3b207598e1b3018f551ed))
-* **tooling:** take the build of a linked package in the node test project ([b52e219](https://github.com/everton-dgn/solidjs_base/commit/b52e219d49733b6cd164b6136365f76feccf11e9))
-* **tooling:** update Knip, Stylelint, commitlint, Lefthook and Playwright ([0db0411](https://github.com/everton-dgn/solidjs_base/commit/0db0411f0d0c14b039a7d8101a93921170b3cea3))
-* **tooling:** update Nitro to 3.0.261211-rc ([9826e1c](https://github.com/everton-dgn/solidjs_base/commit/9826e1c40f1104d90d69968d34e6bc4274ffc07a))
-* **tooling:** update pnpm overrides without quotes, tags and a package in two sections ([ff363e8](https://github.com/everton-dgn/solidjs_base/commit/ff363e8ebabffef7fa1989fdaf4572d002ae9f5b))
+* **tooling:** update Knip to 6.56.2, Stylelint to 18.2.0, commitlint to 21.3.0, Lefthook to 2.3.3 and Playwright to 1.66.1 ([0db0411](https://github.com/everton-dgn/solidjs_base/commit/0db0411f0d0c14b039a7d8101a93921170b3cea3))
+* **tooling:** update Nitro to 3.0.261211-rc: a HEAD request to a path without a GET route and a method that a route does not accept get 405, readBody refuses multipart/form-data with 415, a path with a raw backslash or dot segments gets 400 on Node, static assets get ETag, Vary and Range, and the static server sends .md files as text/markdown ([9826e1c](https://github.com/everton-dgn/solidjs_base/commit/9826e1c40f1104d90d69968d34e6bc4274ffc07a))
 
 ## [0.11.0](https://github.com/everton-dgn/solidjs_base/compare/solid-tooling@0.10.0...solid-tooling@0.11.0) (2026-11-28)
 

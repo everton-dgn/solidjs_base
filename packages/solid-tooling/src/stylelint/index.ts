@@ -91,9 +91,10 @@ const TOKEN_PROPERTIES: TokenProperty[] = [
 ]
 
 // WHY: Stylelint looks for these files from the working directory, and no escape
-// of a folder such as "app (web)" works when the command runs inside it. That
-// folder passes the list of files, which is what the search would return. The
-// option is internal to Stylelint, whose version this package pins.
+// of a folder such as "app (web)" works when the command runs inside it
+// (stylelint/stylelint#9724). That folder passes the list of files, which is what
+// the search would return. The option is internal to Stylelint, whose version
+// this package pins.
 async function referenceFiles(root: string): Promise<ReferenceFiles> {
   if (escapeGlob(root) !== root) {
     const files: string[] = []

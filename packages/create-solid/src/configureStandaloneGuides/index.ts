@@ -56,7 +56,7 @@ export function configureStandaloneGuides({
     change('README.md', [
       {
         pattern:
-          / In `vp run dev`,\s+the\s+first\s+server\s+HTML[\s\S]*?#styles-on-the-first-load-in-development\)\)\./u,
+          /\s+In\s+`vp\s+run\s+dev`,\s+the\s+first\s+server\s+HTML[\s\S]*?#styles-on-the-first-load-in-development\)\)\./u,
         replacement: ''
       }
     ])

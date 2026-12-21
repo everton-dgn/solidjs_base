@@ -3,6 +3,7 @@ export const SOURCE_PACKAGE = '@scope/source'
 export const TASKS = [
   'agents',
   'doctor',
+  'update-base',
   'knip',
   'tsrs',
   'playwright',

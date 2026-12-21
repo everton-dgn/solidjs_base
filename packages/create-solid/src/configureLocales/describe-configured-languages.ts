@@ -18,6 +18,18 @@ const groups: readonly ProfileRuleGroup[] = [
   {
     files: ['docs/architecture.md'],
     modes: ['server'],
+    hasI18n: true,
+    rules: [
+      [
+        /the home page answers on `\/pt`,\n`\/en` and `\/es`,/u,
+        'the home page answers on\n`/{locale}`,'
+      ]
+    ]
+  },
+  {
+    files: ['docs/architecture.md'],
+    modes: ['server'],
+    hasI18n: false,
     rules: [
       [
         /the home page answers on `\/pt`,\n`\/en` and `\/es`,/u,
@@ -161,6 +173,7 @@ function pathRules(prefix: string): ProfileRuleGroup[] {
     {
       files: ['README.md'],
       modes: ['static'],
+      hasI18n: true,
       rules: [[/\/(?:pt|en|es)(?=\/)/gu, prefix]]
     },
     {

@@ -23,8 +23,9 @@ const ANIMATION_CSS = '@keyframes fade_in {\n  to {\n    opacity: 1;\n  }\n}\n'
 const COMPONENT = 'src/components/atoms/Card/styles.module.css'
 const exec = promisify(execFile)
 
+const patternsSchema = v.array(v.string())
 const summarySchema = v.object({
-  referenceFiles: v.array(v.string()),
+  referenceFiles: v.optional(patternsSchema),
   plugins: v.array(v.string()),
   report: v.string(),
   hasErrors: v.boolean()
@@ -140,6 +141,33 @@ it('fails on a file name alone', async context => {
     /^src\/components\/atoms\/Card\/card\.module\.css:1 error project\/css-filename: /u
   )
   assert.equal(summary.report.split('\n').filter(Boolean).length, 1)
+})
+
+it('reports the name of a file when Stylelint has none to check', async context => {
+  const root = await createAppFixture({
+    context,
+    files: { 'src/components/atoms/Card/.hidden.css': '' }
+  })
+  const summary = await check({ root })
+  assert.equal(summary.hasErrors, true)
+  assert.match(summary.report, /\.hidden\.css:1 error project\/css-filename: /u)
+})
+
+it('reads the theme of an application in a folder with glob characters', async context => {
+  const parent = await createAppFixture({
+    context,
+    files: {
+      [`app (web)/${TOKENS}`]:
+        ':root {\n  --color-primary: oklch(0.6 0.2 25);\n}\n',
+      [`app (web)/${COMPONENT}`]: '.card {\n  color: var(--color-primary);\n}\n'
+    }
+  })
+  // WHY: the command runs in the real path of the folder, and on macOS the
+  // temporary folder is a link, which would hide a wrong escape.
+  const root = path.join(await realpath(parent), 'app (web)')
+  const summary = await check({ root })
+  assert.equal(summary.report, '')
+  assert.equal(summary.hasErrors, false)
 })
 
 it('resolves a relative root from the working directory', async context => {

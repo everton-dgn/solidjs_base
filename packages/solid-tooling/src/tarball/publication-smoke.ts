@@ -6,6 +6,7 @@ import path from 'node:path'
 import * as v from 'valibot'
 
 type Build = { app: string; ids: string[]; clientIds: string[] }
+type Converter = { url: string; llms: boolean }
 type Smoke = { app: string; scenario: string; origin: string }
 const FeaturesSchema = v.object({
   markdown: v.boolean(),
@@ -15,10 +16,64 @@ const FeaturesSchema = v.object({
 })
 const REQUEST_TIMEOUT = 5000
 const HTTP_OK = 200
+const HTTP_NOT_FOUND = 404
+// The value of LLMS_DESCRIBEDBY_LINK in the runtime, which the tooling does not
+// depend on.
+const LLMS_DESCRIBEDBY_LINK = '</llms.txt>; rel="describedby"'
+const LINK_PARAM =
+  /;\s*(?<name>[^\s;=]+)\s*(?:=\s*(?:"(?<quoted>[^"]*)"|(?<bare>[^\s;]*)))?/gu
+
+// The relations of a Link value, from its first rel parameter. The parameters
+// are read in order, so a "; rel=" inside a quoted value does not count.
+function relationsOf(value: string): string[] {
+  const parameters = value.replace(/^\s*<[^>]*>/u, '')
+  const rel = [...parameters.matchAll(LINK_PARAM)].find(
+    ({ groups }) => groups?.name?.toLowerCase() === 'rel'
+  )?.groups
+  return (rel?.quoted ?? rel?.bare ?? '').toLowerCase().split(/\s+/u)
+}
+
+// The values of the Link header with the describedby relation, in any
+// spelling, among the preloads that Solid writes there.
+function describedBy(link: string | null): string[] {
+  return (link ?? '')
+    .split(/,\s*(?=<)/u)
+    .filter(value => relationsOf(value).includes('describedby'))
+}
+
+function assertNoPublication(response: Response): void {
+  assert.doesNotMatch(
+    response.headers.get('content-type') ?? '',
+    /text\/(?:plain|markdown)/u
+  )
+  // The 404 page keeps the preload values that Solid writes in Link.
+  assert.deepEqual(describedBy(response.headers.get('link')), [])
+}
 
 function readFeatures(app: string): v.InferOutput<typeof FeaturesSchema> {
   const file = path.join(app, 'scenario-publication.json')
   return v.parse(FeaturesSchema, JSON.parse(readFileSync(file, 'utf8')))
+}
+
+async function smokeConverter({ url, llms }: Converter): Promise<void> {
+  // The page is dynamic in every profile, so a request answers it.
+  for (const method of ['GET', 'HEAD']) {
+    const converted = await fetch(url, {
+      method,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT)
+    })
+    assert.equal(converted.status, HTTP_OK)
+    assert.equal(
+      converted.headers.get('content-type'),
+      'text/markdown; charset=utf-8'
+    )
+    assert.deepEqual(
+      describedBy(converted.headers.get('link')),
+      llms ? [LLMS_DESCRIBEDBY_LINK] : []
+    )
+    const convertedBody = await converted.text()
+    assert.equal(convertedBody.trim(), method === 'GET' ? 'a b' : '')
+  }
 }
 
 export function assertPublicationBuild({ app, ids, clientIds }: Build): void {
@@ -89,13 +144,13 @@ export async function smokePublication({
   if (scenario === 'client-only') return
   const features = readFeatures(app)
   const prefix = scenario === 'ssr-i18n' ? '/fr' : ''
+  // The ssr-i18n fixture has no router and renders its page for every path.
+  const missingStatus = scenario === 'ssr-plain' ? HTTP_NOT_FOUND : HTTP_OK
   if (features.markdown) {
-    const converted = await fetch(`${origin}${prefix}/converter.md`, {
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT)
+    await smokeConverter({
+      url: `${origin}${prefix}/converter.md`,
+      llms: features.llms
     })
-    assert.equal(converted.status, HTTP_OK)
-    const convertedBody = await converted.text()
-    assert.equal(convertedBody.trim(), 'a b')
   }
   for (const method of ['GET', 'HEAD']) {
     for (const page of ['/index.md', '/about.md']) {
@@ -103,24 +158,23 @@ export async function smokePublication({
         method,
         signal: AbortSignal.timeout(REQUEST_TIMEOUT)
       })
-      assert.equal(response.status, HTTP_OK)
+      assert.equal(response.status, features.markdown ? HTTP_OK : missingStatus)
       const text = await response.text()
       if (features.markdown) {
-        // The local preview serves static .md files as binary; dynamic responses carry their MIME type.
         assert.equal(
           response.headers.get('content-type'),
-          features.static
-            ? 'application/octet-stream'
-            : 'text/markdown; charset=utf-8'
+          'text/markdown; charset=utf-8'
         )
         assert.equal(text.includes('Scenario application'), method === 'GET')
         assert.equal(text.includes('<html'), false)
       } else {
         assert.match(response.headers.get('content-type') ?? '', /text\/html/u)
       }
-      assert.equal(
-        response.headers.get('link')?.includes('describedby') ?? false,
+      const announcesIndex =
         features.llms && features.markdown && !features.static
+      assert.deepEqual(
+        describedBy(response.headers.get('link')),
+        announcesIndex ? [LLMS_DESCRIBEDBY_LINK] : []
       )
     }
     const response = await fetch(`${origin}/llms.txt`, {
@@ -141,8 +195,9 @@ export async function smokePublication({
         assert.equal(text.includes('/llms-full.txt'), features.full)
       }
     } else {
-      assert.doesNotMatch(text, /^# Scenario application\n/u)
-      assert.equal(response.headers.has('link'), false)
+      assert.equal(response.status, missingStatus)
+      assertNoPublication(response)
+      assert.doesNotMatch(text, /^# /u)
     }
     const full = await fetch(`${origin}/llms-full.txt`, {
       method,
@@ -154,10 +209,8 @@ export async function smokePublication({
       if (method === 'HEAD') assert.equal(body, '')
       else assert.ok(body.includes('Scenario application'))
     } else {
-      assert.doesNotMatch(
-        full.headers.get('content-type') ?? '',
-        /text\/(?:plain|markdown)/u
-      )
+      assert.equal(full.status, missingStatus)
+      assertNoPublication(full)
     }
   }
 }

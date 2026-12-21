@@ -28,9 +28,18 @@ export default defineConfig({ fmt, lint })
 
 ## Formatter
 
-`fmt` sets 80 columns, single quotes, no semicolons, no trailing commas, wrapped
-prose in Markdown and sorted imports. It ignores `public/`, `src/assets/`,
-generated route types, SVG and lock files.
+`fmt` sets 80 columns, single quotes, no semicolons, no trailing commas, no
+parentheses around a single arrow function parameter, wrapped prose in Markdown
+and sorted imports. It keeps the key order of `package.json` and does not format
+code embedded in other languages.
+
+It ignores:
+
+- `public/`, `src/assets/` and SVG files;
+- the generated types of the routes (`src/@types/routes.d.ts`) and of the icons
+  (`src/icon-collections.d.ts`);
+- `*.lock` and `pnpm-workspace.yaml`, which the package managers rewrite;
+- `AGENTS.md`, `.agents/` and `.claude/`.
 
 ## TypeScript base
 

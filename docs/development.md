@@ -72,20 +72,22 @@ alias and `vitest` in the catalog. The rest goes by hand:
   `vite-plus`: `vp migrate` does not touch it, and the tarball scenarios fail
   when it diverges ([ADR 0039](ADRs/0039-tsrs-type-checker.md));
 - the exact `vite-plus` peers of the tooling and of the icons plugin;
-- `vite-plus` and the `vite` alias of the four fixtures, outside the workspace.
+- `vite-plus`, the `vite` alias and the `vitest` override of the four fixtures,
+  outside the workspace.
 
-Then review the rest of its diff. In the update to Vite+ 1.7.0, `vp migrate`
-also proposed three changes that the workspace did not take, because the build,
-the tests, the tarball scenarios and the validation of the copy passed without
-them:
+Then review the rest of its diff. The `.gitignore` with `.vitest/` that it
+writes in the tooling and in the runtime stays: Vitest 5 writes its reports and
+test attachments to that folder. In the updates to Vite+ 1.7.0 and 1.11.1,
+`vp migrate` also proposed changes that the workspace did not take, because the
+build, the tests, the tarball scenarios and the validation of the copy passed
+without them:
 
-- `deps.resolveDepSubpath: true` in the `pack` blocks of the tooling and of the
-  icons plugin, which keeps the subpath resolution of the tsdown versions before
-  0.23, while the packages are built and tested with the current default;
-- a `.gitignore` with `.vitest/` in the tooling and in the runtime; no run of
-  that update wrote the folder;
 - `vite` and `vitest` in the `devDependencies` of the tooling, and `vitest` in
-  those of the copy, which already declares `vite`.
+  those of the copy, which already declares `vite`;
+- in 1.7.0 only, `deps.resolveDepSubpath: true` in the `pack` blocks of the
+  tooling and of the icons plugin, which keeps the subpath resolution of the
+  tsdown versions before 0.23, while the packages are built and tested with the
+  current default.
 
 A later version can need one of them: take it when a check fails without it.
 
@@ -251,9 +253,7 @@ out, so a format problem there shows up only in the Boilerplate app job of CI.
   runs its compiled generator. Catalogs and compiler settings remain in the
   copy; `@inlang/sdk` leaves its manifest, while `valibot` remains used by
   `src/`.
-- `tooling/knip.ts` lists `tooling/css/check.ts` as an entry. Knip reads task
-  commands only from a `run.tasks` block written in `vite.config.ts`, and the
-  tasks now come from the package.
+
 - `tooling/knip.ts` lists `server-only` in `ignoreDependencies`: the original
   resolved it through a test alias to `tooling/testing/server-only.ts`.
 - It also ignores `@inlang/plugin-message-format`, which Inlang loads by the
@@ -324,13 +324,15 @@ of the original at the copied commit.
 The root, application and package READMEs share the themed `.webp` files in
 `docs/assets/readme/`. Their source is `figures.html`, with twenty-eight
 figures. Twenty-six are drawn in HTML and CSS from repository code, measured
-counts and command output; `app-home` and `app-locales` frame real captures of
-the boilerplate app. The lint message in `layers` and the Knip report in
-`dead-code` are real output, taken from a temporary copy of the app with the
-violation added, so the repository keeps no violation. Open it with
-`?figure=<id>&theme=<dark|light>` to see one section, or without parameters to
-see them all. The figures reuse the existing color tokens, sans-serif type and
-SolidJS symbol.
+counts and command output, next to an illustration from `illustrations/`;
+`app-home` and `app-locales` frame real captures of the boilerplate app. An
+illustration carries no text, number or logo, so it stays valid when a count
+changes: all the text of a figure is in `figures.html`. The lint message in
+`layers` and the Knip report in `dead-code` are real output, taken from a
+temporary copy of the app with the violation added, so the repository keeps no
+violation. Open it with `?figure=<id>&theme=<dark|light>` to see one section, or
+without parameters to see them all. The figures reuse the existing color tokens,
+sans-serif type and SolidJS symbol.
 
 Package READMEs load the figures from `raw.githubusercontent.com` on `main`.
 Three consequences follow:
@@ -393,7 +395,9 @@ Update the image, alt text and README together whenever those numbers change.
 Every pull request runs Changes, Consistency and CI required. Consistency checks
 the workspace pins, the no-server guide and the workflow contracts. Generator
 runs its tests and parity checks. Ten Generated app jobs each install and build
-one generated project. The app jobs first build the tooling and icons.
+one generated project. The app jobs first build the tooling and icons. The
+Boilerplate app E2E job runs the cases of the E2E build, then those of the
+production build, then the publication load suite, alone.
 
 | Changed files                                                                     | Additional jobs                                 |
 | --------------------------------------------------------------------------------- | ----------------------------------------------- |
@@ -421,15 +425,15 @@ map in the classifier.
 Open the CI run for the pull request and record each job's start and finish, the
 slowest installed scenario, and the elapsed time until CI required. Record queue
 time separately. Compare Changes, CI required and Merge commit body with their
-five-minute limits, Docs with ten minutes, Packages, Consistency, Generator and
-each scenario with fifteen, and each boilerplate job with twenty. On the first
-release, also time Verify and every installed scenario against fifteen minutes
-and Publish against thirty, including its ten-minute registry wait. Break down
-the slowest job by installation, build and tests. If Packages exceeds its limit,
-split installed tooling fixtures by profile with an assertion on the case count.
-If a generator or app job runs over, isolate its slow step and split independent
-suites while preserving the required-job inventory. Investigate queue time
-separately from runner limits.
+five-minute limits, Docs with ten minutes, Packages, Consistency and each
+scenario with fifteen, each boilerplate job with twenty and Generator with
+twenty-five. On the first release, also time Verify and every installed scenario
+against fifteen minutes and Publish against thirty, including its ten-minute
+registry wait. Break down the slowest job by installation, build and tests. If
+Packages exceeds its limit, split installed tooling fixtures by profile with an
+assertion on the case count. If a generator or app job runs over, isolate its
+slow step and split independent suites while preserving the required-job
+inventory. Investigate queue time separately from runner limits.
 
 Record the run URL and measurements in the first push's pull request. Use
 `gh run view <run-id> --json jobs` for start and completion times. Flag jobs
@@ -531,10 +535,14 @@ client-only fixture uses `createLocalizedNavigate` and `localeTag` while its
 bundle audit keeps rejecting translation modules. It tests unprefixed DOM
 navigation, query, hash, state, history and the single-language `setLocale`
 no-op. Its additional `isolated-language` case sets `language: 'zh-Hant-TW'`.
-The matrix has 14 installed application cases: 3 client-only, 9 SSR plain and 2
-SSR i18n. The runner also registers two version checks and six fast no-server
-checks. The alignment check also resolves and compares every runtime production
-dependency against the workspace catalog and application/tooling pins.
+The matrix has 17 installed application cases: 3 client-only, 11 SSR plain and 3
+SSR i18n. The `isolated-static` cases of the two SSR fixtures build with
+`output: 'static'`, serve `.output/public` as a static host does, and compare
+the inline scripts of each page with `csp-hashes.json`. The runner also
+registers five fast checks. The version checks and the example of the no-server
+guide run in `vp run test:consistency`. The alignment check resolves and
+compares every runtime production dependency against the workspace catalog and
+application/tooling pins.
 
 The locale negative probes use `SCENARIO_MUTATION=locale-provider` or
 `locale-node` with `ssr-plain / isolated$`, and `locale-prefix` with
@@ -745,10 +753,11 @@ integration, patch regressions and end-to-end assertions. Configure publication
 through `seo`; `publication` is removed and `extend` no longer constructs the
 pipeline.
 
-The installed matrix adds four SSR plain profiles under the isolated linker:
-`isolated-markdown-only`, `isolated-llms-only`, `isolated-publication-off` and
-`isolated-dynamic-only`. The all-enabled cases still run with both linkers, with
-and without i18n. See
+The installed matrix adds five SSR plain profiles under the isolated linker:
+`isolated-markdown-only`, `isolated-llms-only`, `isolated-publication-off`,
+`isolated-dynamic-only` and `isolated-dynamic-llms`, the only one whose Markdown
+responses announce `llms.txt` in `Link`. The all-enabled cases still run with
+both linkers, with and without i18n. See
 [Installed application scenarios](#installed-application-scenarios) for the full
 matrix and its separate checks. `SCENARIO_MUTATION=llms-budget` on
 `ssr-plain / isolated$` must fail the build; `llms-link` and `llms-module` on

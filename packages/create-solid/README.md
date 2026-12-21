@@ -1,5 +1,17 @@
 # @evertondgn/create-solid
 
+> [!IMPORTANT]
+> The package is not on npm yet, so the `bunx` commands below work only after
+> its first release. Until then, run it from a clone of the repository:
+>
+> ```sh
+> git clone https://github.com/everton-dgn/solidjs_base.git
+> cd solidjs_base
+> vp install
+> vp run build
+> node packages/create-solid/dist/create-solid.mjs ../my-app
+> ```
+
 Start the questionnaire in your terminal:
 
 ```sh
@@ -58,12 +70,12 @@ controls and controls with visible text. Both features are enabled by default.
 | `--mode client`           | Publish the Vite `dist` directory. Configure an HTML fallback to `index.html` for direct page URLs. JavaScript renders the application.                |
 
 Use `--locales fr,ja --base-locale ja` to choose languages. Tags must be valid
-BCP 47 identifiers. An empty list, duplicates after canonicalization and a base
-outside the list are rejected. The first tag is the default base when you pass a
-list. Server and static apps otherwise use the template's English, Spanish and
-Portuguese catalogs with the questionnaire language as the base. A client app
-defaults to its base language alone. Use static mode for multiple languages on a
-file host.
+BCP 47 identifiers whose language has two or three letters, such as `pt-BR`. An
+empty list, duplicates after canonicalization and a base outside the list are
+rejected. The first tag is the default base when you pass a list. Server and
+static apps otherwise use the template's English, Spanish and Portuguese
+catalogs with the questionnaire language as the base. A client app defaults to
+its base language alone. Use static mode for multiple languages on a file host.
 
 Pass `--no-i18n` to use local message functions. In that profile,
 `--base-locale` selects the language of the messages and the HTML document.

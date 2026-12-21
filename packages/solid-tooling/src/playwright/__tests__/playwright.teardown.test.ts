@@ -61,6 +61,13 @@ test('rejects a log without the preview startup', async context => {
   await assert.rejects(checkServerLog(), /does not show the preview startup/u)
 })
 
+test('rejects the startup of a port that begins with the expected one', async context => {
+  const file = await logFile(context)
+  await writeFile(file, '  ➜  Local:   http://127.0.0.1:43170/\n')
+
+  await assert.rejects(checkServerLog(), /does not show the preview startup/u)
+})
+
 test('rejects the private markers of every suite, colored ones included', async context => {
   const file = await logFile(context)
   for (const marker of [

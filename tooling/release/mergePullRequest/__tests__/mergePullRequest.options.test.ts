@@ -79,6 +79,15 @@ describe('mergePullRequest options', () => {
     )
   })
 
+  it('refuses a duration longer than a timer can wait', () => {
+    assert.throws(() => readOptions(['42', '--timeout', '1e308']), {
+      message: '--timeout takes up to 35791, not "1e308".'
+    })
+    assert.throws(() => readOptions(['42', '--interval', '2147484']), {
+      message: '--interval takes up to 2147483, not "2147484".'
+    })
+  })
+
   it('prints the help', () => {
     assert.deepEqual(readOptions(['--help']), { isHelp: true })
   })

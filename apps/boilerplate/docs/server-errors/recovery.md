@@ -74,9 +74,7 @@ regardless of the hydration. Actions started after the load have to be repeated.
 For a local retry with a query, invalidate the key before `reset()`:
 `revalidate(getData.key); reset()`. Confirm a new call to the backend.
 
-After changing that boundary, run:
-
-Run these checks in the application:
+After changing that boundary, run these checks in the application:
 
 ```bash
 env -u NODE_ENV vp run test:tooling

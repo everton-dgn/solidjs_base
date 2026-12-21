@@ -1,4 +1,5 @@
 import { inspectCi, waitForCi } from './ci.ts'
+import { createSession } from './create-session.ts'
 import {
   describeOpenThreads,
   isReleasePullRequest,
@@ -8,14 +9,13 @@ import {
   shortSha
 } from './decisions.ts'
 import { describePublication, verifyPublication } from './publication.ts'
-import { createSession } from './session.ts'
 import type {
   MergeOutcome,
   MergeRequest,
   PullRequest,
   Session
 } from './types.ts'
-import { updateBranch } from './update.ts'
+import { updateBranch } from './update-branch.ts'
 import { readAgain } from './wait.ts'
 
 type Step = { session: Session; pullRequest: PullRequest }
@@ -26,7 +26,11 @@ type MergedStep = Step & { mergeSha: string; isDryRun: boolean }
 
 type MergeFailure = Extract<MergeOutcome, { isMerged: false }>
 
-type UnconfirmedMerge = Step & { head: string; failure: MergeFailure }
+type MergeStep = Step & { head: string }
+
+type UnconfirmedMerge = MergeStep & { failure: MergeFailure }
+
+type ThreadCheck = { session: Session; number: number }
 
 async function dryRun({
   session,
@@ -104,10 +108,17 @@ async function confirmMerge({
       session,
       read: () => session.github.readPullRequest(number)
     })
-    if (current.state === 'MERGED' && current.mergeSha !== undefined) {
+    const isMerged = current.state === 'MERGED'
+    if (
+      isMerged &&
+      current.mergeSha !== undefined &&
+      current.headSha === head
+    ) {
       return current.mergeSha
     }
-    state = `#${number} is ${current.state.toLowerCase()}.`
+    state = isMerged
+      ? `#${number} is merged at the head ${current.headSha}, not at ${head}.`
+      : `#${number} is ${current.state.toLowerCase()}.`
   } catch (error) {
     state = error instanceof Error ? error.message : String(error)
   }
@@ -119,6 +130,43 @@ async function confirmMerge({
       `  vp run release:merge ${number} --sha ${head}`
     ].join('\n')
   )
+}
+
+async function refuseOpenThreads({
+  session,
+  number
+}: ThreadCheck): Promise<void> {
+  const threads = await readAgain({
+    session,
+    read: () => session.github.listOpenThreads(number)
+  })
+  if (threads.length > 0) {
+    throw new Error(describeOpenThreads({ number, threads }))
+  }
+}
+
+// WHY: GitHub checks only the head of the merge, and the wait for CI is long
+// enough for a review to open a conversation or for the base to change.
+async function checkBeforeMerge({
+  session,
+  pullRequest,
+  head
+}: MergeStep): Promise<void> {
+  const { number, baseBranch } = pullRequest
+  const current = await readAgain({
+    session,
+    read: () => session.github.readPullRequest(number)
+  })
+  const refusal =
+    refusePullRequest(current) ??
+    refuseHead({ pullRequest: current, expectedSha: head, isDryRun: false })
+  if (refusal) throw new Error(refusal)
+  if (current.baseBranch !== baseBranch) {
+    throw new Error(
+      `The base of #${number} changed from ${baseBranch} to ${current.baseBranch} during the wait for CI required. Review it and run the command again.`
+    )
+  }
+  await refuseOpenThreads({ session, number })
 }
 
 export async function mergePullRequest(request: MergeRequest): Promise<void> {
@@ -142,10 +190,7 @@ export async function mergePullRequest(request: MergeRequest): Promise<void> {
   const { title, headOwner, headBranch, headSha, baseBranch } = pullRequest
   log(`#${number} ${title}`)
   log(`Head: ${headOwner}:${headBranch} at ${headSha}.`)
-  const threads = await session.github.listOpenThreads(number)
-  if (threads.length > 0) {
-    throw new Error(describeOpenThreads({ number, threads }))
-  }
+  await refuseOpenThreads({ session, number })
   log('No unresolved review conversation.')
   const comparison = await session.github.compare({
     base: baseBranch,
@@ -170,6 +215,7 @@ export async function mergePullRequest(request: MergeRequest): Promise<void> {
   const canApprove =
     isReleasePullRequest(pullRequest) && expectedSha === headSha
   await waitForCi({ session, head, canApprove })
+  await checkBeforeMerge({ session, pullRequest, head })
   const outcome = await session.github.merge({
     number,
     sha: head,

@@ -1,5 +1,6 @@
 import { composeMiddleware, getRequestEvent } from '@solidjs/web'
 
+import { HTTP_INTERNAL_SERVER_ERROR } from '#solid-runtime/http/constants.ts'
 import { isControlResponse } from '#solid-runtime/infra/server/isControlResponse/index.ts'
 import { logServerFailure } from '#solid-runtime/infra/server/logServerFailure/index.ts'
 import {
@@ -11,8 +12,6 @@ import { isHtmlResponse } from '../helpers/isHtmlResponse/index.ts'
 import { isPageRequest } from '../requestClassification/index.ts'
 import { requestNonce } from '../securityHeaders/index.ts'
 import type { Middleware } from '../types.ts'
-
-const HTTP_INTERNAL_SERVER_ERROR = 500
 
 type ContainmentOptions = {
   chain: Middleware[]

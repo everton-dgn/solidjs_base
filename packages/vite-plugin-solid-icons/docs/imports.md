@@ -52,8 +52,13 @@ Each icon is a component that takes the props of an `<svg>` element. The props
 are spread after the attributes of the icon, so `width`, `class` or `aria-label`
 replace them. Icons render at 1.2 times the font size of their text, with
 `width` and `height` in `em`, unless your SVG file already sets its own `width`
-and `height`. Each icon is its own module, marked without side effects, so the
-build keeps only the icons you import.
+and `height`. An icon of an installed collection keeps its proportions, but an
+SVG file wider than tall without a size of its own, such as a logo, gets a
+square size. In `customizeIcon`, set only `height` to take the width from the
+`viewBox`, or set `width` and `height` to `'unset'` to leave both to CSS; the
+`width` and `height` of the SVG file stay as written. Each icon is its own
+module, marked without side effects, so the build keeps only the icons you
+import.
 
 ## The SVG as text
 

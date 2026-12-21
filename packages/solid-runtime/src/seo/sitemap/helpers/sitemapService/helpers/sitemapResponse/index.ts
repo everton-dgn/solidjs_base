@@ -4,7 +4,7 @@ import {
 } from '#solid-runtime/http/constants.ts'
 import { locales } from '#solid-runtime/i18n/locale/index.ts'
 import { logServerFailure } from '#solid-runtime/infra/server/logServerFailure/index.ts'
-import { SITE_CACHE_CONTROL } from '#solid-runtime/seo/sitemap/cache.ts'
+import { siteCacheControl } from '#solid-runtime/seo/siteCacheControl/index.ts'
 import { SITEMAP_URL_LIMIT } from '#solid-runtime/seo/sitemap/constants.ts'
 import type { SitemapEntry } from '#solid-runtime/seo/sitemap/source-types.ts'
 
@@ -38,7 +38,7 @@ function xmlResponse({
   return new Response(method === 'HEAD' ? null : body, {
     headers: {
       'content-type': 'application/xml; charset=utf-8',
-      'cache-control': cacheControl ?? SITE_CACHE_CONTROL,
+      'cache-control': cacheControl ?? siteCacheControl(),
       'content-length': String(body.byteLength)
     }
   })

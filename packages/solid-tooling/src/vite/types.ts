@@ -2,6 +2,7 @@ import type { NitroConfig, NitroModuleInput, PublicAssetDir } from 'nitro/types'
 import type { PluginOption, UserConfig } from 'vite-plus'
 
 import type { FontFamily } from '../fonts/types.ts'
+import type { MarkdownOptions } from '../publication/options.ts'
 import type { SeoOptions } from '../seo-module.ts'
 import type { SolidTestSettings } from '../vitest/types.ts'
 
@@ -19,6 +20,12 @@ type WorkspaceOptions = { dependsOn: string[]; inputs: string[] }
 type StaticAssetDir = PublicAssetDir & { baseURL: string }
 
 type RouteRule = NonNullable<NitroConfig['routeRules']>[string]
+
+// What a build without a server can publish as files.
+type StaticSeoOptions = Omit<SeoOptions, 'sitemap' | 'markdown'> & {
+  sitemap?: false | { static: true }
+  markdown?: false | (MarkdownOptions & { static: true })
+}
 
 type SharedOptions = {
   diagnostics?: boolean
@@ -54,11 +61,15 @@ export type ServerAppOptions = SharedOptions & {
   publicAssets?: StaticAssetDir[]
   staticPaths?: string[]
   routeRules?: Record<string, RouteRule>
-  seo?: SeoOptions | false
 } & (
-    | { output?: 'vercel'; securityHeaders: StaticSecurityHeaders }
+    | {
+        output?: 'vercel'
+        securityHeaders: StaticSecurityHeaders
+        seo?: SeoOptions | false
+      }
     | {
         output: 'static'
+        seo?: StaticSeoOptions | false
         securityHeaders?: never
         staticPaths?: never
         routeRules?: never

@@ -53,6 +53,8 @@ export function validatePublicationFeatures(
       typeof options.markdown !== 'object' ||
       options.markdown.static !== true)
   ) {
-    throw new Error('seo.llmsFull requires seo.llms and seo.markdown.static')
+    throw new Error(
+      'defineSolidApp: seo.llmsFull requires seo.llms and seo.markdown.static'
+    )
   }
 }

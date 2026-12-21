@@ -12,18 +12,23 @@
 - The node project of `solidTest`, from `@evertondgn/solid-tooling/vitest`,
   resolves the package through the same condition, and the `tsconfig.app.json`
   of the tooling package sets it for TypeScript.
-- `@solidjs/web` is a peer dependency, pinned to the version the package is
-  tested with. `filesystem-routing` is a package dependency: the routing helpers
-  resolve from the runtime package. The `StartMiddleware` type copies the one of
-  `@solidjs/vite-plugin`, so the plugin, and Vite with it, stays out of the
-  production install. Applications retain a direct routing dependency only when
-  their own source imports it.
+- `solid-js`, `@solidjs/web` and `@solidjs/router` are peer dependencies, pinned
+  to the versions the package is tested with. `filesystem-routing` is a package
+  dependency: the routing helpers resolve from the runtime package. The
+  `StartMiddleware` type copies the one of `@solidjs/vite-plugin`, so the
+  plugin, and Vite with it, stays out of the production install.
+  `filesystem-routing` 0.5.0 declares its route scanner too, so a production
+  install also gets `oxc-parser`, `fast-glob`, `micromatch` and `magic-string`,
+  which the runtime never imports: it uses only `filesystem-routing/api`.
+  Applications retain a direct routing dependency only when their own source
+  imports it.
 - The published source reads the `nonce` and `renderMode` fields that the Solid
   plugin adds to `RequestEvent`. Your application type-checks them with no
   declaration of its own: they come from `@evertondgn/solid-tooling/app-env`,
   which the `tsconfig.app.json` of the tooling package loads. An application
   with its own TypeScript config keeps `@evertondgn/solid-tooling/app-env` in
-  `types`.
+  `types`. One [without the preset](without-the-preset.md) uses only the entries
+  that import no virtual module, and needs none of these declarations.
 
 Each module has its own entry point, so an application bundles only the modules
 it imports. TypeScript entries use the `solid` condition. The env fragment, the
@@ -39,13 +44,14 @@ single-language app needs no translation project, and a theme or SEO module
 enters the bundle only when your code imports it.
 
 The table lists every entry by feature, with the virtual modules in its import
-graph. That column comes from a static read of the source at commit `4d2c326`,
-following relative imports and the package's `#solid-runtime/*` alias and
-skipping type-only imports. No entry was run without the preset. Of the 64
-entries, 34 import no virtual module, 3 import only the virtual modules of the
-routing and Solid plugins, and 27 import `virtual:solid-app/*` modules, which
-only `defineSolidApp` serves. The TypeScript entries also need the `solid`
-export condition, and an entry that imports no virtual module can still take an
+graph. The tarball test compares that column with the modules of a build of the
+packed package that has only Vite and the Solid plugin. It loads the 34 entries
+with no virtual module in Node, and runs the security headers, the robots, the
+Markdown conversion, the theme script and the env fragment. Of the 64 entries,
+34 import no virtual module, 3 import only the virtual modules of the routing
+and Solid plugins, and 27 import `virtual:solid-app/*` modules, which only
+`defineSolidApp` serves. The TypeScript entries also need the `solid` export
+condition, and an entry that imports no virtual module can still take an
 argument built by one that does.
 
 | Entry point                                                                     | `virtual:solid-app/*` modules                                    | Plugin modules           |

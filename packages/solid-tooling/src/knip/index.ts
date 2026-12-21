@@ -8,6 +8,7 @@ import {
 import { DEFAULT_EXTENSIONS } from 'filesystem-routing/vite'
 import type { KnipConfiguration } from 'knip'
 
+import { escapeGlob } from '../escape-glob.ts'
 import { hasMatch } from '../has-match.ts'
 import { ICON_TYPES_FILE } from '../icons/constants.ts'
 import { iconIgnores } from './iconIgnores/index.ts'
@@ -93,7 +94,9 @@ async function discoverRouteModules({
   const routes = await router.getRoutes()
   const sources = new Set(routes.flatMap(route => routeSources(route)))
   return [...sources].map(
-    source => path.relative(root, source) + (isProduction ? '!' : '')
+    source =>
+      escapeGlob(path.relative(root, source).split(path.sep).join('/')) +
+      (isProduction ? '!' : '')
   )
 }
 

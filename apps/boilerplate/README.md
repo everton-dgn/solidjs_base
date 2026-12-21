@@ -72,15 +72,14 @@ from two sections. The absolute URLs come from `VITE_SITE_URL` in the versioned
 deployment. To repeat the run, start the production preview as in
 [Running it](#running-it) and send the same requests to its port.
 
-Three Playwright areas check this behavior. In CI,
+Three Playwright areas check this behavior.
 [SeoIndexes](src/tests/pages/SeoIndexes) reads `llms.txt` from the `e2e` build
 and expects the summary, the language note and a Markdown link for the home,
 about, contact and privacy pages, and [Markdown](src/tests/pages/Markdown)
 checks the negotiation on a fixture page.
 [AgentReadiness](src/tests/pages/AgentReadiness) negotiates HTML and Markdown on
 the four real pages in each locale and checks the static `.md` files, `llms.txt`
-and `llms-full.txt` of the production build. CI does not run it
-([limits](#limits)).
+and `llms-full.txt` of the production build.
 
 ## Running it
 
@@ -125,9 +124,8 @@ routes of `src/tests/fixtures/e2e/routes/` and uses a fixture middleware entry;
 `vite.config.ts` passes both in its `e2e` option, which the preset applies only
 to that build. The `/ui-kit` route and the server error scenarios live there.
 The Tests column names the Playwright areas, folders of `src/tests/pages/`, that
-cover each part. "(production)" marks cases that run only in the production
-suite, which CI does not run; "(partly production)" marks an area with cases in
-both suites.
+cover each part. "(production)" marks cases of the production suite, and
+"(partly production)" an area with cases in both suites.
 
 | Part              | What the app shows                                                                                                                                                    | Tests                                                                                                                                                                                                               | Guide                                                                   |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -186,52 +184,38 @@ back within 30 seconds, the error page appears with a manual reload
 
 ## How it is tested
 
-The CI run of the 0.10.0 release pull request
-([run 44206537981](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981))
-executed these suites:
+The CI of the Solid Base repository runs these suites on every pull request that
+changes the app, a package, a fixture or the root configuration
+([CI coverage](../../docs/development.md#ci)):
 
-- Vitest: 185 tests passed in 32 files
-  ([Boilerplate app job](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981/job/134474053995)).
-  The `node` project ran 68 tests in 12 files, `dom` ran 87 in 13 files in
-  happy-dom, and `browser` ran 30 in 7 files in Chromium. Coverage reached
-  93.38% of statements, 91.86% of branches, 91.72% of functions and 95.83% of
-  lines. The preset sets thresholds of 80% for lines, functions and statements
-  and 75% for branches.
-- Playwright: the 164 cases of the `e2e` build passed on 2 workers in 1.0 minute
-  ([Boilerplate app E2E job](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981/job/134474053917)).
+- Vitest: 187 tests in 33 files. The `node` project has 70 tests in 13 files,
+  `dom` has 87 in 13 files in happy-dom, and `browser` has 30 in 7 files in
+  Chromium. They cover 94.23% of statements, 91.56% of branches, 94.19% of
+  functions and 97.02% of lines. The preset sets thresholds of 80% for lines,
+  functions and statements and 75% for branches.
+- Playwright, in the `e2e` build: 165 cases in 26 files.
+- Playwright, in the production build: 155 cases in 12 files. They cover the CSP
+  of the production entry, the static Markdown files, the build output and the
+  indexes of the real route tree.
+- `PublicationLoad`: 6 cases in 1 file, alone against two servers of the same
+  build. It fills the publication slots on purpose, checks that normal HTML
+  still answers and that the second server takes the work the first one refuses.
+  See [publication load](docs/testing.md#publication-load).
 
-Two suites stay out of CI: the production suite and `PublicationLoad`.
-`playwright test --list` counts 155 cases in 12 files for the production build,
-next to the 164 in 26 files of the `e2e` build that CI runs: 319 cases in 15
-areas. Those counts were enumerated on 2026-11-17 over `4d2c326`, without
-running the cases. The production suite covers the CSP of the production entry,
-the static Markdown files, the build output and the indexes of the real route
-tree. Run it locally with `vp run test:e2e:production`.
-
-`PublicationLoad`, 6 cases in 1 file, stays outside the 319 and outside CI.
-`TEST_PUBLICATION_LOAD=true vp run test:e2e` runs it alone against two servers
-of the same build. It fills the publication slots on purpose, checks that normal
-HTML still answers and that the second server takes the work the first one
-refuses, so it never shares a run with the other suites. See
-[publication load](docs/testing.md#publication-load).
+Run them locally with `vp run test`, `vp run test:e2e`,
+`vp run test:e2e:production` and `TEST_PUBLICATION_LOAD=true vp run test:e2e`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/e2e-coverage-dark.webp" />
   <source media="(prefers-color-scheme: light)" srcset="../../docs/assets/readme/e2e-coverage-light.webp" />
-  <img src="../../docs/assets/readme/e2e-coverage-light.webp" alt="The boilerplate app's Playwright cases by area, split between the E2E build that CI runs and the production build." width="800" />
+  <img src="../../docs/assets/readme/e2e-coverage-light.webp" alt="The boilerplate app's Playwright cases by area, split between the E2E build and the production build." width="800" />
 </picture>
 
-The upstream CI runs the app's check, Node type check, dead code, Vitest with
-coverage, tooling tests and the `e2e` suite on every pull request that changes
-the app, a package, a fixture or the root configuration
-([CI coverage](../../docs/development.md#ci)). The
-[reference](#playwright-cases-by-area) lists the cases by area.
+It also runs the app's check, the Node type check, dead code and the tooling
+tests. The [reference](#playwright-cases-by-area) lists the cases by area.
 
 ## Limits
 
-- CI runs 164 of the 319 enumerated Playwright cases. The 155 production cases
-  and the 6 `PublicationLoad` cases run only when you start them locally
-  ([how it is tested](#how-it-is-tested)).
 - The app's pages, data and traffic are small. Its tests check behavior and do
   not prove production capacity. The thresholds of `PublicationLoad` are a local
   starting point and set no production SLO
@@ -273,8 +257,9 @@ patch ([limits](#limits)).
 
 ### Updating the packages
 
-Run `vp update -L @evertondgn/solid-tooling @evertondgn/solid-runtime`, then
-align SolidJS with the exact peer versions of the installed packages.
+In an application that installs the packages from npm, `vp run update-base`
+raises them with the versions they were tested with
+([Update the packages](../../README.md#update-the-packages)).
 
 ### Development scripts
 
@@ -288,13 +273,12 @@ The [scripts table](docs/development.md#scripts) lists every command.
 
 ### Playwright cases by area
 
-`playwright test --list` gives these counts without running the cases, on
-2026-11-17 over `4d2c326`. CI runs the column of the `e2e` build.
+`playwright test --list` gives these counts.
 
 | Area           | E2E build | Production build | Total |
 | -------------- | --------: | ---------------: | ----: |
 | AgentReadiness |         0 |               77 |    77 |
-| I18n           |        18 |               22 |    40 |
+| I18n           |        19 |               22 |    41 |
 | Home           |        28 |                8 |    36 |
 | SeoIndexes     |         3 |               26 |    29 |
 | Markdown       |        27 |                0 |    27 |

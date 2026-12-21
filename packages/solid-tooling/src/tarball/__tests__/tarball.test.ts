@@ -34,6 +34,8 @@ const PACKAGE_NAME = '@evertondgn/solid-tooling'
 const ICONS_NAME = '@evertondgn/vite-plugin-solid-icons'
 const ICONS_ROOT = path.join(WORKSPACE_ROOT, 'packages/vite-plugin-solid-icons')
 const COMMAND_TIMEOUT = 120_000
+// Vitest loads these files by path, and nothing imports them.
+const SETUP_FILES = './dist/vitest-setup/'
 // These protocols only resolve inside the workspace; in a published package
 // the application install would fail.
 const WORKSPACE_PROTOCOLS = ['catalog:', 'workspace:']
@@ -62,7 +64,9 @@ const SHARED_HOOKS = ['commit-msg', 'pre-commit', 'pre-push']
 
 const versionsSchema = v.optional(v.record(v.string(), v.string()), {})
 const manifestSchema = v.object({
+  version: v.optional(v.string()),
   dependencies: versionsSchema,
+  optionalDependencies: versionsSchema,
   overrides: versionsSchema,
   devDependencies: versionsSchema,
   peerDependencies: versionsSchema,
@@ -125,16 +129,23 @@ function pack(directory: string): Tarballs {
   }
 }
 
-function assertInstallable(tarball: string): void {
-  const manifest = readManifest(
+function readPacked(tarball: string): v.InferOutput<typeof manifestSchema> {
+  return readManifest(
     run({
       file: 'tar',
       args: ['-xzOf', tarball, 'package/package.json'],
       cwd: path.dirname(tarball)
     })
   )
+}
+
+function assertInstallable({ tooling, icons }: Tarballs): void {
+  const manifest = readPacked(tooling)
+  // The override of the installation would hide another version here.
+  assert.equal(manifest.dependencies[ICONS_NAME], readPacked(icons).version)
   const versions = [
     manifest.dependencies,
+    manifest.optionalDependencies,
     manifest.devDependencies,
     manifest.peerDependencies
   ].flatMap(group => Object.entries(group))
@@ -185,7 +196,7 @@ function lint(app: string): Diagnostic[] {
     ['lint', 'src', 'vite.config.ts', '--format', 'json'],
     { cwd: app, encoding: 'utf8', timeout: COMMAND_TIMEOUT }
   )
-  assert.notEqual(result.stdout, '', result.stderr)
+  assert.equal(result.status, 1, result.stderr)
   return v.parse(reportSchema, JSON.parse(result.stdout)).diagnostics
 }
 
@@ -196,7 +207,12 @@ function missingExports(app: string): string[] {
   const manifest = readFileSync(path.join(installed, 'package.json'), 'utf8')
   const { exports } = v.parse(exportsSchema, JSON.parse(manifest))
   return Object.values(exports)
-    .map(target => (typeof target === 'string' ? target : target.types))
+    .flatMap(target => {
+      if (typeof target !== 'string') return [target.types]
+      return target.endsWith('.mjs') && !target.startsWith(SETUP_FILES)
+        ? [target, target.replace(/\.mjs$/u, '.d.mts')]
+        : [target]
+    })
     .filter(target => !existsSync(path.join(installed, target)))
 }
 
@@ -229,7 +245,10 @@ function sharedHooks(app: string): string[] {
   return SHARED_HOOKS.filter(name => name in hooks)
 }
 
-function checkCommitMessage({ app, message }: CommitMessage): number | null {
+function checkCommitMessage({
+  app,
+  message
+}: CommitMessage): SpawnSyncReturns<string> {
   const file = path.join(app, 'COMMIT_EDITMSG')
   writeFileSync(file, `${message}\n`)
   const binaries = path.join(app, 'node_modules/.bin')
@@ -238,7 +257,7 @@ function checkCommitMessage({ app, message }: CommitMessage): number | null {
     encoding: 'utf8',
     timeout: COMMAND_TIMEOUT,
     env: { ...env, PATH: `${binaries}${path.delimiter}${env.PATH ?? ''}` }
-  }).status
+  })
 }
 
 function isFile(diagnostic: Diagnostic, filename: string): boolean {
@@ -277,7 +296,7 @@ test('the application installs the packed package and lint applies the plugins',
   // Sandbox created by this test: removing it directly is the right cleanup.
   context.after(() => rmSync(directory, { recursive: true, force: true }))
   const tarballs = pack(directory)
-  assertInstallable(tarballs.tooling)
+  assertInstallable(tarballs)
   const app = path.join(directory, 'app')
   install({ app, tarballs })
 
@@ -322,6 +341,9 @@ test('the application extends the shared hooks and the commitlint config', conte
   assert.equal(installed.status, 0, installed.stderr)
 
   assert.deepEqual(sharedHooks(app), SHARED_HOOKS)
-  assert.equal(checkCommitMessage({ app, message: ACCEPTED_MESSAGE }), 0)
-  assert.notEqual(checkCommitMessage({ app, message: REJECTED_MESSAGE }), 0)
+  const accepted = checkCommitMessage({ app, message: ACCEPTED_MESSAGE })
+  assert.equal(accepted.status, 0, accepted.stdout + accepted.stderr)
+  const rejected = checkCommitMessage({ app, message: REJECTED_MESSAGE })
+  assert.equal(rejected.status, 1, String(rejected.error))
+  assert.match(rejected.stdout + rejected.stderr, /subject-case/u)
 })

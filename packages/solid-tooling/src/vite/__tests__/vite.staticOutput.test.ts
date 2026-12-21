@@ -213,6 +213,26 @@ it('wraps the chosen middleware and refuses a nonempty server function manifest'
   }
 })
 
+it('names the runtime that a static output needs when it is not installed', async () => {
+  const { resolveId } = staticBuildPlugin({
+    root: import.meta.dirname,
+    middleware: undefined
+  })
+  assert.ok(typeof resolveId === 'function')
+  const resolved = { id: '/runtime/walk-static-routes.ts' }
+  const resolve = (found: unknown): unknown =>
+    Reflect.apply(resolveId, { resolve: () => Promise.resolve(found) }, [
+      '@evertondgn/solid-runtime/routing/walk-static-routes',
+      '\0solid-app:static-middleware',
+      {}
+    ])
+  assert.equal(await resolve(resolved), resolved)
+  await assert.rejects(
+    Promise.resolve(resolve(null)),
+    /requires @evertondgn\/solid-runtime in the application/u
+  )
+})
+
 it('checks the published files for relative and same-origin sitemap links', async t => {
   const root = await mkdtemp(path.join(tmpdir(), 'static-sitemap-files-'))
   t.after(() => rm(root, { recursive: true, force: true }))

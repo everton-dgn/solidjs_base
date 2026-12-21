@@ -15,6 +15,28 @@ const LOCALES = testLanguages.locales.map(locale => ({
 }))
 const PAGE_PATHS = ['', '/about', '/contact', '/privacy']
 
+const LINK_PARAM =
+  /;\s*(?<name>[^\s;=]+)\s*(?:=\s*(?:"(?<quoted>[^"]*)"|(?<bare>[^\s;]*)))?/gu
+
+// The relations of a Link value, from its first rel parameter. The parameters
+// are read in order, so a "; rel=" inside a quoted value does not count.
+function relationsOf(value: string): string[] {
+  const parameters = value.replace(/^\s*<[^>]*>/u, '')
+  const rel = [...parameters.matchAll(LINK_PARAM)].find(
+    ({ groups }) => groups?.name?.toLowerCase() === 'rel'
+  )?.groups
+  return (rel?.quoted ?? rel?.bare ?? '').toLowerCase().split(/\s+/u)
+}
+
+// The Markdown keeps the Link values of the render, such as the preloads that
+// Solid writes, and announces the index once. Any spelling of the relation
+// counts, so a second one cannot hide.
+function describedBy(link: string | undefined): string[] {
+  return (link ?? '')
+    .split(/,\s*(?=<)/u)
+    .filter(value => relationsOf(value).includes('describedby'))
+}
+
 for (const { locale, tag, missing } of LOCALES) {
   for (const path of PAGE_PATHS) {
     test(`negotiates HTML and Markdown at ${testLanguages.path(locale, path)}`, async ({
@@ -34,7 +56,9 @@ for (const { locale, tag, missing } of LOCALES) {
       expect(negotiated.headers().vary?.toLowerCase().split(/,\s*/u)).toContain(
         'accept'
       )
-      expect(negotiated.headers().link).toBe(LLMS_DESCRIBEDBY_LINK)
+      expect(describedBy(negotiated.headers().link)).toStrictEqual([
+        LLMS_DESCRIBEDBY_LINK
+      ])
       expect(await negotiated.text()).toContain('# ')
       const markdown = await request.get(markdownPath, {
         maxRedirects: 0,
@@ -84,7 +108,9 @@ for (const { locale, tag, missing } of LOCALES) {
       expect(head.headers()['content-language']).toBe(
         testLanguages.header(locale)
       )
-      expect(head.headers().link).toBe(LLMS_DESCRIBEDBY_LINK)
+      expect(describedBy(head.headers().link)).toStrictEqual([
+        LLMS_DESCRIBEDBY_LINK
+      ])
       expect(await head.body()).toHaveLength(0)
     })
   }
@@ -111,7 +137,7 @@ for (const { locale, tag, missing } of LOCALES) {
     expect(response.headers()['cache-control']).toBe('private, no-store')
     // The function does not announce the index on errors; on Vercel, the
     // extension rule of the `.md` files is another layer, documented separately.
-    expect(response.headers().link).toBeUndefined()
+    expect(describedBy(response.headers().link)).toStrictEqual([])
     const body = await response.text()
     expect(body).toContain(`# ${missing}`)
     expect(body).toContain('404')

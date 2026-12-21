@@ -11,6 +11,8 @@ const pinnedSchema = v.looseObject({
   overrides: versionsSchema,
   dependencies: versionsSchema,
   devDependencies: versionsSchema,
+  optionalDependencies: versionsSchema,
+  peerDependencies: versionsSchema,
   engines: v.optional(v.unknown()),
   devEngines: v.optional(v.unknown()),
   packageManager: v.optional(v.string())
@@ -19,6 +21,11 @@ const devEnginesSchema = v.object({
   runtime: v.object({ version: v.string() })
 })
 const nodeEngineSchema = v.object({ node: v.optional(v.string()) })
+const testedSchema = v.object({
+  dependencies: v.record(v.string(), v.string()),
+  overrides: v.record(v.string(), v.string())
+})
+const toolingSchema = v.object({ solidBase: testedSchema })
 const publishedSchema = v.object({ engines: v.optional(nodeEngineSchema, {}) })
 const PACKAGED_TOOLS = [
   '@playwright/test',
@@ -107,12 +114,33 @@ export function checkApplicationVersions({
       `runtime dependency: ${name}`
     )
   }
+  for (const [name, version] of Object.entries(
+    resolveCatalog({ versions: runtime.peerDependencies, catalog })
+  )) {
+    assert.equal(version, expected[name], `runtime peer: ${name}`)
+  }
   const overrides = resolveCatalog({ versions: workspace.overrides, catalog })
+  const toolingFile = path.join(root, 'packages/solid-tooling/package.json')
+  const published: unknown = JSON.parse(readFileSync(toolingFile, 'utf8'))
+  const { solidBase } = v.parse(toolingSchema, published)
+  // The update-base command writes these versions in the applications.
+  assert.deepEqual(solidBase.overrides, overrides, 'solidBase.overrides')
+  // An application declares it, and neither package has it as a peer.
+  const messageFormat = '@inlang/plugin-message-format'
+  assert.deepEqual(
+    solidBase.dependencies,
+    { [messageFormat]: expected[messageFormat] },
+    'solidBase.dependencies'
+  )
   for (const scenario of scenarios) {
     const app = readPinned(
       path.join(root, 'fixtures/apps', scenario, 'package.json')
     )
-    for (const [name, version] of Object.entries(app.dependencies)) {
+    for (const [name, version] of Object.entries({
+      ...app.dependencies,
+      ...app.devDependencies,
+      ...app.optionalDependencies
+    })) {
       assert.equal(version, expected[name], `${scenario}: ${name}`)
       assert.ok(
         !PACKAGED_TOOLS.includes(name),

@@ -1,6 +1,7 @@
 import { getRequestEvent, HREF, isServer, redirect } from '@solidjs/web'
 
 import type { LocalizedRedirectOptions } from '../../@types/solid.d.ts'
+import { resolvePageHref } from '../helpers/resolvePageHref/index.ts'
 import { resolveLocalizedHref } from '../urls/index.ts'
 
 export function localizedRedirect({
@@ -20,8 +21,7 @@ export function localizedRedirect({
         'localizedRedirect requires a safe page base for relative hrefs. Use a root-relative href or shouldLocalize: false for endpoints/assets.'
       )
     }
-    const url = new URL(target, base)
-    target = `${url.pathname}${url.search}${url.hash}`
+    target = resolvePageHref({ href: target, base })
   }
   return redirect(
     resolveLocalizedHref({

@@ -7,6 +7,7 @@ import { fmt } from '../fmt.ts'
 import { hasI18n } from '../has-i18n.ts'
 import { lint } from '../lint.ts'
 import { validatePublicationFeatures } from '../publication/options.ts'
+import type { SeoOptions } from '../seo-module.ts'
 import { solidTest } from '../vitest/index.ts'
 import { appPlugins, testPlugins } from './plugins.ts'
 import { createTasks } from './tasks.ts'
@@ -39,6 +40,20 @@ const SERVER_OPTIONS = [
   'seo'
 ]
 
+// The options of a JavaScript config arrive without their types.
+function validateStaticSeo({ sitemap, markdown }: SeoOptions): void {
+  if (sitemap === true) {
+    throw new Error(
+      'defineSolidApp: output: static requires seo.sitemap.static'
+    )
+  }
+  if (typeof markdown === 'object' && !markdown.static) {
+    throw new Error(
+      'defineSolidApp: output: static requires seo.markdown.static'
+    )
+  }
+}
+
 function validateServerOptions(options: ServerAppOptions): void {
   const supplied: Record<string, unknown> = options
   if (
@@ -60,21 +75,13 @@ function validateServerOptions(options: ServerAppOptions): void {
         )
       }
     }
-    if (typeof options.seo === 'object') {
-      if (options.seo.sitemap === true) {
-        throw new Error('output: static requires seo.sitemap.static')
-      }
-      if (
-        typeof options.seo.markdown === 'object' &&
-        !options.seo.markdown.static
-      ) {
-        throw new Error('output: static requires seo.markdown.static')
-      }
-    }
+    if (typeof options.seo === 'object') validateStaticSeo(options.seo)
+  } else if (supplied.securityHeaders === undefined) {
+    throw new Error('defineSolidApp: securityHeaders is required with SSR')
   }
   if ('publication' in options) {
     throw new Error(
-      'publication was replaced by seo.markdown, seo.llms and seo.llmsFull'
+      'defineSolidApp: publication was replaced by seo.markdown, seo.llms and seo.llmsFull'
     )
   }
   if (typeof options.seo === 'object') validatePublicationFeatures(options.seo)
@@ -202,6 +209,7 @@ export function defineSolidApp(
         root,
         language: options.language,
         seo: options.ssr === false ? undefined : options.seo,
+        output: options.ssr === false ? undefined : options.output,
         plugins: () => testPlugins({ options, mode })
       })
     }

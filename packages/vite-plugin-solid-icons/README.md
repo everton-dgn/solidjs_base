@@ -48,6 +48,12 @@ Applications built on `@evertondgn/solid-tooling` do not install this package:
 
 ## See it work
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/icons-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/icons-light.webp" />
+  <img src="https://raw.githubusercontent.com/everton-dgn/solidjs_base/main/docs/assets/readme/icons-light.webp" alt="A folder of SVG files declared in vite.config.ts becomes typed imports such as Solid from icon:brand." width="800" />
+</picture>
+
 ### A typo in an icon name stops the build
 
 An import by name is checked twice, by the build and by the type check:
@@ -113,7 +119,8 @@ client bundle, and the path of the shared icon once.
 
 ## Set up
 
-Add the plugin next to the Solid plugin in `vite.config.ts`:
+Add `solidIcons` next to the Solid plugin in `vite.config.ts`, and keep the
+options that your `solid()` call already has:
 
 ```ts
 import { solidIcons } from '@evertondgn/vite-plugin-solid-icons'
@@ -128,10 +135,13 @@ export default defineConfig({
         attributes['aria-hidden'] = 'true'
       }
     }),
-    solid({ ssr: true })
+    solid()
   ]
 })
 ```
+
+With `src/assets/icons/logo.svg`, `import { Logo } from 'icon:brand'` gives the
+component. A folder of your own needs no Iconify package.
 
 The plugin writes no `aria-hidden` of its own. The `customizeIcon` above hides
 every icon from assistive technology, which suits icons next to a text label;
@@ -186,13 +196,6 @@ server and the build write, `src/icon-collections.d.ts` by default. A
 **Do I need `@evertondgn/solid-tooling`?** No. Any Vite+ app with SolidJS 2 can
 add the plugin next to its Solid plugin, as [Set up](#set-up) shows. An app on
 the tooling does not install it at all ([Install](#install)).
-
-**Is an SVG file safe once it builds?** The build stops on markup that runs code
-in a page, such as a `<script>`, an event handler attribute, a `javascript:`
-URL, an HTML element or a `<foreignObject>`. The checks do not make an untrusted
-SVG safe: they leave external references, such as an `<image>` that points to a
-URL, or a CSS `url()`. Review the SVG files of a folder as you review code
-([the full list](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/svg-files.md)).
 
 **Does it render on the server and hydrate?** Yes. The icon module goes through
 the Solid plugin of the app, so a server build and the dev server render it with
@@ -290,78 +293,57 @@ solidIcons({
 
 ## Update the packages
 
-In an app on the tooling, the plugin comes with `@evertondgn/solid-tooling`, at
-the same version. Raise the tooling and the runtime in one command:
+With the tooling, the plugin comes at the same version, and one command updates
+everything, as
+[Update the packages](https://github.com/everton-dgn/solidjs_base/blob/main/README.md#update-the-packages)
+shows:
 
 ```bash
-vp update -L @evertondgn/solid-tooling @evertondgn/solid-runtime
+vp run update-base
 ```
-
-Then align the versions the packages were tested with: `solid-js`,
-`@solidjs/web` and the Solid overrides, `vite-plus`, and Paraglide in an app
-with translations. The root README explains each step in
-[Update the packages](https://github.com/everton-dgn/solidjs_base/blob/main/README.md#update-the-packages).
 
 An app that installs the plugin alone raises it by its name:
 
 ```bash
 vp update -L @evertondgn/vite-plugin-solid-icons
+npm view @evertondgn/vite-plugin-solid-icons peerDependencies
 ```
 
 `-L` is needed while the package is `0.x`: a range such as `^0.8.0` stops below
-0.9.0. Then set `vite-plus` and `@solidjs/web` to the exact versions in the
-`peerDependencies` of the new version, which
-`npm view @evertondgn/vite-plugin-solid-icons peerDependencies` prints, with the
-`vite` alias that `vp migrate` writes for that `vite-plus`, and align `solid-js`
-and the Solid overrides with `@solidjs/web` as the root README describes. Do not
-raise `solid-js` with `-L`: the newest Solid release can be newer than the one
-the plugin was tested with. The
+0.9.0. Then set `vite-plus` and `@solidjs/web` to the exact versions that the
+second line prints, and align `solid-js` and the overrides as the
+[manual update](https://github.com/everton-dgn/solidjs_base/blob/main/docs/manual-update.md)
+describes. The
 [release notes](https://github.com/everton-dgn/solidjs_base/releases) list the
 breaking changes.
 
 ## How it is tested
 
-In the CI run of the 0.10.0 release pull request, the
-[Packages job](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981/job/134474054049)
-ran 194 tests of the plugin in 39 suites and the 8 tests of its packed tarball,
-and all of them passed (`ℹ tests 194` and `ℹ tests 8` in the job log). The
-package has 25 test files, counted in the source tree, including the tarball
-test. The files in `src/__tests__/` build apps or start a dev server with Vite+
-and the Solid plugin in temporary folders, and the browser tests run in the CI
-runner's Chrome. Three files cover security, hostile names and hydration:
+Every pull request that changes the code of a package runs the 199 tests of the
+plugin, in 24 files, and the test of its packed tarball
+([CI coverage](https://github.com/everton-dgn/solidjs_base/blob/main/docs/development.md#ci)).
+They build apps or start a dev server with Vite+ and the Solid plugin in
+temporary folders, and some of them run in Chromium. Three files are worth
+reading before you trust the plugin with a folder of SVG files:
 
 - [`security.test.ts`](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/src/__tests__/security.test.ts):
-  text and attribute values that would run code if they reached the page as
-  written, such as a `{...}` expression in a text or `"><img onerror="...">` in
-  an attribute value, render as text on the server and in the browser, without
-  running. A `<script>` element, an element that is not SVG, markup that would
-  leave the SVG, a file that is not well-formed and a DOCTYPE entity stop the
-  build with the icon and the problem. An import reads no file outside the
-  folder of its collection, the dev server refuses a path traversal, and a
-  symbolic link out of the folder is not followed. These checks leave external
-  references and a CSS `url()` in place, so they do not make an untrusted SVG
-  safe.
+  values that would run code as written render as text, dangerous markup stops
+  the build, and no import reads a file outside the folder of its collection.
 - [`hostileNames.test.ts`](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/src/writeIconTypes/__tests__/hostileNames.test.ts):
-  file and icon names that would close a comment, open a string or a template,
-  break a line or reach the prototype keep the declaration file valid
-  TypeScript. An installed collection whose name an import cannot spell is left
-  out, neither of two names that differ only in case is exported, and imports of
-  names that are keywords are rewritten.
+  file and icon names that would close a comment, a string or a template keep
+  the declaration file valid TypeScript.
 - [`hydration.test.ts`](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/src/__tests__/hydration.test.ts):
-  a server build renders two icons, one with a text of several lines and one
-  with a `<style>`, and the client hydrates them in the browser without adding,
-  replacing or changing a node.
+  two server-rendered icons hydrate in a browser without adding, replacing or
+  changing a node.
 
 The tarball tests install the packed package in a new app. They check that it
 carries the license, publishes no test, ships every target of its `exports`,
 keeps build tools out of its dependencies and loads in plain Node, and that the
 app types the icon imports and gets a type error for a typo in a named import.
 
-The installed application scenarios of `@evertondgn/solid-tooling` install this
-tarball too and build fixture apps that declare an icon folder: 14 application
-cases passed in the same job, as the
-[tooling README](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/README.md#how-it-is-tested)
-describes.
+The installed applications of `@evertondgn/solid-tooling` use this tarball too,
+with an icon folder of their own
+([the cases](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/README.md#how-it-is-tested)).
 
 ## Known limits
 
@@ -374,9 +356,6 @@ describes.
   others; a file that cannot be written keeps its last content. `writeIconTypes`
   writes the same file and returns the warnings, and `checkIconTypes` fails on
   them.
-- The declaration file is written to a temporary file next to it and renamed, so
-  a type check that reads it while the dev server or a build writes it reads a
-  whole file.
 - An installed collection is read once per process, and the declaration file
   lists the collections of the `package.json` when the dev server starts. After
   you add or update an `@iconify-json/<collection>` package, stop and start the
@@ -399,16 +378,9 @@ describes.
 The reference ships in this package, in
 [`docs/`](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/README.md),
 so `node_modules/@evertondgn/vite-plugin-solid-icons/docs/` holds the reference
-of the version your app installed.
-
-- [Icons plugin reference, by task](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/README.md)
-- [Imports](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/imports.md):
-  by name, by path, `?raw`, server rendering and the forms the build refuses
-- [Collections](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/collections.md):
-  installed collections, your own folders and SVG edits without a restart
-- [What the plugin does with your SVG files](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/svg-files.md)
-- [Names you can predict](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/names.md)
-- [Typed names and a suggestion on a typo](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/types.md)
+of the version your app installed. The
+[icons plugin reference](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/docs/README.md)
+lists the guides by task.
 
 ## Versions and license
 

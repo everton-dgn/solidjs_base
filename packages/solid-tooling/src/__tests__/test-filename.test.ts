@@ -46,6 +46,7 @@ describe('test filename policy', () => {
     'src/components/DropdownMenu/__tests__/DropdownMenu.dom.spec.tsx',
     'src/components/DropdownMenu/__tests__/DropdownMenu.dom.test.js',
     'src/components/DropdownMenu/__tests__/DropdownMenu.e2e.test.ts',
+    'src/tests/pages/Home/Home.e2e.test.tsx',
     'src/tests/pages/Home/Home.theme-css.e2e.test.ts',
     'src/tests/pages/Home/Home.Theme.e2e.test.ts',
     'src/tests/pages/Home/Home..e2e.test.ts',

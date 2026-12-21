@@ -47,6 +47,9 @@ it('writes the icon declarations before the lint and the check', () => {
         'package.json',
         fromWorkspace('bun.lock'),
         fromWorkspace('bunfig.toml'),
+        fromWorkspace('pnpm-lock.yaml'),
+        fromWorkspace('pnpm-workspace.yaml'),
+        fromWorkspace('package-lock.json'),
         fromWorkspace('packages/tooling/dist/**')
       ],
       output: ['src/icon-collections.d.ts']
@@ -121,4 +124,5 @@ it('tracks root TypeScript imports of the Node configuration', () => {
   const cache = tasks['typecheck-node']?.cache
   assert.ok(typeof cache === 'object')
   assert.ok(cache.input?.includes('*.ts'))
+  assert.ok(cache.input?.includes('tsconfig*.json'))
 })

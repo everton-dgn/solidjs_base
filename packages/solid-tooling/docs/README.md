@@ -41,5 +41,43 @@ or the
 
 ## Entry points
 
-The [package README](../README.md#entry-points) lists every entry of the
-package's `exports` and what each one holds.
+The package exports 27 entries, counted from `exports` in its `package.json`:
+
+| Entry                           | Content                                                                                                                                                                             |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `./vite`                        | `defineSolidApp(options)`, the whole `vite.config.ts` of an app, and the types `SolidAppOptions`, `ServerAppOptions`, `ClientAppOptions`, `SeoOptions`, `FontFamily` and `FontFile` |
+| `./lint`                        | `lint`: the lint preset, with the plugins below registered                                                                                                                          |
+| `./fmt`                         | `fmt`: the formatter config                                                                                                                                                         |
+| `./tsconfig.base.json`          | Compiler options, without app paths                                                                                                                                                 |
+| `./tsconfig.app.json`           | The base plus packaged type references and the boilerplate `include`                                                                                                                |
+| `./app-env`                     | Type references loaded by `tsconfig.app.json`                                                                                                                                       |
+| `./virtual-modules`             | Declarations of the `virtual:solid-app/*` modules, loaded by `tsconfig.app.json`                                                                                                    |
+| `./icon-modules`                | Declarations of the `icon:` imports, loaded by `tsconfig.app.json`                                                                                                                  |
+| `./vitest`                      | `solidTest(options)`, the `test` block of `vite.config.ts`                                                                                                                          |
+| `./vitest-setup/browser`        | Setup file of the browser project, loaded by `./vitest`                                                                                                                             |
+| `./playwright`                  | `definePlaywrightConfig(options)`, the Playwright config                                                                                                                            |
+| `./playwright-teardown`         | Server log check, loaded by `./playwright`                                                                                                                                          |
+| `./project-plugin`              | The `project` rules                                                                                                                                                                 |
+| `./backend-plugin`              | The `backend` rules                                                                                                                                                                 |
+| `./architecture-plugin`         | The `architecture` rule                                                                                                                                                             |
+| `./solid-plugin`                | Re-export of `eslint-plugin-solid`, resolved from the package                                                                                                                       |
+| `./css-filename`                | `cssFilenameError(path)`, the CSS naming check for a script outside lint, and `cssFilename`, the rule registered as `project/css-filename`                                          |
+| `./knip`                        | `defineKnipConfig(options)`, the Knip config                                                                                                                                        |
+| `./stylelint`                   | `checkCss(root)` and `defineStylelintConfig(root)`, the CSS lint                                                                                                                    |
+| `./commitlint`                  | The commitlint config                                                                                                                                                               |
+| `./lefthook.yml`                | The Git hooks, extended from the app's `.lefthook.yml`                                                                                                                              |
+| `./cli`                         | Command entry for packaged Knip, `tsrs`, Playwright, Lefthook and commitlint, and for `doctor`, `agents` and `update-base`                                                          |
+| `./i18n-generate`               | Compiled catalog generator run by the preset's `i18n-generate` task                                                                                                                 |
+| `./paraglide`                   | `defineParaglideConfig(locales)`, the Paraglide compiler profile                                                                                                                    |
+| `./icons-generate`              | Compiled writer of the icon declarations, run by the `icons-generate` task                                                                                                          |
+| `./publication/read-llms-index` | `readLlmsIndex(text)`, which reads a generated `llms.txt` in Node and returns its title, description and links; it throws when the title is missing                                 |
+| `./package.json`                | The package manifest                                                                                                                                                                |
+
+Your editor and `tsrs` know the test globals, the jest-dom matchers, the Solid
+plugin and routing modules, every `virtual:solid-app/*` module and the `icon:`
+imports with no local `.d.ts`: `tsconfig.app.json` loads `./app-env`, which
+references `./virtual-modules` and `./icon-modules`. An app with its own
+TypeScript config adds `@evertondgn/solid-tooling/app-env` to `types`.
+
+The plugin entries exist because Oxlint loads plugins by specifier, from the
+app; the setup and teardown entries are loaded by the test presets.

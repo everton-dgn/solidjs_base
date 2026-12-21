@@ -1,3 +1,4 @@
+import type { messages } from './cli-language.ts'
 import type { switches } from './profile-answers.ts'
 
 type Replacement = readonly [
@@ -6,6 +7,8 @@ type Replacement = readonly [
   shouldApply?: boolean
 ]
 type ApplyEdits = (text: string, edits: readonly Replacement[]) => string
+
+export type Language = keyof typeof messages
 
 export type LocaleSettings = { locales: string[]; baseLocale: string }
 

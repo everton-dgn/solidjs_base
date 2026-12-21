@@ -34,6 +34,8 @@ const subjects: Record<string, readonly string[]> = {
 
 const DOTTED_SUBJECT = 'subject'
 
+type E2eFile = { directory: string; normalized: string }
+
 type DottedSubjectOptions = {
   expected: readonly string[] | undefined
   basename: string
@@ -58,6 +60,12 @@ function dottedSubject({
   )
 }
 
+function isPagesFolder(directory: string): boolean {
+  return (
+    directory === 'src/tests/pages' || directory.startsWith('src/tests/pages/')
+  )
+}
+
 function isTestSupportModule(file: string): boolean {
   return (
     !file.startsWith('src/tests/pages/') &&
@@ -65,16 +73,25 @@ function isTestSupportModule(file: string): boolean {
   )
 }
 
+function e2eError({ directory, normalized }: E2eFile): string | undefined {
+  if (normalized.endsWith('.tsx')) {
+    return 'End an e2e test in .e2e.test.ts: Playwright does not collect a .tsx file.'
+  }
+  if (!isPagesFolder(directory) || !subjects[directory]) {
+    return 'Place e2e tests in src/tests/pages/<Page>/. The accepted pages are listed in @evertondgn/solid-tooling; for another page, turn off project/test-filename for its folder in lint.overrides.'
+  }
+  return undefined
+}
+
 export function testFilenameError(file: string): string | undefined {
   const normalized = path.posix.normalize(file.replaceAll('\\', '/'))
   if (!/^(?:src|tooling)\//u.test(normalized)) return undefined
   const basename = path.posix.basename(normalized)
   const directory = path.posix.dirname(normalized)
-  const inPages =
-    directory === 'src/tests/pages' || directory.startsWith('src/tests/pages/')
-  const inTests = directory.split('/').includes('__tests__') || inPages
+  const isInPages = isPagesFolder(directory)
+  const isInTests = directory.split('/').includes('__tests__') || isInPages
   if (isTestSupportModule(normalized)) return undefined
-  if (!/\.(?:test|spec|test-d)\.[cm]?[jt]sx?$/u.test(basename) && !inTests) {
+  if (!/\.(?:test|spec|test-d)\.[cm]?[jt]sx?$/u.test(basename) && !isInTests) {
     return undefined
   }
   const expected = expectedSubjects(directory)
@@ -82,8 +99,8 @@ export function testFilenameError(file: string): string | undefined {
   const candidate = dotted
     ? `${DOTTED_SUBJECT}${basename.slice(dotted.length)}`
     : basename
-  const tooling = normalized.startsWith('tooling/')
-  const match = tooling
+  const isTooling = normalized.startsWith('tooling/')
+  const match = isTooling
     ? /^(?<subject>[^.]+)(?<qualifiers>(?:\.[a-z][a-zA-Z0-9]*)*)\.test\.ts$/u.exec(
         candidate
       )
@@ -91,15 +108,16 @@ export function testFilenameError(file: string): string | undefined {
         candidate
       )
   if (!match?.groups) {
-    return 'In src/, name the test Name[.qualifier].<node|dom|browser|e2e>.test.ts(x), or Name[.qualifier].test-d.ts(x) for a type test. In tooling/, use Name[.qualifier].test.ts.'
+    return 'In src/, name the test Name[.qualifier].<node|dom|browser>.test.ts(x), Name[.qualifier].e2e.test.ts for a page, or Name[.qualifier].test-d.ts(x) for a type test. In tooling/, use Name[.qualifier].test.ts.'
   }
   const { environment } = match.groups
   const subject = dotted ?? match.groups.subject
-  if (inPages && environment !== 'e2e') {
+  if (isInPages && environment !== 'e2e') {
     return 'Page tests must use the e2e environment.'
   }
-  if (environment === 'e2e' && (!inPages || !subjects[directory])) {
-    return 'Place e2e tests in src/tests/pages/<Page>/. The accepted pages are listed in @evertondgn/solid-tooling; for another page, turn off project/test-filename for its folder in lint.overrides.'
+  if (environment === 'e2e') {
+    const error = e2eError({ directory, normalized })
+    if (error) return error
   }
   if (!expected) {
     return 'Place the test in a __tests__ folder inside the module folder, as in Button/__tests__/Button.dom.test.tsx. For a test folder without a module, turn off project/test-filename for its files in lint.overrides.'

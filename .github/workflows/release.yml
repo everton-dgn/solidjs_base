@@ -26,7 +26,7 @@ jobs:
     steps:
       - name: Run release-please
         id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
@@ -47,7 +47,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           cache: true
           cache-dependency-path: bun.lock
@@ -89,7 +89,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           cache-save: false
           cache: true
@@ -145,8 +145,28 @@ jobs:
         with:
           persist-credentials: false
 
+      # WHY: release-please tags the merge of the release pull request, and this
+      # run can start from a later push to main, such as the one that publishes a
+      # failed version again. The root package.json has the catalog versions
+      # that the pack writes.
+      - name: Check the files of the release tag
+        env:
+          RELEASED: ${{ matrix.path }}
+        run: |
+          tag="$(basename "$RELEASED")@$(jq -r .version "$RELEASED/package.json")"
+          git fetch --depth=1 origin "refs/tags/$tag:refs/tags/$tag"
+          files=("$RELEASED" package.json)
+          # The build of the tooling includes the publication protocol.
+          if [ "$RELEASED" = packages/solid-tooling ]; then
+            files+=(packages/solid-runtime/src/infra/server/publication)
+          fi
+          if ! git diff --exit-code --stat "$tag" HEAD -- "${files[@]}"; then
+            echo "${files[*]}: a file here changed after $tag, so this commit cannot publish that version (docs/releasing.md#publishing-a-failed-version-again)." >&2
+            exit 1
+          fi
+
       - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           run-install: false
 
@@ -209,7 +229,7 @@ jobs:
     steps:
       - name: Create the App token
         id: app-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
@@ -218,7 +238,7 @@ jobs:
           permission-pull-requests: write
 
       - name: Run release-please
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json

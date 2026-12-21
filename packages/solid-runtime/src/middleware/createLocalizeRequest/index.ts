@@ -5,40 +5,19 @@ import {
 } from 'virtual:solid-app/locale-request'
 
 import type { LocalizeRequestOptions } from '../../@types/solid.d.ts'
-import {
-  isPagePath,
-  isServerFunctionPath
-} from '../requestClassification/index.ts'
+import { requestPageBase } from '../helpers/requestPageBase/index.ts'
+import { sameOriginReferer } from '../helpers/sameOriginReferer/index.ts'
+import { isServerFunctionPath } from '../requestClassification/index.ts'
 import { persistLocale } from './persistLocale/index.ts'
 
 const HTTP_TEMPORARY_REDIRECT = 307
 
-type LocaleRequest = { request: Request; pageBase?: string }
-
-function serverFunctionLocale(request: Request): LocaleRequest {
-  let url = new URL(request.url)
-  let pageBase: string | undefined
-  const referer = request.headers.get('referer')
-  if (referer) {
-    try {
-      const source = new URL(referer)
-      if (
-        source.origin === url.origin &&
-        !source.username &&
-        !source.password
-      ) {
-        url = source
-        if (isPagePath({ pathname: source.pathname, method: 'GET' })) {
-          pageBase = source.href
-        }
-      }
-    } catch {
-      // Invalid referers fall back to cookie and language negotiation.
-    }
-  }
+// The referring page decides the locale. Without one, the cookie and the
+// language negotiation of the call do.
+function serverFunctionLocale(request: Request): Request {
   const headers = new Headers(request.headers)
   headers.delete('sec-fetch-dest')
-  return { request: new Request(url, { headers }), pageBase }
+  return new Request(sameOriginReferer(request) ?? request.url, { headers })
 }
 
 type CreateLocalizeRequestOptions = {
@@ -54,17 +33,13 @@ export function createLocalizeRequest({
   }: LocalizeRequestOptions): Promise<Response> {
     const { pathname } = new URL(request.url)
     const isServerFunction = isServerFunctionPath(pathname)
-    const isPage =
-      (request.method === 'GET' || request.method === 'HEAD') &&
-      isPagePath({ pathname, method: request.method })
+    const pageBase = requestPageBase(request)
     const event = getRequestEvent()
-    if (event) event.locals.localizedPageBase = undefined
-    if (!isServerFunction && !isPage) return proceed()
-    const localized = isServerFunction
+    if (event) event.locals.localizedPageBase = pageBase
+    if (!isServerFunction && pageBase === undefined) return proceed()
+    const localeRequest = isServerFunction
       ? serverFunctionLocale(request)
-      : { request, pageBase: request.url }
-    if (event) event.locals.localizedPageBase = localized.pageBase
-    const localeRequest = localized.request
+      : request
     const decision = isServerFunction
       ? undefined
       : await shouldRedirect({ request: localeRequest })

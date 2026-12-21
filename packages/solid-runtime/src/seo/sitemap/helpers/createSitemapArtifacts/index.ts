@@ -78,7 +78,7 @@ function readOnce<T>(read: () => Promise<T>): () => Promise<T> {
 function artifactPath(file: string): string {
   const main: unknown = Reflect.get(globalThis, '__nitro_main__')
   if (typeof main !== 'string') {
-    throw new TypeError('Diretório da função desconhecido')
+    throw new TypeError('Unknown function directory: __nitro_main__ is not set')
   }
   return nodePath.join(
     nodePath.dirname(fileURLToPath(main)),

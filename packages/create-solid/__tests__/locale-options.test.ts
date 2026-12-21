@@ -116,6 +116,10 @@ void it('canonicalizes tags without moving an explicit base or guessing a region
     locales: ['fr', 'ja'],
     baseLocale: 'ja'
   })
+  assert.deepEqual(resolve({ locales: ['fil', 'zh-hant-tw'] }), {
+    locales: ['fil', 'zh-Hant-TW'],
+    baseLocale: 'fil'
+  })
   assert.deepEqual(resolve({ hasI18n: false, baseLocale: 'es-mx' }), {
     locales: ['es-MX'],
     baseLocale: 'es-MX'
@@ -129,7 +133,9 @@ void it('rejects contradictory or malformed locale options with the flag name', 
     ['en', ' '],
     ['en', 'EN'],
     ['en_US'],
-    ['iw', 'he']
+    ['iw', 'he'],
+    // Well formed, but no registered language, and the folder of public/images.
+    ['en', 'images']
   ]) {
     assert.throws(() => resolve({ locales }), /--locales/u)
   }
@@ -226,7 +232,7 @@ void it('generates only the requested catalogs and identifies every seed', conte
     path.join(dir, 'src/i18n/localeTagOverrides/index.ts'),
     'utf8'
   )
-  assert.match(overrides, /pt: 'pt-BR'/u)
+  assert.doesNotMatch(overrides, /pt: 'pt-BR'/u)
   assert.match(overrides, /es: 'es-ES'/u)
   assert.doesNotMatch(overrides, /en: 'en-US'/u)
   const folders = catalogFolders(dir)
@@ -315,11 +321,48 @@ void it('emits local messages, plain links and the base language without a catal
     )
     assert.doesNotMatch(read('src/App.tsx'), /createLocaleNavigationGuard/u)
     assert.match(read('src/constants/messages/index.ts'), /Acerca de/u)
+    assert.doesNotMatch(result.stdout, /seeded messages/u)
     assert.match(
       read('src/components/organisms/Topbar/index.tsx'),
       /<a href="\/"/u
     )
     if (mode === 'client') assert.match(read('index.html'), /lang="es-MX"/u)
+  }
+})
+
+void it('asks for the translation of local messages without a catalog in the language', context => {
+  const root = mkdtempSync(path.join(tmpdir(), 'solid-plain-seed-'))
+  context.after(() => rmSync(root, { recursive: true, force: true }))
+  const dir = path.join(root, 'app')
+  const result = spawnSync(
+    process.execPath,
+    [
+      'src/create-solid.ts',
+      dir,
+      '--no-install',
+      '--no-git',
+      '--no-i18n',
+      '--no-seo',
+      '--base-locale',
+      'fr',
+      '--mode',
+      'static'
+    ],
+    { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' } }
+  )
+  assert.equal(result.status, 0, result.stderr)
+  assert.ok(result.stdout.includes('Translate the seeded messages for fr.'))
+  const readme = readFileSync(path.join(dir, 'README.md'), 'utf8')
+  assert.match(
+    readme,
+    /Translate the messages in `src\/constants\/messages\/index\.ts` to `fr`/u
+  )
+  assert.doesNotMatch(readme, /Under a locale prefix|social profiles/u)
+  for (const guide of ['docs/development.md', 'docs/security.md']) {
+    assert.doesNotMatch(
+      readFileSync(path.join(dir, guide), 'utf8'),
+      /localized\s+error/u
+    )
   }
 })
 

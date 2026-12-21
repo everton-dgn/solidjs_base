@@ -36,6 +36,8 @@ void it('serves published files and a missing error page with the host contract'
   for (const name of ['index.html', 'extra.html', ...Object.keys(mime)]) {
     writeFileSync(path.join(root, name), name)
   }
+  mkdirSync(path.join(root, 'docs/v1.2'), { recursive: true })
+  writeFileSync(path.join(root, 'docs/v1.2/index.html'), 'version')
   const hash = 'sha256-example'
   writeFileSync(
     path.join(dir, '.output/csp-hashes.json'),
@@ -97,6 +99,10 @@ await import('./serve.ts')
       extra.headers.get('content-security-policy'),
       [...CSP_DIRECTIVES, "script-src 'self'"].join('; ')
     )
+    for (const name of ['docs/v1.2/', 'docs/v1.2']) {
+      const folder = await fetch(new URL(name, origin))
+      assert.equal(await folder.text(), 'version', name)
+    }
     const post = await fetch(origin, { method: 'POST' })
     assert.equal(post.status, methodNotAllowed)
     assert.equal(post.headers.get('allow'), 'GET, HEAD')

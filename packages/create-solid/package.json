@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=26.13.1"
+    "node": ">=26.15.1"
   },
   "exports": {
     "types": "./dist/index.d.ts",
@@ -33,7 +33,7 @@
     "@clack/core": "1.6.0",
     "@clack/prompts": "1.9.0",
     "@evertondgn/solid-tooling": "workspace:*",
-    "oxc-parser": "0.159.0",
+    "oxc-parser": "0.163.0",
     "valibot": "catalog:"
   },
   "repository": {

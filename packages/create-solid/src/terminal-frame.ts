@@ -22,10 +22,11 @@ import {
   log
 } from '@clack/prompts'
 
-import { messages, type Language } from './cli-language.ts'
+import { messages } from './cli-language.ts'
 import { hideCursor, showCursor } from './constants/cursor.ts'
 import { isForegroundLeader, isTerminalOwner } from './isTerminalOwner/index.ts'
 import { listenEndKey } from './listenEndKey/index.ts'
+import type { Language } from './types.ts'
 import { CanceledError } from './usage-error.ts'
 import { widthLines } from './widthLines/index.ts'
 import { wrapFrameText } from './wrapFrameText/index.ts'

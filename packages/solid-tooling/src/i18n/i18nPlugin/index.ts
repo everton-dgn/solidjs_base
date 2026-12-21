@@ -97,7 +97,11 @@ function catalogPreparation(): Plugin {
     },
     // Exclude generated files to avoid scheduling another preparation.
     watchChange: {
-      // The official plugin also reads the config and must wait for this event.
+      // WHY: the official plugin also reads the config and must wait for this
+      // event. Rolldown deprecates the flag because a build runs every hook in
+      // sequence, but the dev server of Vite still runs watchChange in parallel
+      // without it.
+      // oxlint-disable-next-line typescript/no-deprecated -- the dev server reads the flag.
       sequential: true,
       handler(file) {
         const shouldPrepare =

@@ -31,7 +31,7 @@
   ],
   "type": "module",
   "engines": {
-    "node": ">=26.13.1"
+    "node": ">=26.15.1"
   },
   "files": [
     "docs",
@@ -211,7 +211,7 @@
       "solid": "./src/seo/sitemap/source-types.ts"
     },
     "./seo/sitemap-routes": {
-      "solid": "./src/seo/sitemap/helpers/sitemapRoutes/index.ts"
+      "solid": "./src/seo/sitemap/helpers/createSitemapRoutes/index.ts"
     },
     "./server/publication-protocol": {
       "types": "./src/infra/server/publication/protocol.d.ts",
@@ -249,26 +249,28 @@
     "test:tarball": "node --test --test-timeout=120000 tooling/tarball/__tests__/tarball.test.ts"
   },
   "peerDependencies": {
-    "@solidjs/web": "2.0.3"
+    "@solidjs/router": "2.0.1",
+    "@solidjs/web": "2.0.5",
+    "solid-js": "2.0.5"
   },
   "devDependencies": {
-    "@solidjs/web": "2.0.3",
+    "@solidjs/web": "2.0.5",
     "@solidjs/vite-plugin": "3.0.1",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "catalog:",
-    "knip": "6.47.0",
-    "nitro": "3.0.261103-rc",
-    "solid-js": "2.0.3",
-    "typescript": "7.0.2",
+    "knip": "6.56.2",
+    "nitro": "3.0.261211-rc",
+    "solid-js": "2.0.5",
+    "typescript": "7.1.2",
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
-    "@inlang/paraglide-js": "3.2.2",
+    "@inlang/paraglide-js": "3.5.1",
     "happy-dom": "21.0.4",
     "@testing-library/jest-dom": "8.0.0",
     "@solidjs/router": "2.0.1",
     "@vitest/browser-playwright": "catalog:",
-    "playwright": "1.65.1"
+    "playwright": "1.66.1"
   },
   "dependencies": {
     "valibot": "catalog:",

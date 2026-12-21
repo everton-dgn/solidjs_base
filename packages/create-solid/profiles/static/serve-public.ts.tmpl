@@ -1,5 +1,5 @@
 // Local preview of the files and the per-page headers that the host will serve.
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import path from 'node:path'
 import process from 'node:process'
@@ -30,6 +30,15 @@ const types: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8'
 }
 
+async function isPublishedFile(file: string): Promise<boolean> {
+  try {
+    const entry = await stat(file)
+    return entry.isFile()
+  } catch {
+    return false
+  }
+}
+
 async function serve(request: IncomingMessage, response: ServerResponse): Promise<void> {
   try {
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
@@ -45,7 +54,9 @@ async function serve(request: IncomingMessage, response: ServerResponse): Promis
       response.writeHead(badRequest).end()
       return
     }
-    let target = path.extname(file) ? file : path.join(file, 'index.html')
+    // The last part of a page path can have a dot, as in /docs/v1.2.
+    const index = path.join(file, 'index.html')
+    let target = !pathname.endsWith('/') && await isPublishedFile(file) ? file : index
     let data
     try {
       data = await readFile(target)

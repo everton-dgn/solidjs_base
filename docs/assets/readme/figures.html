@@ -270,15 +270,17 @@
         flex-direction: column;
         align-items: center;
       }
-      .solid-mark {
+      .hero-art {
         position: relative;
-        width: 150px;
-        height: auto;
-        z-index: 2;
-        filter: drop-shadow(0 14px 26px rgba(49, 90, 169, 0.55));
+        width: 196px;
+        height: 196px;
+        margin-bottom: -6px;
       }
-      :root[data-theme='light'] .solid-mark {
-        filter: drop-shadow(0 12px 20px rgba(49, 90, 169, 0.3));
+      .for-mark {
+        width: 15px;
+        height: 14px;
+        margin-right: 7px;
+        vertical-align: -2px;
       }
       .halo {
         position: absolute;
@@ -805,7 +807,8 @@
 
       /* Runtime feature figures share the existing palette and type scale. */
       .feature-head { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
-      .feature-mark { width: 38px; height: 38px; flex: none; opacity: .9; }
+      .feature-head > div { align-self: center; }
+      .feature-art { width: 168px; height: 168px; flex: none; margin: -12px 0 -4px; }
       .feature-two { gap: 16px; }
       .feature-panel { padding: 20px; }
       .feature-panel h3, .system-scene h3, .sitemap-strip h3 { margin: 12px 0 0; font-size: 18px; letter-spacing: -.015em; font-weight: 600; }
@@ -1087,7 +1090,11 @@
             </svg>
             Solid Base
             <span class="sep"></span>
-            <span class="for">for SolidJS 2 and Vite+</span>
+            <span class="for"
+              ><svg class="for-mark" viewBox="0 0 166 155.3" aria-hidden="true">
+                <use href="#i-solid" /></svg
+              >for SolidJS 2 and Vite+</span
+            >
           </div>
           <h1>
             Build your Solid app.<br /><span class="grad-text"
@@ -1107,14 +1114,13 @@
         </div>
         <div class="stack-wrap">
           <div class="halo"></div>
-          <svg
-            class="solid-mark"
-            viewBox="0 0 166 155.3"
-            role="img"
-            aria-label="SolidJS"
-          >
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="hero-art"
+            src="illustrations/hero.webp"
+            width="196"
+            height="196"
+            alt=""
+          />
           <div class="stack">
             <div class="slab" style="width: 236px">
               <span>Languages</span><span class="tools">Your locale list</span>
@@ -1144,8 +1150,21 @@
     <!-- 2. Fix once -->
     <section class="figure" id="fix-once">
       <div class="pad">
-        <p class="eyebrow">The problem</p>
-        <h2 class="title">A copied starter drifts. A dependency updates.</h2>
+        <div class="feature-head">
+          <div>
+            <p class="eyebrow">The problem</p>
+            <h2 class="title">
+              A copied starter drifts. A dependency updates.
+            </h2>
+          </div>
+          <img
+            class="feature-art"
+            src="illustrations/fix-once.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
+        </div>
         <div class="two">
           <div class="panel col">
             <div class="col-head">
@@ -1217,7 +1236,8 @@
               <span class="name mono">@evertondgn/solid-tooling</span
               ><span class="name mono">@evertondgn/solid-runtime</span>
               <span class="chip ok mono"
-                ><svg class="ico"><use href="#i-check" /></svg>vp update</span
+                ><svg class="ico"><use href="#i-check" /></svg>vp run
+                update-base</span
               >
             </div>
             <p class="note">
@@ -1231,23 +1251,34 @@
     <!-- 3. Before and after -->
     <section class="figure" id="before-after">
       <div class="pad">
-        <p class="eyebrow">Measured on the same application</p>
-        <h2 class="title">The configuration you stop maintaining</h2>
+        <div class="feature-head">
+          <div>
+            <p class="eyebrow">Measured on the same application</p>
+            <h2 class="title">The configuration you stop maintaining</h2>
+          </div>
+          <img
+            class="feature-art"
+            src="illustrations/before-after.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
+        </div>
         <div class="ba">
           <div>
             <div class="hero-pre">About</div>
-            <div class="hero-num grad-text">87<small>%</small></div>
+            <div class="hero-num grad-text">86<small>%</small></div>
             <div class="hero-cap">less configuration in your repository</div>
-            <div class="hero-sub">945 lines before.<br />125 lines after.</div>
+            <div class="hero-sub">945 lines before.<br />129 lines after.</div>
           </div>
           <div>
             <div class="panel meters">
               <div class="meter">
                 <span class="name mono">vite.config.ts</span>
-                <span class="bar"><i style="width: 11.2%"></i></span>
+                <span class="bar"><i style="width: 12.6%"></i></span>
                 <span class="nums mono"
                   ><span class="was">427</span><span class="arrow">→</span
-                  ><span class="now">48</span></span
+                  ><span class="now">54</span></span
                 >
               </div>
               <div class="meter">
@@ -1260,10 +1291,10 @@
               </div>
               <div class="meter">
                 <span class="name">Knip config</span>
-                <span class="bar"><i style="width: 31%"></i></span>
+                <span class="bar"><i style="width: 29.5%"></i></span>
                 <span class="nums mono"
                   ><span class="was">129</span><span class="arrow">→</span
-                  ><span class="now">40</span></span
+                  ><span class="now">38</span></span
                 >
               </div>
               <div class="meter">
@@ -1295,8 +1326,19 @@
     <!-- 4. First result -->
     <section class="figure" id="first-result">
       <div class="pad">
-        <p class="eyebrow">Quick start</p>
-        <h2 class="title">A rule of the package fires in your first run</h2>
+        <div class="feature-head">
+          <div>
+            <p class="eyebrow">Quick start</p>
+            <h2 class="title">A rule of the package fires in your first run</h2>
+          </div>
+          <img
+            class="feature-art"
+            src="illustrations/first-result.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
+        </div>
         <div class="first">
           <div class="win">
             <div class="win-bar">
@@ -1336,11 +1378,24 @@ Export on the declaration itself (export function, export const, export type) in
     <!-- 6. Optional features -->
     <section class="figure" id="only-what-you-use">
       <div class="pad">
-        <p class="eyebrow">Only what you use</p>
-        <h2 class="title">A clean starting point, even without the extras.</h2>
-        <p class="lede">
-          Client-only apps and desktop renderers can start here.
-        </p>
+        <div class="feature-head">
+          <div>
+            <p class="eyebrow">Only what you use</p>
+            <h2 class="title">
+              A clean starting point, even without the extras.
+            </h2>
+            <p class="lede">
+              Client-only apps and desktop renderers can start here.
+            </p>
+          </div>
+          <img
+            class="feature-art"
+            src="illustrations/only-what-you-use.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
+        </div>
         <div class="win only-code">
           <div class="win-bar"><span>vite.config.ts</span></div>
           <pre
@@ -1372,16 +1427,27 @@ Export on the declaration itself (export function, export const, export type) in
     <!-- 7. Verified -->
     <section class="figure" id="verified">
       <div class="pad">
-        <p class="eyebrow">How it is verified</p>
-        <h2 class="title">Check the packages in real applications</h2>
+        <div class="feature-head">
+          <div>
+            <p class="eyebrow">How it is verified</p>
+            <h2 class="title">Check the packages in real applications</h2>
+          </div>
+          <img
+            class="feature-art"
+            src="illustrations/verified.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
+        </div>
         <div class="stations">
           <div class="panel station">
-            <span class="when">Current revision</span>
-            <h3>Tests and inventory</h3>
-            <div class="figs"><b>1,186</b><span>Vitest passed</span></div>
-            <div class="figs"><b>319</b><span>E2E listed</span></div>
+            <span class="when">Package pull requests</span>
+            <h3>Tests of the packages and the app</h3>
+            <div class="figs"><b>1,258</b><span>Vitest tests</span></div>
+            <div class="figs"><b>320</b><span>E2E cases</span></div>
             <p>
-              1,001 runtime + 185 app.<br />164 E2E build + 155 production
+              1,071 runtime + 187 app.<br />165 E2E build + 155 production
               cases.
             </p>
           </div>
@@ -1412,15 +1478,19 @@ Export on the declaration itself (export function, export const, export type) in
           <div>
             <p class="eyebrow">Optional translations</p>
             <h2 class="title">Your locales. The same application code.</h2>
+            <p class="lede">
+              Catalogs stay beside the feature. Generation and locale mechanics
+              live in the packages.
+            </p>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/i18n.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
-        <p class="lede">
-          Catalogs stay beside the feature. Generation and locale mechanics live
-          in the packages.
-        </p>
         <div class="two feature-two">
           <div class="win">
             <div class="win-bar">
@@ -1466,15 +1536,19 @@ Export on the declaration itself (export function, export const, export type) in
           <div>
             <p class="eyebrow">Optional theme</p>
             <h2 class="title">The right theme before hydration.</h2>
+            <p class="lede">
+              defineTheme binds the behavior. Your app keeps its palette,
+              Provider and switcher.
+            </p>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/theme.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
-        <p class="lede">
-          defineTheme binds the behavior. Your app keeps its palette, Provider
-          and switcher.
-        </p>
         <div class="theme-scenes">
           <div class="theme-scene theme-light">
             <div class="scene-top">
@@ -1520,15 +1594,19 @@ Export on the declaration itself (export function, export const, export type) in
           <div>
             <p class="eyebrow">Middleware and security</p>
             <h2 class="title">One chain. One header policy.</h2>
+            <p class="lede">
+              createMiddleware({ security }) works with or without a translation
+              project.
+            </p>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/middleware.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
-        <p class="lede">
-          createMiddleware({ security }) works with or without a translation
-          project.
-        </p>
         <div class="boundary">
           <div class="boundary-title">
             <span class="chip accent"
@@ -1572,15 +1650,19 @@ Export on the declaration itself (export function, export const, export type) in
           <div>
             <p class="eyebrow">Production error protection</p>
             <h2 class="title">Keep the original failure on the server.</h2>
+            <p class="lede">
+              Register configureServerErrors in serverSetup. Wrap adapters with
+              protectServerOperation.
+            </p>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/server-errors.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
-        <p class="lede">
-          Register configureServerErrors in serverSetup. Wrap adapters with
-          protectServerOperation.
-        </p>
         <div class="error-flow">
           <div class="panel private-error">
             <span class="chip warn">Original failure</span>
@@ -1622,15 +1704,19 @@ Export on the declaration itself (export function, export const, export type) in
           <div>
             <p class="eyebrow">Optional SEO</p>
             <h2 class="title">From route metadata to crawlable content.</h2>
+            <p class="lede">
+              Choose head tags, robots and sitemap independently. Keep your
+              content and sources.
+            </p>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/seo.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
-        <p class="lede">
-          Choose head tags, robots and sitemap independently. Keep your content
-          and sources.
-        </p>
         <div class="seo-grid">
           <div class="panel feature-panel">
             <span class="chip accent">Head</span>
@@ -1676,15 +1762,19 @@ Disallow: /_server</pre>
           <div>
             <p class="eyebrow">Optional environment validation</p>
             <h2 class="title">Validate values where they enter the app.</h2>
+            <p class="lede">
+              An optional env.ts reuses the preset schemas and accepts your own
+              Standard Schema keys.
+            </p>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/env.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
-        <p class="lede">
-          An optional env.ts reuses the preset schemas and accepts your own
-          Standard Schema keys.
-        </p>
         <div class="win feature-code">
           <div class="win-bar"><span>env.ts</span></div>
           <pre
@@ -1725,28 +1815,32 @@ Disallow: /_server</pre>
           <div>
             <p class="eyebrow">Icons</p>
             <h2 class="title">Your SVGs become Solid components.</h2>
+            <p class="lede">
+              Declare a folder of SVGs or install an Iconify collection. Only
+              the icons you import reach the bundle.
+            </p>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/icons.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
-        <p class="lede">
-          The preset owns unplugin-icons. Your app chooses assets and Iconify
-          collections.
-        </p>
         <div class="icons-layout">
           <div class="panel icon-preview">
             <svg viewBox="0 0 166 155.3" role="img" aria-label="SolidJS">
               <use href="#i-solid" /></svg
-            ><span class="mono">solid.svg</span><span>src/assets/images</span>
+            ><span class="mono">solid.svg</span><span>src/assets/icons</span>
           </div>
           <div>
             <div class="win">
               <div class="win-bar">
-                <span>vite.config.ts · collection mapping</span>
+                <span>vite.config.ts · icon folder</span>
               </div>
               <pre class="code mono">icons: {
-  <span class="s">'my-images'</span>: <span class="s">'./src/assets/images'</span>
+  brand: <span class="s">'./src/assets/icons'</span>
 }</pre>
             </div>
             <div class="win icon-import">
@@ -1755,8 +1849,8 @@ Disallow: /_server</pre>
               </div>
               <pre
                 class="code mono"
-              ><span class="k">import</span> SolidIcon <span class="k">from</span>
-  <span class="s">'~icons/my-images/solid'</span></pre>
+              ><span class="k">import</span> { Solid } <span class="k">from</span> <span class="s">'icon:brand'</span>
+<span class="k">import</span> { Github } <span class="k">from</span> <span class="s">'icon:hugeicons'</span></pre>
             </div>
           </div>
         </div>
@@ -1776,15 +1870,19 @@ Disallow: /_server</pre>
           <div>
             <p class="eyebrow">Optional font loading</p>
             <h2 class="title">One asset list. Matching CSS and preloads.</h2>
+            <p class="lede">
+              Pass application-owned files and descriptors through fonts in
+              defineSolidApp.
+            </p>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/fonts.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
-        <p class="lede">
-          Pass application-owned files and descriptors through fonts in
-          defineSolidApp.
-        </p>
         <div class="panel font-source">
           <span class="chip accent">Your files + descriptors</span>
           <div class="font-specimen">Aa</div>
@@ -1825,27 +1923,31 @@ Disallow: /_server</pre>
           <div>
             <p class="eyebrow">Shared tool dependencies</p>
             <h2 class="title">Fewer versions in each application manifest.</h2>
+            <p class="lede">
+              Direct declarations, before and after centralization. Transitive
+              packages are not counted.
+            </p>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/libraries.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
-        <p class="lede">
-          Direct declarations, before and after centralization. Transitive
-          packages are not counted.
-        </p>
         <div class="panel deps-table">
           <div class="deps-row deps-head">
             <span>Application</span><span>Before</span><span>Now</span
             ><span>Fewer</span>
           </div>
           <div class="deps-row">
-            <b>Boilerplate</b><span>28</span><strong>14</strong
-            ><span class="saving">14</span>
+            <b>Boilerplate</b><span>28</span><strong>15</strong
+            ><span class="saving">13</span>
           </div>
           <div class="deps-row">
-            <b>Client-only</b><span>16</span><strong>5</strong
-            ><span class="saving">11</span>
+            <b>Client-only</b><span>16</span><strong>6</strong
+            ><span class="saving">10</span>
           </div>
           <div class="deps-row">
             <b>SSR plain</b><span>17</span><strong>5</strong
@@ -1862,7 +1964,7 @@ Disallow: /_server</pre>
         </div>
         <p class="caption">
           Minimal fixtures exclude the tooling and runtime packages injected by
-          the harness. Installed direct totals: 7, 7 and 9.
+          the harness. Installed direct totals: 8, 7 and 9.
         </p>
         <div class="foot-rail">
           <b>One update path</b
@@ -1948,9 +2050,13 @@ Disallow: /_server</pre>
             <p class="eyebrow">Security headers by default</p>
             <h2 class="title">Eight headers and a nonce CSP, unconfigured.</h2>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/security-headers.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
         <div class="win term term-win feature-code">
           <div class="win-bar">
@@ -2000,15 +2106,19 @@ Disallow: /_server</pre>
           <div>
             <p class="eyebrow">Markdown and llms.txt</p>
             <h2 class="title">Every opted-in page, also as Markdown.</h2>
+            <p class="lede">
+              The runtime converts the settled HTML of the same page, so there
+              is no second copy of the content.
+            </p>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/markdown-llms.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
-        <p class="lede">
-          The runtime converts the settled HTML of the same page, so there is no
-          second copy of the content.
-        </p>
         <div class="first">
           <div class="win term term-win">
             <div class="win-bar">
@@ -2054,9 +2164,13 @@ Disallow: /_server</pre>
               Tabs from the previous build reload only where nothing is lost.
             </h2>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/outdated-page.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
         <div class="pipeline flow4">
           <div>
@@ -2116,9 +2230,13 @@ Disallow: /_server</pre>
             <p class="eyebrow">Publication limits</p>
             <h2 class="title">Sitemaps and Markdown run inside a budget.</h2>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/publication-limits.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
         <p class="group-head">Shared controller, per process</p>
         <div class="cards">
@@ -2175,11 +2293,15 @@ Disallow: /_server</pre>
         <div class="feature-head">
           <div>
             <p class="eyebrow">Entries of @evertondgn/solid-runtime</p>
-            <h2 class="title">63 entries. Import the ones you use.</h2>
+            <h2 class="title">64 entries. Import the ones you use.</h2>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/runtime-entries.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
         <div class="panel hbars entry-bars">
           <div class="hbar">
@@ -2216,8 +2338,8 @@ Disallow: /_server</pre>
           </div>
           <div class="hbar">
             <span class="lbl mono">theme</span
-            ><span class="track"><i style="width: 66.7%"></i></span
-            ><span class="n">10</span
+            ><span class="track"><i style="width: 73.3%"></i></span
+            ><span class="n">11</span
             ><span class="ex mono"
               >define-theme · create-theme · theme-storage</span
             >
@@ -2254,9 +2376,13 @@ Disallow: /_server</pre>
             <p class="eyebrow">architecture/layer-imports</p>
             <h2 class="title">Imports only point down the layers.</h2>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/layers.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
         <div class="stack-rows">
           <div class="layer-row top">
@@ -2314,9 +2440,13 @@ Disallow: /_server</pre>
             <p class="eyebrow">Shared lefthook.yml</p>
             <h2 class="title">Each Git step runs the checks that fit it.</h2>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/git-hooks.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
         <div class="hook-flow">
           <div class="panel station">
@@ -2367,9 +2497,13 @@ Disallow: /_server</pre>
               Colors, radii and font sizes come from tokens.
             </h2>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/css-tokens.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
         <div class="css-pair">
           <div class="win">
@@ -2408,7 +2542,7 @@ Disallow: /_server</pre>
           <span class="chip accent">colors 36</span
           ><span class="chip accent">fonts 11</span
           ><span class="chip accent">shadows 7</span
-          ><span class="chip accent">grids 6</span
+          ><span class="chip accent">grids 5</span
           ><span class="chip accent">radius 5</span
           ><span class="chip accent">zIndex 3</span>
         </div>
@@ -2424,15 +2558,19 @@ Disallow: /_server</pre>
           <div>
             <p class="eyebrow">Knip, packaged</p>
             <h2 class="title">Dead code is reported before the push.</h2>
+            <p class="lede">
+              vp run dead-code-project runs Knip with the entries of a Solid
+              app, then again with --strict.
+            </p>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/dead-code.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
-        <p class="lede">
-          vp run dead-code-project runs Knip with the entries of a Solid app,
-          then again with --strict.
-        </p>
         <div class="first">
           <div class="win term term-win">
             <div class="win-bar">
@@ -2461,9 +2599,13 @@ THEME_COOKIE_NAME  <span class="dim">src/constants/theme.ts:6:14</span></pre>
             <p class="eyebrow">solidTest from solid-tooling</p>
             <h2 class="title">Node, DOM and a real browser in one run.</h2>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/vitest-projects.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
         <div class="panel proj-table">
           <div class="proj-row">
@@ -2474,7 +2616,7 @@ THEME_COOKIE_NAME  <span class="dim">src/constants/theme.ts:6:14</span></pre>
                 >Node, with stand-ins for build-only modules</span
               >
             </div>
-            <div class="count"><b>68</b><span>12 files</span></div>
+            <div class="count"><b>70</b><span>13 files</span></div>
           </div>
           <div class="proj-row">
             <b class="mono">dom</b>
@@ -2496,7 +2638,7 @@ THEME_COOKIE_NAME  <span class="dim">src/constants/theme.ts:6:14</span></pre>
           </div>
         </div>
         <div class="foot-rail">
-          <b>185 passed</b
+          <b>187 tests</b
           ><span
             >apps/boilerplate at this revision. Coverage thresholds: 80% lines,
             functions and statements, 75% branches.</span
@@ -2510,14 +2652,18 @@ THEME_COOKIE_NAME  <span class="dim">src/constants/theme.ts:6:14</span></pre>
         <div class="feature-head">
           <div>
             <p class="eyebrow">Playwright inventory of apps/boilerplate</p>
-            <h2 class="title">319 E2E cases across 15 areas.</h2>
+            <h2 class="title">320 E2E cases across 15 areas.</h2>
           </div>
-          <svg class="feature-mark" viewBox="0 0 166 155.3" aria-hidden="true">
-            <use href="#i-solid" />
-          </svg>
+          <img
+            class="feature-art"
+            src="illustrations/e2e-coverage.webp"
+            width="168"
+            height="168"
+            alt=""
+          />
         </div>
         <div class="legend">
-          <span><i class="fix"></i>E2E build, 164 cases</span
+          <span><i class="fix"></i>E2E build, 165 cases</span
           ><span><i class="prod"></i>Production build, 155 cases</span>
         </div>
         <div class="panel hbars">
@@ -2529,9 +2675,9 @@ THEME_COOKIE_NAME  <span class="dim">src/constants/theme.ts:6:14</span></pre>
           <div class="hbar">
             <span class="lbl">I18n</span
             ><span class="track"
-              ><i style="width: 23.4%"></i
+              ><i style="width: 24.7%"></i
               ><i class="prod" style="width: 28.6%"></i></span
-            ><span class="n">40</span>
+            ><span class="n">41</span>
           </div>
           <div class="hbar">
             <span class="lbl">Home</span
@@ -2604,8 +2750,8 @@ THEME_COOKIE_NAME  <span class="dim">src/constants/theme.ts:6:14</span></pre>
           </div>
         </div>
         <p class="caption">
-          Enumerated with playwright test --list, without running them: 26 files
-          for the E2E build and 12 for the production build.
+          Counted with playwright test --list: 26 files for the E2E build and 12
+          for the production build. CI runs both.
         </p>
       </div>
     </section>

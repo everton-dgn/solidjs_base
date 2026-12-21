@@ -4,6 +4,12 @@
 
 # Solid Base
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/hero-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/hero-light.webp" />
+  <img src="docs/assets/readme/hero-light.webp" alt="Solid Base for SolidJS 2 and Vite+: one foundation for languages, theme, server protection, SEO, assets and tooling, installed as solid-tooling and solid-runtime." width="800" />
+</picture>
+
 **Build your Solid app. Stop rebuilding its foundation.**
 
 Solid Base is three npm packages for SolidJS 2 apps on
@@ -34,7 +40,7 @@ path in the [quick start](#quick-start).
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/fix-once-dark.webp" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/fix-once-light.webp" />
-  <img src="docs/assets/readme/fix-once-light.webp" alt="Copied configs drift between apps A, B and C. On Solid Base, thin app configs take one shared fix through vp update." width="800" />
+  <img src="docs/assets/readme/fix-once-light.webp" alt="Copied configs drift between apps A, B and C. On Solid Base, thin app configs take one shared fix through vp run update-base." width="800" />
 </picture>
 
 The workspace also contains the private application generator in
@@ -84,47 +90,24 @@ When the defaults do not fit, `defineSolidApp` takes extra plugins through
 public assets and static paths, without forking the preset. See the
 [application config guide](packages/solid-tooling/docs/app-config.md).
 
-## Why you can trust it
-
-- The packages are tested as installed packages. In the CI run of the 0.10.0
-  release pull request
-  ([run 44206537981](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981)),
-  the Packages job ran `vp run validate`, the checks used in release
-  verification: 1,047 runtime tests, 368 tooling tests and 194 icons plugin
-  tests passed, and the three packed packages passed all 14 installed
-  application cases with Bun's `hoisted` and `isolated` linkers. In the same
-  run, the boilerplate app passed 185 Vitest tests and 164 end-to-end cases
-  against its E2E build.
-- You can check where a version came from. The release workflow publishes
-  through npm trusted publishing, with no stored npm token, and each version it
-  publishes carries npm provenance that names the commit and the workflow run
-  that built it. The first version of each package was published by hand and has
-  none.
-- <a name="before-and-after"></a>The configuration left in an app is counted.
-  The tooling README compares the five config files of the boilerplate app with
-  the starter's 945 lines, file by file, in
-  [the configuration you stop maintaining](packages/solid-tooling/README.md#the-configuration-you-stop-maintaining).
-
-[How it is verified](#how-it-is-verified) lists every suite.
-
 ## Before you adopt it
 
 > [!IMPORTANT]
 > Solid Base is young. The first package version reached npm on 2026-11-12, and
-> the three packages published 0.10.0 on 2026-11-18. Below 1.0.0, a breaking
-> change raises the minor version, and 0.10.0 has one in each package. The
-> packages pin the versions they are tested with, so update them together and
-> read the [release notes](https://github.com/everton-dgn/solidjs_base/releases)
-> first ([versions](packages/solid-tooling/docs/limits.md#versions)).
+> 0.11.0 on 2026-11-28. Below 1.0.0, a breaking change raises the minor version.
+> The packages pin the versions they are tested with, so update them together
+> and read the
+> [release notes](https://github.com/everton-dgn/solidjs_base/releases) first
+> ([versions](packages/solid-tooling/docs/limits.md#versions)).
 
-| You need               | Solid Base expects                                                                                                                                                                                  |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Node                   | The range in `engines.node` of each package manifest, shown by the Node badge above                                                                                                                 |
-| Vite+                  | `vite-plus` at the exact version of the peer in the [tooling](packages/solid-tooling/package.json) and [icons plugin](packages/vite-plugin-solid-icons/package.json) manifests                      |
-| Solid                  | `@solidjs/web` at the exact version of the peer in the [runtime](packages/solid-runtime/package.json) and icons plugin manifests                                                                    |
-| A host for SSR         | Vercel's output format: Nitro always uses its `vercel` preset. A client-only build (`ssr: false`) writes a static `dist/` with no server ([applications with no server](docs/tooling/no-server.md)) |
-| A folder layout        | The boilerplate layout, for the full preset, the test presets, Knip and the CSS policy. The lint and format presets need none ([known limits](packages/solid-tooling/docs/limits.md#known-limits))  |
-| Room in `node_modules` | The tooling installs the tools of features you do not use: 8.41% more `node_modules` with Bun's hoisted linker, in the [ADR 0027 measurement](docs/ADRs/0027-packaged-tool-dependencies.md)         |
+| You need               | Solid Base expects                                                                                                                                                                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node                   | The range in `engines.node` of each package manifest, shown by the Node badge above                                                                                                                                                                             |
+| Vite+                  | `vite-plus` at the exact version of the peer in the [tooling](packages/solid-tooling/package.json) and [icons plugin](packages/vite-plugin-solid-icons/package.json) manifests                                                                                  |
+| Solid                  | `solid-js`, `@solidjs/web` and `@solidjs/router` at the exact versions of the peers in the [runtime](packages/solid-runtime/package.json) manifest; the icons plugin needs the same `@solidjs/web`                                                              |
+| A host for SSR         | Vercel's output format: Nitro uses its `vercel` preset, or prerenders the pages for a static host with `output: 'static'`. A client-only build (`ssr: false`) writes a static `dist/` with no server ([applications with no server](docs/tooling/no-server.md)) |
+| A folder layout        | The boilerplate layout, for the full preset, the test presets, Knip and the CSS policy. The lint and format presets need none ([known limits](packages/solid-tooling/docs/limits.md#known-limits))                                                              |
+| Room in `node_modules` | The tooling installs the tools of features you do not use: 8.41% more `node_modules` with Bun's hoisted linker, in the [ADR 0027 measurement](docs/ADRs/0027-packaged-tool-dependencies.md)                                                                     |
 
 There is no eject command. Each runtime feature is a separate import, so you can
 replace one at a time with your own code. More answers are in
@@ -161,6 +144,16 @@ import { defineConfig } from 'vite-plus'
 export default defineConfig({ fmt, lint })
 ```
 
+With Bun, set `"trustedDependencies": []` in your `package.json` before you
+install. Otherwise the postinstall of Lefthook, which comes with the tooling,
+can create a sample config or change your Git hooks
+([Git hooks](packages/solid-tooling/docs/commits-and-hooks.md)).
+
+The lint preset treats warnings as errors and turns on type-aware rules, so
+expect reports on the first run. In `src/`, it also refuses `console` and allows
+`fetch` in one module only. Turn off what does not fit in `lint.overrides`
+([changing the preset](packages/solid-tooling/docs/lint.md#changing-the-preset)).
+
 For the whole preset, with Vite+ and the Solid dependencies your app imports
 already installed, add the tooling for development and the runtime for the app:
 
@@ -186,68 +179,10 @@ Apps on the tooling skip that step: `defineSolidApp` already loads the plugin.
 
 The three fixtures are minimal apps that CI installs from the packed tarballs:
 [client-only](fixtures/apps/client-only), [SSR](fixtures/apps/ssr-plain) and
-[translated SSR](fixtures/apps/ssr-i18n). Copy the folder of the closest one to
-a new project outside this repository. They are test harnesses, so a copy takes
-three to five changes.
-
-<details>
-<summary>The changes a copy takes, and the build they gave</summary>
-
-These are the changes we made on 2026-11-17 to copies of client-only and SSR
-with the 0.8.0 packages. The translated SSR fixture has not been tried this way
-yet.
-
-1. Add a `build` script: `"scripts": { "build": "vp build" }`. The SSR copy also
-   takes `"start": "vp preview"`.
-2. Remove the `fonts` block from `vite.config.ts`, or point it to a real font
-   file: the harness creates `src/assets/scenario.woff2` during its run. In the
-   SSR copy, also remove `FontLinks` from `src/App.tsx`.
-3. Add a `.gitignore` with `node_modules`, `dist`, `src/icon-collections.d.ts`
-   and `src/@types/routes.d.ts`, so `vp check` skips generated files. The SSR
-   copy also lists `.vercel`, `.nitro` and `.output`.
-4. SSR only: create `.env` with `VITE_SITE_URL=https://example.com`, or remove
-   `seo` from `vite.config.ts`. Without either, the build fails with
-   `Error: Missing site origin: VITE_SITE_URL`.
-5. Delete `src/helpers/probe/`, which holds the harness tests.
-
-Then install the packages and build:
-
-```bash
-vp add -D @evertondgn/solid-tooling
-vp add @evertondgn/solid-runtime
-vp run build
-```
-
-With changes 1 to 4, `vp run build` passed in both copies, and the SSR build
-wrote `.vercel/output`. The client-only copy also passed `vp check`, before and
-after change 5. Its build, with Node 26.13.1 and vp 1.6.0 on macOS:
-
-```text
-$ vp build ⊘ cache disabled
-transforming...
-✓ 93 modules transformed.
-rendering chunks...
-computing gzip size...
-dist/index.html                 0.19 kB │ gzip:  0.16 kB
-dist/assets/index-CrSh0w8D.js  67.84 kB │ gzip: 26.22 kB
-
-✓ built in 429ms
-```
-
-Its whole `vite.config.ts` is the fixture's file without the `fonts` block, as
-in [Why it exists](#why-it-exists). With `ssr: false`, the build writes
-`dist/index.html` and one JavaScript file, with no Nitro or server bundle.
-
-Before you build your app on the copy, replace the harness scaffolding: the
-package name, the `scenario` icon collection and `src/assets/icons/mark.svg`,
-the probe `App.tsx`, the `<27` upper bound in `engines.node`, and
-`@iconify-json/hugeicons` if your app does not use that collection. The SSR copy
-also has the `x-scenario-env` header in `src/middleware.ts`, the scenario labels
-in `env.ts`, a `src/infra/server/renderServerError/` that throws on purpose, the
-example site in `src/seo-site.ts` and the example `articles`, `catalog` and
-`sitemaps` routes.
-
-</details>
+[translated SSR](fixtures/apps/ssr-i18n). Copy the folder of the closest one, at
+the tag of the version you install, to a new project outside this repository.
+[Start an application from a fixture](docs/start-from-a-fixture.md) lists the
+changes, the build they gave and the scaffolding to replace.
 
 ### See the complete app
 
@@ -265,49 +200,27 @@ Open `http://127.0.0.1:3000/`: the app's `.env` sets that host and port. The
 
 ### Update the packages
 
-Raise both packages in one command. The icons plugin comes with the tooling, at
-the same version:
+From the version after 0.11.0 on, one command of the installed tooling updates
+the three packages together with the versions they were tested with, such as
+Solid, the router, Vite+ and the overrides:
 
 ```bash
-vp update -L @evertondgn/solid-tooling @evertondgn/solid-runtime
+vp run update-base --dry-run
+vp run update-base
 ```
 
-`-L` is needed while the packages are `0.x`: a range such as `^0.7.0` stops
-below 0.8.0. On 2026-11-17, with vp 1.6.0 and Bun 1.4.4 on macOS, in a copy of
-the client-only fixture pinned to 0.7.0, the command rewrote both ranges to
-`^0.8.0` and installed the icons plugin 0.8.0 with them:
+The first line only prints the changes. The second writes them, installs, and
+compares what was installed. `--to <version>` picks another version. It writes
+nothing when a step needs your decision, such as a patch for an older version
+([what it checks](packages/solid-tooling/docs/app-config.md#updating-the-packages)).
 
-```text
-^ @evertondgn/solid-tooling 0.7.0 -> 0.8.0
-^ @evertondgn/solid-runtime 0.7.0 -> 0.8.0
-```
-
-Then align the versions the packages were tested with. The runtime and the
-tooling declare them as exact peers:
-
-```bash
-npm view @evertondgn/solid-runtime peerDependencies
-npm view @evertondgn/solid-tooling peerDependencies
-```
-
-- Set `solid-js`, `@solidjs/web` and the `@solidjs/signals` and
-  `@solidjs/compiler` overrides to the runtime's `@solidjs/web` version.
-- Set `vite-plus` to the tooling's version, and the `vite` alias and override to
-  the Vite+ core of that version, which has a version of its own: `vp migrate`
-  sets both, and `npm view vite-plus@<version> dependencies.vite` prints the
-  alias.
-- Set `@inlang/paraglide-js` too if your app has translations; that peer is
-  optional.
-
-`@solidjs/router` and the `vite` and `vitest` overrides have no peer to read.
-The fixtures hold the whole set that CI installs with each version: compare your
-manifest with the closest fixture's `package.json` at the tag of the new
-version, such as
-[client-only at `solid-tooling@0.8.0`](https://github.com/everton-dgn/solidjs_base/blob/solid-tooling@0.8.0/fixtures/apps/client-only/package.json).
-The [release notes](https://github.com/everton-dgn/solidjs_base/releases) list
-the other breaking changes, such as a new Node version. Do not raise `solid-js`
-with `-L`: the newest Solid release can be newer than the one the packages were
-tested with.
+Follow the [manual update](docs/manual-update.md) when the app is on 0.11.0 or
+earlier, uses only the icons plugin, declares the versions in a `catalog:` or
+sits in a monorepo. Read the
+[release notes](https://github.com/everton-dgn/solidjs_base/releases) first: a
+breaking change can ask for a new Node version. Do not raise `solid-js` alone,
+because the newest Solid can be newer than the one the packages were tested
+with.
 
 ## See it work
 
@@ -407,8 +320,7 @@ The
 [installed application scenarios](docs/ADRs/0021-installed-application-scenarios.md)
 check this on real bundles. A case fails when a disabled theme or translation
 setup leaves its modules in the bundle, or when a client-only build loads Nitro.
-All 14 application cases passed in the CI run of the 0.10.0 release pull request
-([job 134474054049](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981/job/134474054049)).
+
 A desktop renderer uses the client-only build; desktop packaging stays in your
 application. The tooling still installs the tools of a feature you leave out:
 they stay out of the bundle and stay in `node_modules`
@@ -430,18 +342,20 @@ they stay out of the bundle and stay in `node_modules`
 - Your app needs the full preset with another folder layout, or a server build
   for a host other than Vercel's output format
   ([requirements](#before-you-adopt-it)).
-- You cannot pin exact versions. `vite-plus` and `@solidjs/web` are exact peers
-  of the packages.
+- You cannot pin exact versions. `vite-plus`, `solid-js`, `@solidjs/web` and
+  `@solidjs/router` are exact peers of the packages.
 - Install size matters more than fewer declarations
   ([the measured cost](packages/solid-tooling/README.md#fewer-tool-versions-in-each-manifest)).
 
 ## Questions before you adopt it
 
-**I do not deploy to Vercel.** The SSR build writes `.vercel/output`, because
-the preset always uses Nitro's `vercel` preset. A client-only build
-(`ssr: false`) writes a static `dist/` with no server, and the
-[no-server guide](docs/tooling/no-server.md) covers static hosts, folders and
-app shells. Another SSR host is not supported by the preset today.
+**I do not deploy to Vercel.** Use a static host. `output: 'static'` prerenders
+each page to `.output/public`, for an app whose pages have fixed paths and need
+no server function
+([what a static output can hold](packages/solid-tooling/docs/app-config.md#static-output)),
+and `ssr: false` writes a client-only `dist/`
+([no-server guide](docs/tooling/no-server.md)). A server that renders on each
+request runs only on Vercel's output format today.
 
 **My project has another layout.** Start with the
 [lint and format presets](#add-the-packages-to-an-existing-app). They need no
@@ -471,11 +385,11 @@ shows what `defineSolidApp` replaces.
 
 **Can I use only part of it?** Yes for the lint and format presets, and for the
 [icons plugin](packages/vite-plugin-solid-icons/README.md) in a Vite+ app with
-SolidJS 2. The runtime is built and tested under the tooling preset: 27 of its
-64 entries read `virtual:solid-app/*` modules that only `defineSolidApp` serves,
-among them `createMiddleware`, the public errors, the language helpers and SEO.
-The theme and the security headers read none, but no entry was run without the
-preset
+SolidJS 2. Of the 64 entries of the runtime, 27 read `virtual:solid-app/*`
+modules that only `defineSolidApp` serves, among them `createMiddleware`, the
+public errors, the language helpers and SEO. Another 34, such as the theme and
+the security headers, load with Vite and the Solid plugin alone, and a test
+checks that
 ([what each entry reads](packages/solid-runtime/docs/entry-points.md#entry-points)).
 
 ## The boilerplate app
@@ -496,58 +410,42 @@ to see the features wired together:
 - Outdated pages that recover after a deploy, code of the app that no package
   ships
   ([recovery guide](apps/boilerplate/docs/server-errors/recovery.md#outdated-page-after-a-deploy)).
-- 319 Playwright cases in 15 areas, enumerated with `playwright test --list`. CI
-  runs the 164 of the E2E build; the 155 of the production build run locally.
+- 320 Playwright cases in 15 areas, 165 on the E2E build and 155 on the
+  production build, and a load suite of 6 cases for the publication limits.
 
 ## How it is verified
 
-The counts below come from the CI run of the 0.10.0 release pull request
-([run 44206537981](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981)).
-Its Packages job ran `vp run validate`, the checks used in release verification
-([job 134474054049](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981/job/134474054049)).
+The packages are tested as installed packages: CI packs the three, installs them
+in the [fixture apps](fixtures/apps) outside the workspace with Bun's `hoisted`
+and `isolated` linkers, and builds and runs each app. Every pull request that
+changes a package runs these suites ([CI coverage](docs/development.md#ci)):
 
-| Suite                             | Result                                                                                                                                                         | Details                                                                     |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Tooling package                   | 368 `node --test` tests passed in CI, from the 45 test files of the pull request head                                                                          | [Tooling](packages/solid-tooling/README.md#how-it-is-tested)                |
-| Runtime package                   | 1,047 Vitest tests in 104 files passed in CI, with 97.46% of statements covered                                                                                | [Runtime](packages/solid-runtime/README.md#how-it-is-tested)                |
-| Icons plugin                      | 194 tests in 39 suites passed in CI                                                                                                                            | [Icons plugin](packages/vite-plugin-solid-icons/README.md#how-it-is-tested) |
-| Packed tarballs                   | 3 tooling, 6 runtime and 8 icons plugin tests passed in CI                                                                                                     | The same three READMEs                                                      |
-| Installed application scenarios   | 14 application cases passed in CI: 3 client-only, 9 SSR and 2 translated SSR, with Bun's `hoisted` and `isolated` linkers; their test file ran 22 tests in all | [Tooling](packages/solid-tooling/README.md#how-it-is-tested)                |
-| Release automation                | 164 tests passed in CI                                                                                                                                         | [Releasing](docs/releasing.md)                                              |
-| Boilerplate app, Vitest           | 185 tests in 32 files passed in CI ([job](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981/job/134474053995))                              | [App](apps/boilerplate/README.md#how-it-is-tested)                          |
-| Boilerplate app, E2E build        | 164 Playwright cases passed in CI ([job](https://github.com/everton-dgn/solidjs_base/actions/runs/44206537981/job/134474053917))                               | [App](apps/boilerplate/README.md#how-it-is-tested)                          |
-| Boilerplate app, production build | 155 Playwright cases, listed locally with `playwright test --list` on 2026-11-17 at `4d2c326`; the CI does not run this suite                                  | [App](apps/boilerplate/README.md#how-it-is-tested)                          |
+| Suite                           | What runs                                 |
+| ------------------------------- | ----------------------------------------- |
+| Tooling package                 | 494 tests                                 |
+| Runtime package                 | 1,071 tests in 109 files                  |
+| Icons plugin                    | 199 tests                                 |
+| Installed application scenarios | 17 applications                           |
+| Boilerplate app                 | 187 Vitest tests and 326 Playwright cases |
+| Release and CI automation       | 202 tests                                 |
 
-The installed scenarios pack the three packages and install them in the
-[fixture apps](fixtures/apps), outside the workspace. A case fails when a
-disabled feature leaves its modules in the bundle, when a client-only build
-loads Nitro, or when a packaged development tool reaches an emitted module.
-Negative probes, run by hand with `SCENARIO_MUTATION`, inject a regression into
-a temporary copy and must make their case fail
-([ADR 0021](docs/ADRs/0021-installed-application-scenarios.md)). CI picks jobs
-by changed paths, so a documentation-only change does not run every suite
-([CI coverage](docs/development.md#ci)).
+A scenario fails when a disabled feature leaves its modules in the bundle, when
+a client-only build loads Nitro, or when a development tool reaches an emitted
+module. CI picks jobs by changed paths, so a documentation-only change does not
+run every suite.
 
-The release workflow publishes through npm trusted publishing, with no stored
-npm token. Each version it publishes carries npm provenance (an SLSA v1
-provenance statement) that names the commit and the workflow run that built it.
-The statement shows where a tarball came from and says nothing about bugs in the
-code. The first version of each package was published by hand and has none
-([security policy](SECURITY.md)). On 2026-11-17, in a copy of the client-only
-fixture with the 0.8.0 packages, `npm audit signatures` checked every installed
-package, these three among them:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/verified-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/verified-light.webp" />
+  <img src="docs/assets/readme/verified-light.webp" alt="A pull request that changes a package runs 1,258 Vitest tests and 320 E2E cases, each release installs the packed tarballs, and npm gets signed provenance." width="800" />
+</picture>
 
-```text
-$ npm audit signatures
-314 packages have verified registry signatures
-
-133 packages have verified attestations
-(use --json --include-attestations to view attestation details)
-```
-
-The attestations of the three 0.8.0 packages name
-`.github/workflows/release.yml` on `refs/heads/main` and commit `11626d7`. A new
-package follows the [new-package procedure](docs/releasing.md#new-package).
+You can also check where a version came from. The release workflow publishes
+through npm trusted publishing, with no stored npm token, and each version it
+publishes carries npm provenance that names the commit and the workflow run. It
+says nothing about bugs in the code, and the first version of each package was
+published by hand and has none
+([how to check it](docs/releasing.md#checking-the-provenance-of-a-version)).
 
 ## Documentation and roadmap
 

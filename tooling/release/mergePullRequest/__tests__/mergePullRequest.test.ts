@@ -4,6 +4,7 @@ import { describe, it } from 'node:test'
 import { RELEASE_WORKFLOW } from '../decisions.ts'
 import { mergePullRequest } from '../index.ts'
 import { TIMED_OUT_EXIT_CODE } from '../runner.ts'
+import type { RunCommand } from '../types.ts'
 import {
   BAD_GATEWAY,
   checkRun,
@@ -27,6 +28,9 @@ const TIMED_OUT = {
   stdout: '',
   stderr: 'gh api did not finish within 2 minute(s) and was stopped.'
 }
+
+// Longer than the time limit of the harness.
+const LONG_INTERVAL = 90_000
 
 describe('mergePullRequest refusals', () => {
   it('refuses a closed pull request before any other read', async () => {
@@ -259,6 +263,67 @@ describe('mergePullRequest CI', () => {
     assert.deepEqual(writes(calls), [])
   })
 
+  it('never waits past the time limit when the interval is longer', async () => {
+    const github = featureGitHub()
+    github.checkRuns = {}
+    const { request } = createHarness({ github })
+    const { environment, timing } = request
+
+    await assert.rejects(
+      mergePullRequest({
+        ...request,
+        timing: { ...timing, interval: LONG_INTERVAL }
+      })
+    )
+    assert.equal(environment.now(), timing.checkTimeout)
+  })
+
+  for (const { name, change, message } of [
+    {
+      name: 'a conversation opened',
+      change: {
+        threadPages: [
+          [
+            {
+              isResolved: false,
+              path: 'src/rule.ts',
+              line: 12,
+              originalLine: 12,
+              author: 'octocat'
+            }
+          ]
+        ]
+      },
+      message: /1 unresolved review conversation/u
+    },
+    {
+      name: 'the base changed',
+      change: {
+        pullRequest: { ...featureGitHub().pullRequest, baseBranch: 'next' }
+      },
+      message: /The base of #7 changed from main to next/u
+    }
+  ]) {
+    it(`does not merge when ${name} during the wait for CI required`, async () => {
+      const github = featureGitHub()
+      const { request, calls } = createHarness({ github })
+      const { environment } = request
+      const run: RunCommand = async command => {
+        const result = await environment.run(command)
+        if (command.args[1]?.includes('/check-runs?')) {
+          Object.assign(github, change)
+        }
+        return result
+      }
+
+      await assert.rejects(
+        mergePullRequest({ ...request, environment: { ...environment, run } }),
+        message
+      )
+      assert.deepEqual(writes(calls), [])
+    })
+  }
+
   it('fails when CI required does not appear in time', async () => {
     const github = featureGitHub()
     github.checkRuns = { [HEAD]: [[]] }
@@ -395,6 +460,22 @@ describe('mergePullRequest merge', () => {
         ['repos/{owner}/{repo}/pulls/42/merge']
       )
     }
+  })
+
+  it('stops when the uncertain merge of the head was the merge of another one', async () => {
+    const github = featureGitHub()
+    github.mergeResult = TIMED_OUT
+    github.pullRequestAfterMerge = {
+      state: 'MERGED',
+      mergeSha: MERGE_SHA,
+      headSha: OTHER_SHA
+    }
+    const { request } = createHarness({ github })
+
+    await assert.rejects(
+      mergePullRequest(request),
+      new RegExp(`#7 is merged at the head ${OTHER_SHA}, not at ${HEAD}`, 'u')
+    )
   })
 
   it('stops without sending the merge again when the pull request is still open after an uncertain merge', async () => {

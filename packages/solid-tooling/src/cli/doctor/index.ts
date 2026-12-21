@@ -1,4 +1,4 @@
-import { access, readFile, readdir, realpath } from 'node:fs/promises'
+import { readFile, readdir, realpath } from 'node:fs/promises'
 import { createRequire, findPackageJSON } from 'node:module'
 import path from 'node:path'
 import process from 'node:process'
@@ -8,26 +8,12 @@ import * as v from 'valibot'
 
 import { readDependencies } from '../../knip/readDependencies/index.ts'
 import { agents } from '../agents/index.ts'
+import { findInstallRoot } from '../findInstallRoot/index.ts'
+import { hasFile } from '../hasFile/index.ts'
+import { satisfies } from '../semver.ts'
 import { featureWarnings } from './features.ts'
 import type { Check, Preset, Report } from './types.ts'
 
-type RangePredicate = (version: string, range: string) => boolean
-type VersionRange = { version: string; range: string }
-
-// WHY: semver ships CommonJS without type declarations, and the package does
-// not add @types/semver for one function, so the guard types the export.
-const testRange: unknown = createRequire(import.meta.url)(
-  'semver/functions/satisfies.js'
-)
-function isRangePredicate(value: unknown): value is RangePredicate {
-  return typeof value === 'function'
-}
-function satisfies({ version, range }: VersionRange): boolean {
-  if (!isRangePredicate(testRange)) {
-    throw new Error('Invalid semver installation')
-  }
-  return testRange(version, range)
-}
 const versionsSchema = v.optional(v.record(v.string(), v.string()))
 const peerMetadata = v.object({ optional: v.optional(v.boolean()) })
 const engines = v.object({ node: v.optional(v.string()) })
@@ -69,8 +55,11 @@ const FAMILY = new Set([
   '@solidjs/web',
   '@solidjs/compiler',
   '@solidjs/signals',
-  '@solidjs/diagnostics'
+  '@solidjs/diagnostics',
+  '@solidjs/router'
 ])
+// The packages of the family with a version of their own.
+const OWN_VERSION = new Set(['@solidjs/compiler', '@solidjs/router'])
 const VALIDATION_TASKS = new Set([
   'validate',
   'check:ci',
@@ -92,12 +81,14 @@ async function manifest(file: string): Promise<Manifest> {
     throw new ManifestError(file, { cause: error })
   }
 }
-async function isAccessible(file: string): Promise<boolean> {
+// A runtime without this entry still has a package.json with its version.
+function runtimeEntryFolder(source: string): string | undefined {
   try {
-    await access(file)
-    return true
+    return path.dirname(
+      createRequire(source).resolve('@evertondgn/solid-runtime/env')
+    )
   } catch {
-    return false
+    return undefined
   }
 }
 async function resolvePackage({
@@ -108,12 +99,10 @@ async function resolvePackage({
   try {
     candidate = findPackageJSON(name, pathToFileURL(source))
     if (name === '@evertondgn/solid-runtime') {
-      let dir = path.dirname(createRequire(source).resolve(`${name}/env`))
+      let dir = runtimeEntryFolder(source) ?? path.parse(source).root
       while (dir !== path.dirname(dir)) {
         const file = path.join(dir, 'package.json')
-        const parent = (await isAccessible(file))
-          ? await manifest(file)
-          : undefined
+        const parent = (await hasFile(file)) ? await manifest(file) : undefined
         if (parent?.name === name) {
           candidate = file
           break
@@ -123,32 +112,35 @@ async function resolvePackage({
     }
   } catch (error) {
     if (error instanceof ManifestError) throw error
-    if (
-      !(
-        error instanceof Error &&
-        'code' in error &&
-        error.code === 'ERR_INVALID_PACKAGE_CONFIG'
-      )
-    ) {
+    if (!(
+      error instanceof Error &&
+      'code' in error &&
+      error.code === 'ERR_INVALID_PACKAGE_CONFIG'
+    )) {
       return undefined
     }
     for (const dir of createRequire(source).resolve.paths(name) ?? []) {
       const file = path.join(dir, name, 'package.json')
-      if (await isAccessible(file)) {
+      if (await hasFile(file)) {
         candidate = file
         break
       }
     }
   }
   if (!candidate) return undefined
-  const file = await realpath(candidate)
+  let file: string
+  try {
+    file = await realpath(candidate)
+  } catch (error) {
+    throw new ManifestError(candidate, { cause: error })
+  }
   return { file, source, manifest: await manifest(file) }
 }
 async function inspectSkills({ dep, skill, report }: SkillInspection) {
   const { name } = dep.manifest
   const dir = path.join(path.dirname(dep.file), 'skills')
   let required = skill ? [skill] : []
-  if (!skill && (await isAccessible(dir))) {
+  if (!skill && (await hasFile(dir))) {
     try {
       const entries = await readdir(dir, { withFileTypes: true })
       required = entries
@@ -191,14 +183,6 @@ async function inspectSkills({ dep, skill, report }: SkillInspection) {
     }
   }
 }
-// The nearest bun.lock marks the installation root, whose package.json holds
-// the overrides that align versions.
-async function findWorkspaceRoot(root: string): Promise<string> {
-  for (let dir = root; ; dir = path.dirname(dir)) {
-    if (await isAccessible(path.join(dir, 'bun.lock'))) return dir
-    if (path.dirname(dir) === dir) return root
-  }
-}
 async function agentsBlockCheck({ root, name }: BlockOwner): Promise<Check> {
   let state: string
   try {
@@ -230,7 +214,11 @@ function validationCommands({ app, preset }: AppTasks): string[] {
 
 export async function doctor({ root, preset }: DoctorInput): Promise<Report> {
   const file = path.join(root, 'package.json')
-  const workspaceRoot = await findWorkspaceRoot(root)
+  const workspaceRoot = await findInstallRoot(root)
+  const pnpmFile = path.join(workspaceRoot, 'pnpm-workspace.yaml')
+  const overridesFile = (await hasFile(pnpmFile))
+    ? pnpmFile
+    : path.join(workspaceRoot, 'package.json')
   const report: Report = {
     root,
     workspaceRoot,
@@ -276,7 +264,7 @@ export async function doctor({ root, preset }: DoctorInput): Promise<Report> {
     packages.push({ ...context, file: dep.file, version })
     const group = skill ? 'solid-base-version' : 'solid-family-version'
     if (skill || FAMILY.has(name)) {
-      const key = name === '@solidjs/compiler' ? name : group
+      const key = OWN_VERSION.has(name) ? name : group
       const expected = versions.get(key) ?? version
       versions.set(key, expected)
       checks.push({
@@ -285,8 +273,8 @@ export async function doctor({ root, preset }: DoctorInput): Promise<Report> {
         status: version === expected ? 'ok' : 'error',
         expected,
         observed: version,
-        file: path.join(workspaceRoot, 'package.json'),
-        fix: 'Align the versions in the installation root overrides.'
+        file: overridesFile,
+        fix: 'Run vp run update-base, or align the versions and the overrides by hand.'
       })
     }
     const engine = dep.manifest.engines?.node
@@ -321,7 +309,7 @@ export async function doctor({ root, preset }: DoctorInput): Promise<Report> {
       checks.push({
         package: name,
         source: owner.file,
-        file: path.join(workspaceRoot, 'package.json'),
+        file: peer ? path.join(workspaceRoot, 'package.json') : overridesFile,
         id: peer ? 'peer-version' : 'compiler-version',
         status: satisfies({ version, range }) ? 'ok' : 'error',
         expected: range,

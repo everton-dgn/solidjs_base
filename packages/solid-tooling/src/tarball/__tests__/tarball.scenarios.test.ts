@@ -63,10 +63,11 @@ import {
 } from '../server-errors.ts'
 import { checkStaticOutput } from '../static-output-scenario.ts'
 import { smokeTheme } from '../theme-smoke.ts'
+import { checkUpdateBase } from '../update-base-scenario.ts'
 import { readPinned } from '../workspace-versions.ts'
+import { SCENARIOS } from './constants.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '../../../../..')
-const SCENARIOS = ['client-only', 'ssr-plain', 'ssr-i18n']
 const LINKERS = ['hoisted', 'isolated']
 const SCENARIO_TIMEOUT = 150_000
 const PREVIEW_TIMEOUT = 15_000
@@ -78,7 +79,7 @@ const HTTP_SERVER_ERROR = 500
 const HTTP_TEMPORARY_REDIRECT = 307
 // Nitro and routing have runtime entries; their build adapters must stay out.
 const BUILD_TOOLS =
-  /\/node_modules\/(?:@evertondgn\/solid-tooling\/|@evertondgn\/vite-plugin-solid-icons\/|@commitlint\/|@vitest\/|@testing-library\/|@playwright\/|@inlang\/sdk\/|(?:knip|typescript|happy-dom|playwright|playwright-core|lefthook|eslint-plugin-solid|stylelint|stylelint-use-nesting)\/|nitro\/dist\/(?:builder|vite|cli|presets\/[^/]+\/(?!runtime\/))|filesystem-routing\/dist\/(?:index|vite)|@solidjs\/vite-plugin\/dist\/esm\/index)/u
+  /\/node_modules\/(?:@evertondgn\/solid-tooling\/|@evertondgn\/vite-plugin-solid-icons\/|@commitlint\/|@vitest\/|@testing-library\/|@playwright\/|@inlang\/sdk\/|@voidzero-dev\/|(?:vite|vite-plus|vitest|rolldown|tsrs|knip|typescript|happy-dom|playwright|playwright-core|lefthook|eslint-plugin-solid|stylelint|stylelint-use-nesting)\/|nitro\/dist\/(?:builder|vite|cli|presets\/[^/]+\/(?!runtime\/))|filesystem-routing\/dist\/(?:index|vite)|@solidjs\/vite-plugin\/dist\/esm\/index)/u
 const configSchema = v.object({
   plugins: v.array(v.string()),
   tasks: v.array(v.string())
@@ -101,6 +102,9 @@ const ICON_TYPES = 'src/icon-collections.d.ts'
 const PACKED = ['solid-tooling', 'solid-runtime', 'vite-plugin-solid-icons']
 
 type Target = { app: string; scenario: string }
+type PackInput = { directory: string; deadline: number }
+type AppRun = { app: string; deadline: number }
+type BuildInput = Target & { profile: string; deadline: number }
 type PreviewTarget = Target & { hasInvalidPort?: boolean }
 
 type PackedMutation = { archive: string; deadline: number; name: string }
@@ -226,10 +230,7 @@ type PackedWorkspace = {
 async function packWorkspace({
   directory,
   deadline
-}: {
-  directory: string
-  deadline: number
-}): Promise<PackedWorkspace> {
+}: PackInput): Promise<PackedWorkspace> {
   const packed: PackedWorkspace = { dependencies: {}, overrides: {} }
   for (const name of PACKED) {
     const destination = path.join(directory, name)
@@ -251,13 +252,7 @@ async function packWorkspace({
 
 // The tests already write the icon declarations, so the file is removed and
 // the task has to write it again before lint and tsrs.
-async function regenerateIconTypes({
-  app,
-  deadline
-}: {
-  app: string
-  deadline: number
-}): Promise<void> {
+async function regenerateIconTypes({ app, deadline }: AppRun): Promise<void> {
   rmSync(path.join(app, ICON_TYPES))
   await run({ deadline, cwd: app, args: ['run', 'icons-generate'] })
   assert.ok(existsSync(path.join(app, ICON_TYPES)))
@@ -530,21 +525,25 @@ function assertBuild({ app, scenario }: Target): void {
 }
 
 test('the no-server server serves nothing outside dist', checkServerContainment)
+
 test(
   'the no-server server closes when the browser does not launch',
   checkLaunchFailure
 )
+
 // A limit, so a handler that never answers fails instead of holding the run.
 test(
   'the no-server server answers and closes when a request throws',
   { timeout: CHECK_TIMEOUT },
   checkHandlerFailure
 )
+
 test(
   'the no-server server closes when the browser does not close',
   { timeout: CHECK_TIMEOUT },
   checkBrowserCloseFailure
 )
+
 test(
   'the no-server profile folder is removed when the profile does not open',
   { timeout: CHECK_TIMEOUT },
@@ -556,12 +555,7 @@ async function buildScenario({
   scenario,
   profile,
   deadline
-}: {
-  app: string
-  scenario: string
-  profile: string
-  deadline: number
-}): Promise<void> {
+}: BuildInput): Promise<void> {
   mutateServerErrors({ app, scenario, mutation: MUTATION })
   instrumentMiddleware({ app, scenario, mutation: MUTATION })
   mutatePublication({ app, mutation: MUTATION })
@@ -705,6 +699,9 @@ for (const scenario of SCENARIOS) {
           ]
         })
         await checkDiagnostics({ app, deadline })
+        if (linker === 'isolated') {
+          await checkUpdateBase({ app, deadline, run })
+        }
         mutateLocaleStandIn({ app, mutation: MUTATION })
         if (scenario === 'ssr-i18n') {
           // Keep the shared fixture App unchanged while adopting the catalog ID convention.

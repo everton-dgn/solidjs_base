@@ -101,9 +101,9 @@ export const restrictedImports = defineRule({
   },
   create(context) {
     const [options] = context.options
-    const safeErrors = permission(options, 'allowSafeErrors')
-    const configuration = permission(options, 'allowServerConfiguration')
-    const testFile = permission(options, 'testFile')
+    const canUseSafeErrors = permission(options, 'allowSafeErrors')
+    const canConfigureServer = permission(options, 'allowServerConfiguration')
+    const isTestFile = permission(options, 'testFile')
 
     function check(node: ImportNode): void {
       const original = readStaticSpecifier(node)
@@ -112,7 +112,7 @@ export const restrictedImports = defineRule({
       if (RELATIVE_IMPORT.test(specifier)) {
         context.report({ node, messageId: 'relative' })
       }
-      if (testFile) return
+      if (isTestFile) return
       // Check the original segments too: normalization can erase node_modules/..
       if (original.replaceAll('\\', '/').split('/').includes('node_modules')) {
         context.report({ node, messageId: 'physical' })
@@ -121,14 +121,14 @@ export const restrictedImports = defineRule({
         context.report({ node, messageId: 'transport' })
       }
       if (
-        !safeErrors &&
+        !canUseSafeErrors &&
         specifier === '@solidjs/web' &&
         importsName({ node, names: ['markSafeError', 'SAFE_ERROR'] })
       ) {
         context.report({ node, messageId: 'safe' })
       }
       if (
-        !configuration &&
+        !canConfigureServer &&
         (SERVER_CONFIG.has(specifier) ||
           (specifier === '@solidjs/web' &&
             importsName({ node, names: ['configureServerErrors'] })) ||

@@ -120,12 +120,13 @@ jobs:
    command writes the lock only when every line that differs is the `"version"`
    of an entry of the `workspaces` section and equals the `version` in the
    `package.json` of that folder, inside the repository. On any other difference
-   it fails, writes nothing and names each line with the reason. When the lock
-   changed, the job creates a token of the GitHub App with write access to
-   Contents only, commits `bun.lock` as the App and pushes the commit with
-   `--force-with-lease` on the checked commit, so GitHub updates the branch only
-   while it is still at that commit. It installs no dependency and runs only
-   Git, `gh` and that command.
+   it fails, writes nothing and names the first 20 lines with the reason, or the
+   number of lines when the two locks differ in it. When the lock changed, the
+   job creates a token of the GitHub App with write access to Contents only,
+   commits `bun.lock` as the App and pushes the commit with `--force-with-lease`
+   on the checked commit, so GitHub updates the branch only while it is still at
+   that commit. It installs no dependency and runs only Git, `gh` and that
+   command.
 
 The push of the App starts the CI of the pull request, which cancels the run of
 the previous head, and this workflow again, which finds no difference. When the
@@ -141,7 +142,7 @@ it has a lock to push, the branch has moved and the lease refuses it.
 
 The workflow stays out of `release.yml` because `vp run release:merge` follows
 the conclusion of the whole `Release` run
-([Merging a pull request](#merging-a-pull-request), step 5): a failure here
+([Merging a pull request](#merging-a-pull-request), step 6): a failure here
 would stop the command before it checks npm.
 
 The two jobs keep Bun, which resolves the dependencies, away from any token that
@@ -209,14 +210,18 @@ on npm, and optional for the others. Without `--dry-run`, the command:
    approves that run, and only that one, if the pull request is a release pull
    request from a branch of this repository. For any other pull request it
    stops, so you review the changes and approve the run on GitHub.
-4. Merges with `sha` set to that head, so GitHub refuses the merge when the head
+4. Reads the pull request and its conversations again, because both can change
+   during the wait, and stops when the pull request has another base branch or
+   an open conversation. When the base branch got new commits, GitHub refuses
+   the merge, because the ruleset requires an updated branch.
+5. Merges with `sha` set to that head, so GitHub refuses the merge when the head
    changed in the meantime, and checks that the API answered `merged: true`.
    GitHub may have merged a pull request when the merge call stops at the time
    limit or gets an HTTP 5xx answer, so the command reads the pull request
    instead of sending the merge again. It goes on when the pull request is
-   merged, and otherwise stops, saying that the merge was not confirmed; a
-   second run reads the pull request first.
-5. For a release pull request, waits for the `Release` workflow of the merge
+   merged at that head, and otherwise stops, saying that the merge was not
+   confirmed; a second run reads the pull request first.
+6. For a release pull request, waits for the `Release` workflow of the merge
    commit, prints the result of each job and checks that each released version
    is on npm with its provenance statement. It reads the versions from
    `.release-please-manifest.json` and the names from the package `package.json`
@@ -505,7 +510,8 @@ manifest until the next group release, N. Once all its pins are on npm:
      set -eu
      cd "$(mktemp -d)"
      tar -xzf "$archive"
-     node package/dist/create-solid.mjs app --pm bun --no-install --no-git
+     node package/dist/create-solid.mjs app --pm bun --no-install --no-git \
+       --no-interactive
      cd app
      env -u NODE_ENV bun install
      env -u NODE_ENV vp run check:ci
@@ -522,7 +528,8 @@ manifest until the next group release, N. Once all its pins are on npm:
      set -eu
      cd "$(mktemp -d)"
      tar -xzf "$archive"
-     node package/dist/create-solid.mjs app --pm pnpm --no-install --no-git
+     node package/dist/create-solid.mjs app --pm pnpm --no-install --no-git \
+       --no-interactive
      cd app
      env -u NODE_ENV pnpm install
      env -u NODE_ENV vp run check:ci
@@ -539,7 +546,9 @@ manifest until the next group release, N. Once all its pins are on npm:
 4. In a follow-up change, remove the private flag, set the package and manifest
    versions to N, and add the component to the linked release group. In the same
    change, switch the Publish job from `vp run build:published` to
-   `vp run build` so the published generator includes its CLI and template.
+   `vp run build` so the published generator includes its CLI and template, and
+   replace the test of `packages/create-solid/__tests__/generate.test.ts` that
+   requires the generator to stay private and out of the release config.
 
 A version published this way has its tag and no GitHub Release, and the package
 has no `CHANGELOG.md` until its first automated release writes both, as with
@@ -750,7 +759,11 @@ The publish job builds the commit that started the workflow run, not the commit
 of the tag. So once a fix outside the package folder is ready, the workflow can
 publish the failed version, as long as the package folder did not change since
 the release. `0.2.0` was published this way after validation rejected the
-changelog that release-please had generated.
+changelog that release-please had generated. The publish job compares the
+package folder and the root `package.json` with the tag and stops before the
+pack when one of them changed. For the tooling, it also compares the publication
+protocol of the runtime, which the tooling build includes. In that case, the
+next release publishes the change under its own version.
 
 1. Open the fix as a pull request and keep it unmerged.
 2. Check that the package folder and the root `package.json` are the same in the
@@ -784,6 +797,26 @@ Run steps 3 to 5 together. Any push to `main` after step 4 starts the release,
 and if the fix is not on `main` yet, the publish job fails again. release-please
 writes the release notes again from the release pull request, so copy them
 before step 3 if someone edited them on GitHub.
+
+## Checking the provenance of a version
+
+Each version that the release workflow publishes carries an SLSA v1 provenance
+statement, which names the commit and the workflow run that built the tarball.
+The first version of each package was published by hand and has none
+([security policy](../SECURITY.md)). `npm audit signatures` checks the packages
+installed in an application. On 2026-11-17, in a copy of the client-only fixture
+with the 0.8.0 packages, it printed:
+
+```text
+$ npm audit signatures
+314 packages have verified registry signatures
+
+133 packages have verified attestations
+(use --json --include-attestations to view attestation details)
+```
+
+The attestations of the three 0.8.0 packages name
+`.github/workflows/release.yml` on `refs/heads/main` and commit `11626d7`.
 
 ## Known limits
 

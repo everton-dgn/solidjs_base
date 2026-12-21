@@ -80,6 +80,18 @@ takes only an entry that points `solid` straight to a file, such as
 `{ "solid": "./src/index.ts" }`; an entry that nests other conditions under
 `solid` is resolved by Vite, without the condition.
 
+Vite also applies the `customConditions` of the tsconfig, `["solid"]` in the
+preset's `tsconfig.app.json`, to the files that the tsconfig includes. The
+`node` project cannot run what a package publishes under that condition, such as
+the `.jsx` source of the router. So an import that gets a file published under
+`solid` is resolved again without the tsconfig, with the conditions of the
+project, as Vite did before 8.4. The new file is taken when it is in the same
+package, so an alias of the tsconfig `paths` into another package stays as Vite
+resolves it, and so does a subpath that gives its file under another condition
+of your `customConditions`. Only the `solid` condition is handled: a package
+that publishes JSX under another condition, such as `import`, reaches the `node`
+project as written.
+
 `definePlaywrightConfig` builds the Playwright config from the application root:
 
 ```ts
@@ -89,9 +101,10 @@ import { definePlaywrightConfig } from '@evertondgn/solid-tooling/playwright'
 export default definePlaywrightConfig({ root: import.meta.dirname })
 ```
 
-It reads `BASE_URL_TEST` from `.env.test`, builds the application (`e2e` mode
-for the fixture routes, `production` with `TEST_PRODUCTION_ROUTES=true`), starts
-the preview, and checks the server log for private markers when the suite ends.
+It reads `BASE_URL_TEST` from `.env.test`, which must have a port other than 0
+and the default one of its protocol, builds the application (`e2e` mode for the
+fixture routes, `production` with `TEST_PRODUCTION_ROUTES=true`), starts the
+preview, and checks the server log for private markers when the suite ends.
 `TEST_PREBUILT=true` reuses an existing production build. `root` is the only
 required option; the boilerplate app's
 [`playwright.config.ts`](https://github.com/everton-dgn/solidjs_base/blob/main/apps/boilerplate/playwright.config.ts)

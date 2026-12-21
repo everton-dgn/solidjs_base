@@ -26,7 +26,7 @@ it('refuses full publication without llms and static Markdown before loading plu
           securityHeaders: SECURITY_HEADERS,
           seo
         }),
-      /seo.llmsFull requires seo.llms and seo.markdown.static/u
+      /defineSolidApp: seo.llmsFull requires seo.llms and seo.markdown.static/u
     )
   }
 })
@@ -99,6 +99,14 @@ it('accepts omitted server settings expressed as undefined for static output', (
   )
 })
 
+it('names the security headers that a JavaScript config leaves out', () => {
+  assert.throws(
+    // @ts-expect-error JavaScript configs can omit a required option.
+    () => defineSolidApp({ root: OPTIONS.root }),
+    /defineSolidApp: securityHeaders is required with SSR/u
+  )
+})
+
 it('refuses incompatible JavaScript options before creating static plugins', () => {
   const options = { root: OPTIONS.root, output: 'static' } as const
   for (const key of [
@@ -113,11 +121,13 @@ it('refuses incompatible JavaScript options before creating static plugins', () 
     )
   }
   assert.throws(
+    // @ts-expect-error The type of a static output asks for sitemap.static.
     () => defineSolidApp({ ...options, seo: { sitemap: true } }),
     /requires seo.sitemap.static/u
   )
   for (const markdown of [{}, { static: false }]) {
     assert.throws(
+      // @ts-expect-error The type of a static output asks for markdown.static.
       () => defineSolidApp({ ...options, seo: { markdown } }),
       /requires seo.markdown.static/u
     )

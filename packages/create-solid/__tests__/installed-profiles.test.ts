@@ -6,6 +6,12 @@ import scenarios from '../tooling/scenarios.json' with { type: 'json' }
 const flags = (name: string) =>
   scenarios.find(scenario => scenario.name === name)?.flags
 
+void it('installs each package manager with the application of its name', () => {
+  for (const manager of ['bun', 'pnpm', 'npm']) {
+    assert.equal(scenarios.find(({ name }) => name === manager)?.pm, manager)
+  }
+})
+
 void it('installs the default Bun server and both reduced language profiles', () => {
   assert.deepEqual(flags('bun'), [])
   assert.deepEqual(flags('server-without-theme'), [

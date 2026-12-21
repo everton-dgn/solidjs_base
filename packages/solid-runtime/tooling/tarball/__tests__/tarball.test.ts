@@ -19,6 +19,12 @@ import {
   CSP_DIRECTIVES,
   SECURITY_HEADERS
 } from '../../../src/middleware/securityHeaders/constants.js'
+import {
+  assertDocumentedModules,
+  assertEntriesLoad,
+  assertFeaturesRun,
+  buildWithoutPreset
+} from '../without-preset.ts'
 
 type Command = { file: string; args: string[]; cwd: string }
 type Installation = { entries: string[]; packageFolder: string; app: string }
@@ -258,4 +264,15 @@ test('the packed package installs as a dependency', async context => {
   await context.test('build tools stay out of the production install', () =>
     assertBuildToolsStayOut(installation)
   )
+  // The last one, because it links the dependencies that the checks above run
+  // without.
+  await context.test('the entries work without the preset', async () => {
+    const built = await buildWithoutPreset(installation)
+    await assertDocumentedModules({
+      packageFolder: installation.packageFolder,
+      modules: built.modules
+    })
+    await assertEntriesLoad(built)
+    await assertFeaturesRun(built.output)
+  })
 })

@@ -72,14 +72,18 @@ export function configurePlainTest({
       / {6}expect\(\{/u,
       "      expect(response.headers.has('content-language')).toBe(false)\n      expect({"
     )
-    edit(/const HTTP_REDIRECT = 307\n/u, '')
+    // The static profile has no redirect to remove.
+    if (text.includes('const HTTP_REDIRECT')) {
+      edit(/const HTTP_REDIRECT = 307\n/u, '')
+      edit(/ {6}const initial = [\s\S]*?(?= {6}const localized = )/u, '')
+      edit(
+        'localizes %s before returning an unsupported representation',
+        'returns an unsupported representation for %s'
+      )
+    }
     edit(
-      /const initial = [\s\S]*?(?= {6}const response =)/u,
+      /const localized = [^\n]+\n/u,
       "const localized = request({ path: '/', method })\n"
-    )
-    edit(
-      'localizes %s before returning an unsupported representation',
-      'returns an unsupported representation for %s'
     )
   }
   if (

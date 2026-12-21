@@ -2,6 +2,7 @@ import { glob, readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { ICON_TYPES_FILE } from '../../icons/constants.ts'
+import { importRequests } from '../../import-requests.ts'
 import { readDependencies } from '../readDependencies/index.ts'
 
 type ModuleSource = { file: string; source: string }
@@ -26,13 +27,6 @@ const ICON_PREFIX = 'icon:'
 // does. The parser tells the imports from the rest; a pattern that also read the
 // text before the path would miss an import with a comment there.
 const ICON_SPECIFIER = /["'`]icon:/u
-// The argument of a dynamic import that Knip reads, as the source spells it: a
-// string, or a template without an expression. Knip reads no path that the
-// code builds, such as 'icon:brand/' + name, so an ignore for it would be a
-// configuration hint.
-const ICON_STRING =
-  /^(?:(?<quote>["'])icon:[^"']*\k<quote>|`icon:(?:[^$`]|\$(?!\{))*`)$/u
-
 // WHY: Knip reads the imports with a parser, so an icon: in a comment or a
 // string has no import that uses the ignore, and the hint of the unused ignore
 // fails the run. The parser of vite-plus reads the files that the text points
@@ -41,22 +35,9 @@ async function readImports({
   file,
   source
 }: ModuleSource): Promise<FoundImports> {
-  const { parse } = await import('vite-plus')
-  const { module } = await parse(file, source)
-  const requests = [
-    ...module.staticImports.map(({ moduleRequest }) => moduleRequest.value),
-    ...module.staticExports.flatMap(({ entries }) =>
-      entries.flatMap(({ moduleRequest }) =>
-        moduleRequest ? [moduleRequest.value] : []
-      )
-    )
-  ]
+  const requests = await importRequests({ file, source })
   return {
-    hasIcons:
-      requests.some(request => request.startsWith(ICON_PREFIX)) ||
-      module.dynamicImports.some(({ moduleRequest }) =>
-        ICON_STRING.test(source.slice(moduleRequest.start, moduleRequest.end))
-      ),
+    hasIcons: requests.some(request => request.startsWith(ICON_PREFIX)),
     hasPluginTypes: requests.includes(PLUGIN_TYPES)
   }
 }

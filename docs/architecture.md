@@ -69,8 +69,10 @@ one, and the two meet in the application build:
   the packages of its `sourcePackages` option, the runtime by default, through
   the condition. `tsconfig.app.json` sets it for TypeScript.
 - 27 of the 64 runtime entries import `virtual:solid-app/*` modules, which only
-  `defineSolidApp` serves. The
-  [runtime README](../packages/solid-runtime/README.md#import-only-what-you-use)
+  `defineSolidApp` serves. The tarball test builds the other 37 with Vite and
+  the Solid plugin alone, and loads the 34 that import no virtual module in
+  Node. The
+  [runtime README](../packages/solid-runtime/README.md#what-you-can-import)
   lists them. With a translation project, the preset's
   `virtual:solid-app/request-middleware` module re-exports the locale step from
   `@evertondgn/solid-runtime/middleware/localize-request`. Without one, it
@@ -84,9 +86,10 @@ one, and the two meet in the application build:
   entries, `server/configure-server-errors` and `server/render-integrity`.
 
 Each package pins its peer dependencies to the exact versions it is tested with:
-`vite-plus` and the optional `@inlang/paraglide-js` for the tooling,
-`@solidjs/web` for the runtime, and `vite-plus` and `@solidjs/web` for the icons
-plugin. A new version of one of them needs a package version tested with it.
+`vite-plus` and the optional `@inlang/paraglide-js` for the tooling, `solid-js`,
+`@solidjs/web` and `@solidjs/router` for the runtime, and `vite-plus` and
+`@solidjs/web` for the icons plugin. A new version of one of them needs a
+package version tested with it.
 [Update the packages](../README.md#update-the-packages) shows how an application
 raises them together.
 
@@ -139,8 +142,8 @@ limits.
 The package ships TypeScript source, and the application's Vite compiles it
 ([ADR 0003](ADRs/0003-runtime-package-as-source.md)). Its 64 entry points are
 the keys of `exports` in its manifest, and the
-[package README](../packages/solid-runtime/README.md#import-only-what-you-use)
-lists them by feature.
+[package README](../packages/solid-runtime/README.md#what-you-can-import) lists
+them by feature.
 
 - 60 entries have only the `solid` condition, pointing to a `.ts` or `.tsx`
   file. There is no barrel, so a module the application does not import never

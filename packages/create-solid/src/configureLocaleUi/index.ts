@@ -69,7 +69,12 @@ export function configureLocaleUi({
   const overrides = 'src/i18n/localeTagOverrides/index.ts'
   const input = read(overrides)
   const entries = [...input.matchAll(/^ {2}(?<locale>\w+): '(?<tag>[^']+)'/gmu)]
-    .filter(match => locales.includes(match.groups?.locale ?? ''))
+    // The tag of another selected language would name two pages as the same one.
+    .filter(
+      ({ groups }) =>
+        locales.includes(groups?.locale ?? '') &&
+        !locales.includes(groups?.tag ?? '')
+    )
     .map(match => match[0])
   edit(overrides)(
     /\{[\s\S]*?\} as const/u,

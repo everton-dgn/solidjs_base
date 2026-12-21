@@ -59,6 +59,9 @@ const SVG_EXTENSION = '.svg'
 const SVG_START = '<svg'
 // @iconify/utils writes the attributes after "<svg" and one space.
 const BARE_SVG_START = /^<svg(?=[/>])/u
+// What can hold the text of a root before the root itself, and the root.
+const PROLOG_OR_ROOT =
+  /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!(?:DOCTYPE|doctype)(?:"[^"]*"|'[^']*'|\[(?:<!--[\s\S]*?-->|"[^"]*"|'[^']*'|(?!<!--)[^\]"'])*\]|[^>"'[])*>|<svg/gu
 // WHY: the listing of the folder is cached, so a file that became a link
 // after it is refused when it opens. Without O_NONBLOCK a FIFO in its place
 // would block the open. Windows has no O_NOFOLLOW, and keeps the checks of
@@ -223,6 +226,17 @@ async function checkListedFile({
   throw missingFolderIcon({ ...source, problem: 'replaced' })
 }
 
+function rootStart(text: string): number | undefined {
+  let end = 0
+  for (const { 0: part, index } of text.matchAll(PROLOG_OR_ROOT)) {
+    // Another element or text before <svg> makes a file that is not well formed.
+    if (text.slice(end, index).trim() !== '') return undefined
+    if (part === SVG_START) return index
+    end = index + part.length
+  }
+  return undefined
+}
+
 // The file is read only when the listing of the folder has its exact name,
 // so a name never reaches a file outside the folder, a link or a file whose
 // name differs in case. The open checks the file again, as it is now.
@@ -245,8 +259,8 @@ async function readFolderSvg(source: FolderSource): Promise<string> {
   } finally {
     await handle.close()
   }
-  const start = text.indexOf(SVG_START)
-  if (start === -1) {
+  const start = rootStart(text)
+  if (start === undefined) {
     throw new Error(
       `Icon "${collection}/${name}": the file has no <svg> root element.`
     )

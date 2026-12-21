@@ -30,8 +30,8 @@ function page({
   }
 }
 
-describe('coleta das páginas estáticas', () => {
-  it('lista só páginas estáticas, com aninhamento e sem duplicatas', () => {
+describe('static page collection', () => {
+  it('lists only static pages, with nesting and without duplicates', () => {
     const manifest = collectSitemapEntries([
       { path: '/', page: true },
       { path: '/*404', page: true },
@@ -60,7 +60,7 @@ describe('coleta das páginas estáticas', () => {
     })
   })
 
-  it('consulta só noindex, tipo e datas, sem ler título e descrição nem executar preload', () => {
+  it('reads only noindex, type and dates, without reading the title and description or running preload', () => {
     const preload = vi.fn<() => void>()
     const manifest = collectSitemapEntries([
       page({
@@ -70,10 +70,10 @@ describe('coleta das páginas estáticas', () => {
           seo: {
             noindex: false,
             get title(): string {
-              throw new Error('O sitemap não precisa do título')
+              throw new Error('The sitemap does not need the title')
             },
             get description(): string {
-              throw new Error('O sitemap não precisa da descrição')
+              throw new Error('The sitemap does not need the description')
             }
           }
         },
@@ -88,7 +88,7 @@ describe('coleta das páginas estáticas', () => {
     expect(preload).not.toHaveBeenCalled()
   })
 
-  it('herda noindex e permite que uma filha se torne indexável explicitamente', () => {
+  it('inherits noindex and lets a child become indexable explicitly', () => {
     const manifest = collectSitemapEntries([
       page({
         path: '/account',
@@ -104,8 +104,8 @@ describe('coleta das páginas estáticas', () => {
   })
 })
 
-describe('lastmod das páginas estáticas', () => {
-  it('publica lastmod só em artigo, preferindo a data de alteração', () => {
+describe('lastmod of static pages', () => {
+  it('publishes lastmod only for an article, preferring the modification date', () => {
     const manifest = collectSitemapEntries([
       page({
         path: '/artigo',
@@ -142,7 +142,7 @@ describe('lastmod das páginas estáticas', () => {
     ])
   })
 
-  it('herda tipo e datas do layout e deixa a filha sobrescrever só o que declara', () => {
+  it('inherits the type and dates of the layout and lets the child override only what it declares', () => {
     const manifest = collectSitemapEntries([
       page({
         path: '/docs',
@@ -168,8 +168,8 @@ describe('lastmod das páginas estáticas', () => {
   })
 })
 
-describe('fontes das rotas com parâmetro', () => {
-  it('coleta as fontes das páginas com parâmetro sem executá-las', () => {
+describe('sources of routes with a parameter', () => {
+  it('collects the sources of pages with a parameter without running them', () => {
     const listPosts = vi.fn<() => never[]>(() => [])
     const listStatic = vi.fn<() => never[]>(() => [])
     const manifest = collectSitemapEntries([
@@ -192,7 +192,7 @@ describe('fontes das rotas com parâmetro', () => {
     expect(listStatic).not.toHaveBeenCalled()
   })
 
-  it('ignora a fonte sob noindex, próprio ou herdado, e respeita a filha que reativa', () => {
+  it('ignores a source under noindex, own or inherited, and respects the child that turns it back on', () => {
     const own = vi.fn<() => never[]>(() => [])
     const inherited = vi.fn<() => never[]>(() => [])
     const reactivated = vi.fn<() => never[]>(() => [])
@@ -217,7 +217,7 @@ describe('fontes das rotas com parâmetro', () => {
     expect(manifest.sources).toStrictEqual([reactivated])
   })
 
-  it('coleta a fonte de uma filha estática de layout com parâmetro', () => {
+  it('collects the source of a static child of a layout with a parameter', () => {
     const listUserPosts = vi.fn<() => never[]>(() => [])
     const manifest = collectSitemapEntries([
       {
@@ -234,7 +234,7 @@ describe('fontes das rotas com parâmetro', () => {
     })
   })
 
-  it('retira a fonte do layout quando o índice filho na mesma URL declara noindex', () => {
+  it('drops the layout source when the child index at the same URL declares noindex', () => {
     const listPosts = vi.fn<() => never[]>(() => [])
     const listComments = vi.fn<() => never[]>(() => [])
     const listTags = vi.fn<() => never[]>(() => [])
@@ -263,7 +263,7 @@ describe('fontes das rotas com parâmetro', () => {
     expect(manifest.sources).toStrictEqual([listComments, listTags])
   })
 
-  it('troca a fonte do layout pela do índice filho e herda a do layout sem declaração', () => {
+  it('replaces the layout source with the one of the child index and inherits it when the child declares none', () => {
     const listPosts = vi.fn<() => never[]>(() => [])
     const listIndexPosts = vi.fn<() => never[]>(() => [])
     const listTags = vi.fn<() => never[]>(() => [])
@@ -283,7 +283,7 @@ describe('fontes das rotas com parâmetro', () => {
     expect(manifest.sources).toStrictEqual([listIndexPosts, listTags])
   })
 
-  it('publica a fonte do layout com noindex quando o índice filho reativa a página', () => {
+  it('publishes the source of a noindex layout when the child index turns the page back on', () => {
     const listDrafts = vi.fn<() => never[]>(() => [])
     const manifest = collectSitemapEntries([
       page({

@@ -10,6 +10,7 @@ import { localeModule, localeSource } from '../locale-module.ts'
 import { seoModule } from '../seo-module.ts'
 import { TEST_LOCALE } from '../test-locale.ts'
 import { defaultDomUrl } from './dom-url.ts'
+import { nodeJsxBuilds } from './node-jsx-builds.ts'
 import { sourcePackages } from './source-packages.ts'
 import type { SolidTestOptions } from './types.ts'
 
@@ -62,6 +63,7 @@ export function solidTest({
   root,
   language,
   seo,
+  output,
   plugins,
   sourcePackages: packages = SOURCE_PACKAGES,
   domUrl = defaultDomUrl(root),
@@ -103,9 +105,10 @@ export function solidTest({
       {
         plugins: [
           nodeStubs(localeSource({ root, language })),
-          localeModule({ root, language }),
+          localeModule({ root, language, output }),
           seoModule({ root, mode: 'test', seo }),
-          sourcePackages({ root, packages })
+          sourcePackages({ root, packages }),
+          nodeJsxBuilds()
         ],
         test: {
           name: { label: 'node', color: 'cyan' },

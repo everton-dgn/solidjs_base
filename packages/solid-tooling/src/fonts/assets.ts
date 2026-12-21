@@ -35,6 +35,10 @@ const FORMATS: Record<string, string | undefined> = {
   '.ttf': 'truetype',
   '.otf': 'opentype'
 }
+const LAST_CODE_POINT = 1_114_111
+// A code point, a range or a prefix with ? in place of its last digits.
+const UNICODE_INTERVAL =
+  /^U\+(?:(?=.{1,6}$)(?<prefix>[\dA-F]*\?+)|(?<start>[\dA-F]{1,6})(?:-(?<end>[\dA-F]{1,6}))?)$/iu
 const numericWeight = v.pipe(
   v.number(),
   v.integer(),
@@ -46,10 +50,22 @@ const textWeight = v.pipe(
   v.regex(/^(?:normal|bold|(?:[1-9]\d{0,2}|1000)(?: (?:[1-9]\d{0,2}|1000))?)$/u)
 )
 const weightSchema = v.union([numericWeight, textWeight])
+
+function isUnicodeInterval(interval: string): boolean {
+  const groups = UNICODE_INTERVAL.exec(interval)?.groups
+  const start = groups?.prefix ?? groups?.start
+  if (start === undefined) return false
+  const end = groups?.end ?? start
+  const first = Number.parseInt(start.replaceAll('?', '0'), HEX_RADIX)
+  const last = Number.parseInt(end.replaceAll('?', 'F'), HEX_RADIX)
+  return first <= last && last <= LAST_CODE_POINT
+}
+
 const unicodeSchema = v.pipe(
   v.string(),
-  v.regex(
-    /^U\+[\dA-F?]{1,6}(?:-[\dA-F]{1,6})?(?:\s*,\s*U\+[\dA-F?]{1,6}(?:-[\dA-F]{1,6})?)*$/iu
+  v.check(
+    value => value.split(',').every(item => isUnicodeInterval(item.trim())),
+    'unicodeRange must list valid code points, as in U+0000-00FF, U+20AC, U+4??.'
   )
 )
 const fontSchema = v.strictObject({
@@ -145,12 +161,13 @@ export async function readFontAssets({
   const urls = fontUrls({ base, ssr })
   if (
     path.isAbsolute(assetsDir) ||
+    /[?#]/u.test(assetsDir) ||
     hasParentSegment(assetsDir) ||
     hasParentSegment(decodeOnce(assetsDir)) ||
     !new URL(`${OUTPUT_URL}${assetsDir}/file`).href.startsWith(OUTPUT_URL)
   ) {
     throw new Error(
-      'defineSolidApp fonts: assetsDir must stay inside the client output.'
+      'defineSolidApp fonts: assetsDir must stay inside the client output, without a query or fragment.'
     )
   }
   const families = v.parse(familiesSchema, fonts)

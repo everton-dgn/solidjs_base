@@ -225,16 +225,16 @@ function writeNoServerApp(app: string): void {
   writeFileSync(path.join(app, 'src/entry-client.tsx'), ENTRY)
 }
 
+function inventories(app: string): string[] {
+  return readdirSync(app).filter(file => file.startsWith('scenario-modules-'))
+}
+
 function readModules(app: string): string[] {
-  return readdirSync(app)
-    .filter(file => file.startsWith('scenario-modules-'))
-    .flatMap(file => {
-      const ids: unknown = JSON.parse(
-        readFileSync(path.join(app, file), 'utf8')
-      )
-      assert.ok(Array.isArray(ids))
-      return ids.map(String)
-    })
+  return inventories(app).flatMap(file => {
+    const ids: unknown = JSON.parse(readFileSync(path.join(app, file), 'utf8'))
+    assert.ok(Array.isArray(ids))
+    return ids.map(String)
+  })
 }
 
 async function buildFor({
@@ -246,6 +246,7 @@ async function buildFor({
   assetsDir
 }: BuildInput): Promise<string> {
   rmSync(path.join(app, 'dist'), { recursive: true, force: true })
+  for (const file of inventories(app)) rmSync(path.join(app, file))
   await run({
     deadline,
     cwd: app,
@@ -595,6 +596,15 @@ async function rawStatus(origin: string, target: string): Promise<number> {
   return Number(status)
 }
 
+function importLines(source: string): string[] {
+  return source.split('\n').filter(line => line.startsWith('import'))
+}
+
+function importedNames(line: string): string[] {
+  const [bindings = ''] = line.slice('import'.length).split(' from ')
+  return (bindings.match(/[\w$]+/gu) ?? []).filter(name => name !== 'type')
+}
+
 // The guide shows the plugin that the scenario builds; a change to one side
 // alone would leave the scenario testing another plugin.
 export function assertGuidePlugin(guide: string): void {
@@ -606,9 +616,13 @@ export function assertGuidePlugin(guide: string): void {
   const end = config.indexOf('\n\nexport default')
   assert.ok(start !== -1 && end > start, config)
   assert.equal(config.slice(start, end), STORED_THEME_PLUGIN)
-  const imports = config.split('\n').filter(line => line.startsWith('import'))
+  const imports = importLines(config)
   for (const line of imports) {
     assert.ok(NO_SERVER_CONFIG.includes(line), `The scenario must ${line}`)
+  }
+  for (const line of importLines(NO_SERVER_CONFIG)) {
+    const isUsed = importedNames(line).some(name => config.includes(name))
+    assert.ok(!isUsed || imports.includes(line), `The guide must ${line}`)
   }
 }
 

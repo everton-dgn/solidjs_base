@@ -32,6 +32,10 @@ formatter and linter, as you would any generated declaration.
 Set `typesFile` to write it somewhere else, relative to the Vite root, or to
 `false` to write none.
 
+The declaration file is written to a temporary file next to it and renamed, so a
+type check that reads it while the dev server or a build writes it reads a whole
+file.
+
 ## Write or check the file in CI
 
 The editor needs the file before the first dev server runs, and a type check in

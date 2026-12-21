@@ -47,6 +47,7 @@ export async function smokeSitemap({
 }: Smoke): Promise<void> {
   if (scenario === 'client-only') return
   const enabled = hasSitemap(app)
+  const missingStatus = scenario === 'ssr-plain' ? HTTP_NOT_FOUND : HTTP_OK
   const paths = [
     '/sitemap.xml',
     '/sitemaps/pages/1.xml',
@@ -61,9 +62,10 @@ export async function smokeSitemap({
       })
       const body = await response.text()
       if (!enabled) {
-        assert.notEqual(
-          response.headers.get('content-type'),
-          'application/xml; charset=utf-8'
+        assert.equal(response.status, missingStatus, pathname)
+        assert.doesNotMatch(
+          response.headers.get('content-type') ?? '',
+          /\/(?:[^;]*\+)?xml\b/u
         )
         continue
       }

@@ -4,8 +4,10 @@ import path from 'node:path'
 
 import * as v from 'valibot'
 
+import { importRequests } from '../../import-requests.ts'
 import type { Check, Preset } from './types.ts'
 
+const SOURCES = 'src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'
 const strings = v.array(v.string())
 const presetSchema = v.object({
   isI18nDisabled: v.boolean(),
@@ -78,8 +80,8 @@ async function iconChecks({
     // Without local catalog metadata, unknown names may refer to local folders.
   }
   const seen = new Set(preset.folders)
-  for await (const source of glob('src/**/*.{ts,tsx,js,jsx}', { cwd: root })) {
-    if (source.endsWith('.d.ts')) continue
+  for await (const source of glob(SOURCES, { cwd: root })) {
+    if (/\.d\.[cm]?ts$/u.test(source)) continue
     const absolute = path.join(root, source)
     let contents: string
     try {
@@ -98,20 +100,16 @@ async function iconChecks({
       continue
     }
     if (!contents.includes('icon:')) continue
-    const { parse } = await import('vite-plus')
-    const { module } = await parse(source, contents)
-    for (const request of module.staticImports) {
-      const collection = /^icon:(?<name>[a-z0-9-]+)(?:\/|$)/u.exec(
-        request.moduleRequest.value
-      )?.groups?.name
-      if (
-        !collection ||
-        seen.has(collection) ||
-        seen.has(request.moduleRequest.value)
-      ) {
+    for (const request of await importRequests({
+      file: source,
+      source: contents
+    })) {
+      const collection = /^icon:(?<name>[a-z0-9-]+)(?:\/|$)/u.exec(request)
+        ?.groups?.name
+      if (!collection || seen.has(collection) || seen.has(request)) {
         continue
       }
-      seen.add(request.moduleRequest.value)
+      seen.add(request)
       const name = `@iconify-json/${collection}`
       if (
         !dependencies.includes(name) &&
@@ -121,7 +119,7 @@ async function iconChecks({
       ) {
         if (resolves(`${name}/icons.json`)) continue
         if (
-          request.moduleRequest.value.includes('/') &&
+          request.includes('/') &&
           resolves(`@iconify/json/json/${collection}.json`)
         ) {
           continue
@@ -133,7 +131,7 @@ async function iconChecks({
           source: absolute,
           file,
           expected: 'declared Iconify collection',
-          observed: request.moduleRequest.value,
+          observed: request,
           fix: `Declare ${name} or configure a local folder.`,
           status: 'warning'
         })

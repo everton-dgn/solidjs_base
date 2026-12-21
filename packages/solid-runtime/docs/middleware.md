@@ -41,7 +41,10 @@ require a translation project.
 The request order is localization, then `extra`, security headers, API routes
 and page-method restrictions. Inner containment runs inside the locale context;
 outer containment covers locale resolution. API handlers may terminate the
-chain, so security must run before them. Development rethrows the original
+chain, so security must run before them. An `extra` step can also answer by
+itself, or put another response in place of the page after `next()`. That
+response receives the security headers it does not have, and a value that the
+step wrote, such as its own CSP, stays. Development rethrows the original
 failure. Production preserves only bodyless controls and produces public
 failures with the application's configured headers. `serverFailure` is part of
 the runtime's request-locals augmentation; applications must not redeclare it.
@@ -73,6 +76,20 @@ containment window. See
 [ADR 0029](https://github.com/everton-dgn/solidjs_base/blob/main/docs/ADRs/0029-runtime-middleware-chain.md).
 
 ## Security headers
+
+The defaults:
+
+| Header                         | Default                                                                                                                                                                                |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict-transport-security`    | `max-age=63072000; includeSubDomains`, two years                                                                                                                                       |
+| `x-frame-options`              | `DENY`                                                                                                                                                                                 |
+| `x-content-type-options`       | `nosniff`                                                                                                                                                                              |
+| `referrer-policy`              | `strict-origin-when-cross-origin`                                                                                                                                                      |
+| `permissions-policy`           | `camera=(), microphone=(), geolocation=()`                                                                                                                                             |
+| `cross-origin-opener-policy`   | `same-origin`                                                                                                                                                                          |
+| `cross-origin-embedder-policy` | `require-corp`                                                                                                                                                                         |
+| `cross-origin-resource-policy` | `same-origin`                                                                                                                                                                          |
+| `content-security-policy`      | `default-src 'self'`, `style-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` and `frame-ancestors 'none'`, plus the nonce `script-src`, in production builds |
 
 The application calls `createSecurityHeaders` once, in its own module, and every
 step that writes a response imports `securityHeaders` or `applySecurityHeaders`

@@ -13,9 +13,9 @@ import {
 import { isPagePath } from '#solid-runtime/middleware/requestClassification/index.ts'
 import type { Next } from '#solid-runtime/middleware/types.ts'
 
-import { createBoundedRender } from './helpers/boundedRender/index.ts'
-import { createMarkdownResponses } from './helpers/markdownResponses/index.ts'
-import { createMarkdownRouting } from './helpers/markdownRouting/index.ts'
+import { createBoundedRender } from './helpers/createBoundedRender/index.ts'
+import { createMarkdownResponses } from './helpers/createMarkdownResponses/index.ts'
+import { createMarkdownRouting } from './helpers/createMarkdownRouting/index.ts'
 import {
   isStaticListing,
   createStaticMarkdownListing

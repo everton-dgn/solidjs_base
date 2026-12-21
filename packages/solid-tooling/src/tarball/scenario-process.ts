@@ -70,15 +70,22 @@ export async function run({
   child.stderr.setEncoding('utf8').on('data', (chunk: string) => {
     output += chunk
   })
+  let isExpired = false
   const timer = setTimeout(
     () => {
+      isExpired = true
       stopChild(child)
+      // WHY: a process that the command left behind can hold the pipes open
+      // after the command ends, and close would never come.
+      child.stdout.destroy()
+      child.stderr.destroy()
     },
     Math.min(COMMAND_TIMEOUT, deadline - Date.now())
   )
   try {
     const result: unknown[] = await once(child, 'close')
     const [code] = result
+    assert.ok(!isExpired, `${args.join(' ')} exceeded its time\n${output}`)
     stdout.write(
       `${args.join(' ')}: ${Math.round(performance.now() - started)} ms\n`
     )

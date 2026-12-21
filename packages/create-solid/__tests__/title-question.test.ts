@@ -7,8 +7,8 @@ import process from 'node:process'
 import { it } from 'node:test'
 import { stripVTControlCharacters } from 'node:util'
 
-import type { Language } from '../src/cli-language.ts'
 import { questionnaire } from '../src/questionnaire.ts'
+import type { Language } from '../src/types.ts'
 import { CanceledError } from '../src/usage-error.ts'
 import { questionFrames, titleFrames } from './question-screen.ts'
 

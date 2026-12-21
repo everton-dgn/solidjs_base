@@ -13,6 +13,18 @@
 | `./seo/llms-types`                    | Types of the llms route metadata and pages                                                                                    |
 | `./i18n/locale-context`               | Server-only locale context for publication, with or without a translation project                                             |
 
+The Markdown is converted from the HTML of the page, so it needs to know that
+the render finished without an error. Before you enable it, the application has:
+
+- `serverSetup` in `defineSolidApp`, pointing to the module that calls
+  `configureServerErrors()` ([Server error protection](server-errors.md));
+- its own `src/entry-server.tsx`, which spreads `createRenderOptions()` into
+  `renderToStream`, and the matching `src/entry-client.tsx`
+  ([Authored render entries](server-errors.md#authored-render-entries)).
+
+Without them, each `.md` answers 500 and the prerender of a static listing stops
+the build.
+
 Bind `createMarkdownContent` from `seo/markdown` to the middleware `document`
 slot with
 `{ publication, router, siteUrl, applySecurityHeaders, notFoundMessage? }`. Use
@@ -26,6 +38,35 @@ metadata types come from `seo/markdown-types`, which exports `MarkdownMatch`,
 `LlmsSelection`, `LlmsPage` and `LlmsOptions`. `seo/markdown-route` supplies
 pure path and metadata helpers. A route opts in with `info: { markdown: true }`,
 or `'dynamic'` for request-time conversion only.
+
+The boilerplate app binds both factories like this:
+
+```ts
+// src/middleware/markdownContent/index.ts
+export const markdownContent = createMarkdownContent({
+  publication,
+  router: Router,
+  siteUrl: resolveSiteUrl('/'),
+  applySecurityHeaders,
+  notFoundMessage: () => m.notFound_description()
+})
+```
+
+```ts
+// src/routes/(seo)/llms.txt/index.ts
+export const GET = createLlms({
+  site: SITE,
+  router: Router,
+  notes: LLMS_NOTES,
+  pages: LLMS_USE_CASES,
+  cacheControl: SITE_CACHE_CONTROL,
+  fullPage: LLMS_FULL_PAGE
+})
+```
+
+`publication` is the controller shared with sitemaps. The
+[complete module](https://github.com/everton-dgn/solidjs_base/blob/main/apps/boilerplate/src/middleware/markdownContent/index.ts)
+shows the imports.
 
 Enable generation with
 `seo: { markdown: { static: true }, llms: {}, llmsFull: {} }` in

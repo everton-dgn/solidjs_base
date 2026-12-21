@@ -131,6 +131,16 @@ describe('colocated translations', () => {
     }
   })
 
+  it('rejects a catalog with bytes that are not UTF-8', async context => {
+    const parent = await sandbox(context)
+    const options = await fixture({ parent })
+    await writeFile(
+      path.join(options.root, 'src/routes/Home/i18n/it.json'),
+      Buffer.from('{"home_hello":"Olá {name}"}', 'latin1')
+    )
+    await assert.rejects(readCatalogs(options), /Invalid catalog.*it\.json/u)
+  })
+
   it('rejects duplicate IDs across consumers and unexpected locale files', async context => {
     const parent = await sandbox(context)
     const duplicate = await fixture({ parent })

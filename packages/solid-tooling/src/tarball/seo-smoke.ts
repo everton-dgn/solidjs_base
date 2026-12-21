@@ -41,6 +41,7 @@ export function assertSeoBuild({ app, scenario }: Scenario): void {
   })
   const ids = inventories.flat()
   assert.ok(ids.length > 0)
+  assert.ok(clientIds.length > 0, 'The client build must be audited')
   assertSitemapBuild({ app, ids, clientIds })
   assertPublicationBuild({ app, ids, clientIds })
   assert.ok(

@@ -55,16 +55,16 @@ next to it, including `Button/styles.module.css`. The global utilities live in
 `theme/class/`, and `theme/tokens/` holds the visual values that the CSS uses.
 `helpers/` has shared pure functions; a module used by a single route stays next
 to it in `routes/`, without a default export or an HTTP handler, so it does not
-become a route. `infra/adapters/` isolates the browser APIs, and `infra/server/`
-holds the backend transport, the protection of the operations, the creation of
-public errors and the render integrity state. The server modules use
-`server-only`; see the [server error contract](server-errors.md). In client
-primitives and helpers, the `make` prefix marks utilities without their own
-reactive state, such as `makeThemeChannel`, which returns its disposal, and the
-`create` prefix marks primitives with reactive state or effects, such as
-`createTheme`. On the server, in the routes and in `infra/`, `create` still
-names factories without reactivity, such as `createIndexRoute` and
-`createPublicationController`.
+become a route. `infra/server/` holds the backend transport, `requestJson`, the
+messages of the public errors and the publication and sitemap setup. The
+protection of the operations, the creation of the public errors and the render
+integrity state come from `@evertondgn/solid-runtime/server/*`. The server
+modules use `server-only`; see the [server error contract](server-errors.md). In
+client primitives and helpers, the `make` prefix marks utilities without their
+own reactive state, such as `makeFocusOriginHandler`, and the `create` prefix
+marks primitives with reactive state or effects, such as `createTheme`. On the
+server, in the routes and in `infra/`, `create` still names factories without
+reactivity, such as `createIndexRoute` and `createPublicationController`.
 
 `entry-client/` gathers the modules that only `entry-client.tsx` uses and that
 run once, at browser boot, before `hydrate()`. The `install` prefix marks the

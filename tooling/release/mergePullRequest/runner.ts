@@ -26,15 +26,12 @@ function isExitFailure(error: unknown): error is ExitFailure {
   )
 }
 
-// A command that execFile stops at the timeout has no exit code.
 function isTimeout(error: unknown): boolean {
   return (
     typeof error === 'object' &&
     error !== null &&
-    'killed' in error &&
-    error.killed === true &&
-    'code' in error &&
-    error.code === null
+    'timedOut' in error &&
+    error.timedOut === true
   )
 }
 
@@ -52,7 +49,10 @@ export function createRunner(timeout: number): RunCommand {
       const { stdout, stderr } = await execute(file, args, {
         encoding: 'utf8',
         maxBuffer: MAX_OUTPUT_BYTES,
-        timeout: limit
+        timeout: limit,
+        // WHY: a command that handles SIGTERM can outlive its limit, or exit
+        // with 0 and pass for one that finished.
+        killSignal: 'SIGKILL'
       })
       return { exitCode: 0, stdout, stderr }
     } catch (error) {

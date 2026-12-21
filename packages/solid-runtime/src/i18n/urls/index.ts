@@ -1,3 +1,5 @@
+import { collapseLeadingSlashes } from '../helpers/collapseLeadingSlashes/index.ts'
+import { resolvePageHref } from '../helpers/resolvePageHref/index.ts'
 import {
   deLocalizeUrl,
   getLocale,
@@ -23,7 +25,7 @@ export function isAbsoluteHref(href: string): boolean {
 
 export function localizeHref({ href, locale }: LocalizeHrefOptions): string {
   if (!href.startsWith('/') || isAbsoluteHref(href)) return href
-  return localizeRuntimeHref(href, { locale })
+  return collapseLeadingSlashes(localizeRuntimeHref(href, { locale }))
 }
 
 export function delocalizePathname(pathname: string): string {
@@ -51,8 +53,7 @@ export function resolveLocalizedHref({
         'Localized navigation requires a Router or base for relative page URLs. Use a root-relative href or shouldLocalize: false for endpoints/assets.'
       )
     }
-    const url = new URL(href, new URL(base, LOCAL_ORIGIN))
-    resolved = `${url.pathname}${url.search}${url.hash}`
+    resolved = resolvePageHref({ href, base: new URL(base, LOCAL_ORIGIN) })
   }
   return localizeHref({ href: resolved, locale: locale ?? currentLocale })
 }

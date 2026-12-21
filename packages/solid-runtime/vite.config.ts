@@ -112,7 +112,7 @@ export default defineConfig({
       },
       {
         files: [
-          'src/seo/sitemap/helpers/{createSitemapArtifacts,sitemapRoutes}/index.ts',
+          'src/seo/sitemap/helpers/{createSitemapArtifacts,createSitemapRoutes}/index.ts',
           'src/i18n/localeContext/index.ts',
           'src/seo/{markdown,llms}/index.ts'
         ],

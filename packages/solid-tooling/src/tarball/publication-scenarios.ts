@@ -31,7 +31,9 @@ function featuresFor({ scenario, profile }: Preparation): Features {
   const llms =
     !disabled &&
     !['isolated-markdown-only', 'isolated-dynamic-only'].includes(profile)
-  const isStatic = markdown && profile !== 'isolated-dynamic-only'
+  const isStatic =
+    markdown &&
+    !['isolated-dynamic-only', 'isolated-dynamic-llms'].includes(profile)
   return { markdown, static: isStatic, llms, full: isStatic && llms }
 }
 
@@ -163,5 +165,7 @@ export const PUBLICATION_PROFILES = [
   'isolated-markdown-only',
   'isolated-llms-only',
   'isolated-publication-off',
-  'isolated-dynamic-only'
+  'isolated-dynamic-only',
+  // The only profile whose Markdown responses carry the describedby Link.
+  'isolated-dynamic-llms'
 ]

@@ -39,30 +39,30 @@
   },
   "dependencies": {
     "@evertondgn/solid-runtime": "workspace:*",
-    "@inlang/paraglide-js": "3.2.2",
+    "@inlang/paraglide-js": "3.5.1",
     "@solidjs/router": "2.0.1",
-    "@solidjs/web": "2.0.3",
+    "@solidjs/web": "2.0.5",
     "filesystem-routing": "0.5.0",
-    "solid-js": "2.0.3",
-    "valibot": "1.5.0"
+    "solid-js": "2.0.5",
+    "valibot": "1.6.0"
   },
   "devDependencies": {
     "@evertondgn/solid-tooling": "workspace:*",
-    "@iconify-json/hugeicons": "1.2.36",
-    "@inlang/plugin-message-format": "4.6.0",
-    "@playwright/test": "1.65.1",
-    "@solidjs/diagnostics": "2.0.3",
+    "@iconify-json/hugeicons": "1.2.37",
+    "@inlang/plugin-message-format": "4.6.4",
+    "@playwright/test": "1.66.1",
+    "@solidjs/diagnostics": "2.0.5",
     "schema-dts": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
   "engines": {
-    "node": ">=26.13.1 <27"
+    "node": ">=26.15.1 <27"
   },
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "26.13.1",
+      "version": "26.15.1",
       "onFail": "download"
     }
   },

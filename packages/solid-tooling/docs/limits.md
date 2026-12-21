@@ -160,16 +160,19 @@ include `node_modules/@evertondgn/solid-tooling/node-env.d.ts`.
   locales. No incremental or per-request generation is provided.
 - `./vite` expects the same layout: its CSS and Knip tasks run scripts in
   `tooling/`. With i18n, Markdown rules need the locale prefix of the Paraglide
-  `urlPatterns` in every URL; without i18n, the preset uses `/**.md`. Nitro
-  always uses the `vercel` preset. The plugin packages are pinned, so a new
-  version of Solid, Nitro, the router or the icons plugin needs a package
-  version tested with it.
-- `tsrs` is a port of the beta TypeScript compiler and the only compiler the
-  package ships: it has no `--init` and no `--showConfig`, and its `--watch`
-  does not run on Windows. pnpm with `trustPolicy: no-downgrade` rejects it
-  until `trustPolicyExclude` lists it, which `vp migrate` writes. The type check
-  of the lint reports only the files the lint reads; `vp run tsrs --noEmit` also
-  checks ignored and generated files and the diagnostics without a file.
+  `urlPatterns` in every URL; without i18n, the preset uses `/**.md`. Nitro uses
+  the `vercel` preset unless `output: 'static'` prerenders the pages for a
+  static host. The plugin packages are pinned, so a new version of Solid, Nitro,
+  the router or the icons plugin needs a package version tested with it.
+- The package is tested on macOS and, in the CI, on Linux. Windows is not
+  tested: the `./playwright` server commands and the Git hooks need a POSIX
+  shell, and some generated paths keep the separator of the system.
+- `tsrs` is a port of a prerelease TypeScript compiler and the only compiler the
+  package ships: it has no `--init`, and its `--watch` does not run on Windows.
+  pnpm with `trustPolicy: no-downgrade` rejects it until `trustPolicyExclude`
+  lists it, which `vp migrate` writes. The type check of the lint reports only
+  the files the lint reads; `vp run tsrs --noEmit` also checks ignored and
+  generated files and the diagnostics without a file.
 
 ## Versions
 

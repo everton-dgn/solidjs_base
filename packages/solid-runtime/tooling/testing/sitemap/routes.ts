@@ -1,5 +1,5 @@
 import { createPublicationController } from '../../../src/infra/server/publication/index.ts'
-import { createSitemapRoutes } from '../../../src/seo/sitemap/helpers/sitemapRoutes/index.ts'
+import { createSitemapRoutes } from '../../../src/seo/sitemap/helpers/createSitemapRoutes/index.ts'
 
 export const { index, pages, source, array, inventory } = createSitemapRoutes({
   sources: [],

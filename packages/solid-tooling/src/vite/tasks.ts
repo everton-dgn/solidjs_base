@@ -60,10 +60,20 @@ function iconFolderInputs({ root, icons }: IconFolders): string[] | undefined {
   return inputs
 }
 
-// In a monorepo, bun.lock, bunfig.toml and the build of the shared packages sit
-// at the workspace root, outside the application folder.
+// What an installation of each package manager writes or reads. A pattern that
+// matches no file adds nothing to the cache key.
+const INSTALL_FILES = [
+  'bun.lock',
+  'bunfig.toml',
+  'pnpm-lock.yaml',
+  'pnpm-workspace.yaml',
+  'package-lock.json'
+]
+
+// In a monorepo, the installation files and the build of the shared packages
+// sit at the workspace root, outside the application folder.
 function installInputs({ workspace }: Pick<TaskOptions, 'workspace'>) {
-  const patterns = ['bun.lock', 'bunfig.toml', ...(workspace?.inputs ?? [])]
+  const patterns = [...INSTALL_FILES, ...(workspace?.inputs ?? [])]
   return workspace ? patterns.map(pattern => fromWorkspace(pattern)) : patterns
 }
 
@@ -120,6 +130,10 @@ export function createTasks({
     },
     doctor: {
       command: `${toolCommand('doctor')} --root ${quote(root)} --preset ${quote(doctorPreset({ icons, tasks, i18nPlugin }))}`,
+      cache: false
+    },
+    'update-base': {
+      command: `${toolCommand('update-base')} --root ${quote(root)}`,
       cache: false
     },
     ...Object.fromEntries(
@@ -214,7 +228,7 @@ export function createTasks({
     // The application types come from vp check, with typeCheck in lint.
     // The inputs are explicit because the automatic tracking of the tsrs reads
     // was only checked on macOS: from src, only the extensions tsrs reads,
-    // because CSS, images and fonts arrive through module declarations. bun.lock
+    // because CSS, images and fonts arrive through module declarations. The lockfile
     // stands for the installed types but only keeps the path of the patches, so
     // their content is an input of its own. With noEmit, tsrs only writes its
     // .tsbuildinfo to .tsbuild/, its own cache, so nothing has to be restored.
@@ -223,8 +237,7 @@ export function createTasks({
       ...dependsOn,
       cache: {
         input: [
-          'tsconfig.json',
-          'tsconfig.node.json',
+          'tsconfig*.json',
           '*.ts',
           'tooling/**/*.ts',
           // tooling imports modules from src, and the tsconfig includes the

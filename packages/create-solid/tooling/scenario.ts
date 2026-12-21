@@ -63,6 +63,7 @@ try {
         '--pm',
         pm,
         '--no-install',
+        '--no-interactive',
         ...flags
       ],
       { stdio: 'inherit' }

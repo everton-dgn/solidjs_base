@@ -71,7 +71,9 @@ and `middleware`, at the root of `src/`.
 `project/test-filename` accepts these names:
 
 - `Name.<environment>.test.ts(x)` in `src/`, where the environment is `node`,
-  `dom`, `browser` or `e2e`.
+  `dom` or `browser`.
+- `Name.e2e.test.ts` in `src/`, for the end-to-end tests of a page. Playwright
+  does not collect a `.tsx` file.
 - `Name.test-d.ts(x)` in `src/`, for type tests.
 - `Name.test.ts` in `tooling/`.
 

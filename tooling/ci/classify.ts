@@ -10,13 +10,17 @@ type Classification = {
   expected: Record<string, string[]>
 }
 
-function selectSuites({
-  files,
-  shouldRunAll
-}: {
-  files: ChangedFile[]
-  shouldRunAll: boolean
-}) {
+type Selection = { files: ChangedFile[]; shouldRunAll: boolean }
+type Change = {
+  event: string
+  files?: ChangedFile[]
+  branch?: string
+  isForced?: boolean
+  isChecked?: boolean
+  count?: number
+}
+
+function selectSuites({ files, shouldRunAll }: Selection) {
   let shouldCheckDocs = shouldRunAll
   let shouldCheckApp = shouldRunAll
   let shouldCheckPackages = shouldRunAll
@@ -82,14 +86,7 @@ export function classify({
   isForced = false,
   isChecked = false,
   count = 0
-}: {
-  event: string
-  files?: ChangedFile[]
-  branch?: string
-  isForced?: boolean
-  isChecked?: boolean
-  count?: number
-}): Classification {
+}: Change): Classification {
   const isPush = event === 'push'
   // The compare API lists at most 300 files and the pull request API at most 3,000.
   const shouldRunAll =
@@ -103,13 +100,13 @@ export function classify({
     shouldCheckGenerator,
     shouldCheckPackages
   } = selectSuites({ files, shouldRunAll })
-  const consistency = !isChecked || shouldRunAll
+  const shouldCheckConsistency = !isChecked || shouldRunAll
   return {
     docs: shouldCheckDocs,
     packages: shouldCheckPackages,
     app: shouldCheckApp,
     generator: shouldCheckGenerator,
-    consistency,
+    consistency: shouldCheckConsistency,
     expected: {
       changes: ['Changes'],
       'merge-message': isPush ? ['Merge commit body'] : [],
@@ -119,7 +116,7 @@ export function classify({
       packages: shouldCheckPackages ? ['Packages'] : [],
       app: shouldCheckApp ? ['Boilerplate app'] : [],
       generator: shouldCheckGenerator ? ['Generator'] : [],
-      consistency: consistency ? ['Consistency'] : []
+      consistency: shouldCheckConsistency ? ['Consistency'] : []
     }
   }
 }

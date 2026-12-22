@@ -427,7 +427,7 @@ changes a package runs these suites ([CI coverage](docs/development.md#ci)):
 | Icons plugin                    | 199 tests                                 |
 | Installed application scenarios | 17 applications                           |
 | Boilerplate app                 | 187 Vitest tests and 326 Playwright cases |
-| Release and CI automation       | 202 tests                                 |
+| Release and CI automation       | 230 tests                                 |
 
 A scenario fails when a disabled feature leaves its modules in the bundle, when
 a client-only build loads Nitro, or when a development tool reaches an emitted

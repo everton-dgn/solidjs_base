@@ -32,7 +32,7 @@
     "test:e2e:ui": "vp run playwright test --ui",
     "test:e2e:codegen": "vp run playwright codegen",
     "deps:update": "vp update --interactive --latest",
-    "detect:duplicates": "vp dlx jscpd@5.4.3 src --pattern '**/*.{ts,tsx}' --reporters console",
+    "detect:duplicates": "vp dlx jscpd@5.4.4 src --pattern '**/*.{ts,tsx}' --reporters console",
     "dead-code": "vp run i18n:generate && vp run dead-code-project",
     "dead-code:fix": "vp run i18n:generate && vp run knip --config tooling/knip.ts --fix && vp fmt",
     "scan:secrets": "kingfisher scan . --git-history none --no-validate --redact --exclude node_modules --exclude dist --exclude dist-ssr --exclude .nitro --exclude .output --exclude .vercel --exclude .tsbuild --exclude playwright-report --exclude test-results --exclude coverage --exclude .vitest",

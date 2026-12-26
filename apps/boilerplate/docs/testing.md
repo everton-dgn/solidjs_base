@@ -390,4 +390,6 @@ tests have a separate command and are not part of `vp run test` or
 
 To check the interface on a phone in the same network, run `vp run dev:phone`
 and open the network URL shown by Vite. That command makes the development
-server available on the network interfaces of the machine.
+server available on the network interfaces of the machine. When the phone shows
+a page with a **Request access** button, press it and type the code that the
+terminal prints. The approval lasts 24 hours.

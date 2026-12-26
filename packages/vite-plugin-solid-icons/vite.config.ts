@@ -3,6 +3,7 @@ import { defineConfig } from 'vite-plus'
 export default defineConfig({
   run: {
     tasks: {
+      build: 'vp pack',
       // The tests build applications in temporary directories that the cache
       // does not track; every run has to execute for real.
       'test-plugin': {

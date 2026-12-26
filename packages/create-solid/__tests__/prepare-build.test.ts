@@ -61,3 +61,12 @@ void it('empties the build folders and lists the versioned files as they are on 
     ])
   )
 })
+
+void it('keeps the previous build when the list of files fails', context => {
+  const dir = createFolders(context)
+
+  assert.notEqual(prepareBuild(dir).status, 0)
+  for (const file of builtFiles) {
+    assert.equal(existsSync(path.join(dir, file)), true, file)
+  }
+})

@@ -19,12 +19,6 @@ assert.ok(
   'Pass the application folder and the file that receives the list'
 )
 
-// WHY: a cache hit restores the files of the build and keeps any other file
-// that it finds, which would then go into the package.
-for (const folder of ['dist', 'template']) {
-  rmSync(folder, { recursive: true, force: true })
-}
-
 const appFiles = execFileSync('git', ['ls-files', '-z'], {
   cwd: app,
   encoding: 'utf8'
@@ -42,3 +36,9 @@ const appFiles = execFileSync('git', ['ls-files', '-z'], {
   })
 mkdirSync(path.dirname(output), { recursive: true })
 writeFileSync(output, JSON.stringify(appFiles))
+
+// WHY: a cache hit restores the files of the build and keeps any other file
+// that it finds, which would then go into the package.
+for (const folder of ['dist', 'template']) {
+  rmSync(folder, { recursive: true, force: true })
+}

@@ -12,7 +12,6 @@ import process from 'node:process'
 
 // process.argv starts with the Node executable and the path of this script.
 const FIRST_ARGUMENT = 2
-const OCTAL = 8
 
 const [app, output] = process.argv.slice(FIRST_ARGUMENT)
 assert.ok(
@@ -37,8 +36,9 @@ const appFiles = execFileSync('git', ['ls-files', '-z'], {
     // which can differ from the ones in the Git index.
     const source = path.join(app, file)
     const stats = lstatSync(source)
-    const target = stats.isSymbolicLink() ? ` -> ${readlinkSync(source)}` : ''
-    return `${stats.mode.toString(OCTAL)} ${file}${target}\n`
+    return stats.isSymbolicLink()
+      ? { file, target: readlinkSync(source) }
+      : { file, mode: stats.mode }
   })
 mkdirSync(path.dirname(output), { recursive: true })
-writeFileSync(output, appFiles.join(''))
+writeFileSync(output, JSON.stringify(appFiles))

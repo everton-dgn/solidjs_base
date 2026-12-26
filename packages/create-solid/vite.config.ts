@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite-plus'
 
-const APP_FILES = 'node_modules/.cache/app-files.txt'
+const APP_FILES = 'node_modules/.cache/app-files.json'
 
 export default defineConfig({
   run: {

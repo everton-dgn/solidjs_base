@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import {
   chmodSync,
   existsSync,
@@ -13,41 +13,51 @@ import {
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import { it } from 'node:test'
+import { it, type TestContext } from 'node:test'
 
-const regular = 0o644
-const executable = 0o755
+const regularFile = 0o10_0644
+const executableFile = 0o10_0755
+const appFiles = ['bin/script.sh', 'docs/link.txt', 'text.txt']
+const builtFiles = ['dist/index.mjs', 'template/package.json']
 
-void it('empties the build folders and lists the versioned files as they are on disk', context => {
+const createFolders = (context: TestContext) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'prepare-build-'))
   context.after(() => rmSync(dir, { recursive: true, force: true }))
-  for (const folder of ['app', 'dist', 'template']) {
-    mkdirSync(path.join(dir, folder))
-    for (const name of ['link.txt', 'script.sh', 'text.txt']) {
-      const file = path.join(dir, folder, name)
-      writeFileSync(file, '')
-      chmodSync(file, regular)
-    }
+  for (const file of [...appFiles.map(name => `app/${name}`), ...builtFiles]) {
+    const target = path.join(dir, file)
+    mkdirSync(path.dirname(target), { recursive: true })
+    writeFileSync(target, '')
+    chmodSync(target, '644')
   }
+  return dir
+}
+
+const prepareBuild = (dir: string) =>
+  spawnSync(
+    process.execPath,
+    [path.resolve('tooling/prepare-build.ts'), 'app', 'cache/app-files.json'],
+    { cwd: dir }
+  )
+
+void it('empties the build folders and lists the versioned files as they are on disk', context => {
+  const dir = createFolders(context)
   const app = path.join(dir, 'app')
   execFileSync('git', ['init', '--quiet'], { cwd: app })
   execFileSync('git', ['add', '.'], { cwd: app })
   writeFileSync(path.join(app, 'untracked.txt'), '')
-  chmodSync(path.join(app, 'script.sh'), executable)
-  rmSync(path.join(app, 'link.txt'))
-  symlinkSync('text.txt', path.join(app, 'link.txt'))
+  chmodSync(path.join(app, 'bin/script.sh'), '755')
+  rmSync(path.join(app, 'docs/link.txt'))
+  symlinkSync('../text.txt', path.join(app, 'docs/link.txt'))
 
-  execFileSync(
-    process.execPath,
-    [path.resolve('tooling/prepare-build.ts'), 'app', 'cache/files.txt'],
-    { cwd: dir }
-  )
-
+  assert.equal(prepareBuild(dir).status, 0)
   assert.equal(existsSync(path.join(dir, 'dist')), false)
   assert.equal(existsSync(path.join(dir, 'template')), false)
-  // The permission bits of a symbolic link depend on the system.
-  assert.match(
-    readFileSync(path.join(dir, 'cache/files.txt'), 'utf8'),
-    /^120\d{3} link\.txt -> text\.txt\n100755 script\.sh\n100644 text\.txt\n$/u
+  assert.equal(
+    readFileSync(path.join(dir, 'cache/app-files.json'), 'utf8'),
+    JSON.stringify([
+      { file: 'bin/script.sh', mode: executableFile },
+      { file: 'docs/link.txt', target: '../text.txt' },
+      { file: 'text.txt', mode: regularFile }
+    ])
   )
 })

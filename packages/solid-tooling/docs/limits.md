@@ -167,7 +167,7 @@ include `node_modules/@evertondgn/solid-tooling/node-env.d.ts`.
 - The package is tested on macOS and, in the CI, on Linux. Windows is not
   tested: the `./playwright` server commands and the Git hooks need a POSIX
   shell, and some generated paths keep the separator of the system.
-- `tsrs` is a port of a prerelease TypeScript compiler and the only compiler the
+- `tsrs` is a port of the TypeScript 7.1 compiler and the only compiler the
   package ships: it has no `--init`, and its `--watch` does not run on Windows.
   pnpm with `trustPolicy: no-downgrade` rejects it until `trustPolicyExclude`
   lists it, which `vp migrate` writes. The type check of the lint reports only

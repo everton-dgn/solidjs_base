@@ -51,3 +51,5 @@ The options were:
   answers `--showConfig` and still has no `--init`. Its tsdown writes the
   declarations with the `tsgo` generator of TypeScript 7.1, so the packages that
   write declarations take `typescript` 7.1.
+- Update: Vite+ 1.12.0 depends on tsrs 7.1.0, the first stable release, ported
+  from TypeScript 7.1.2. It still has no `--init`.

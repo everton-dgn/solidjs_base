@@ -77,10 +77,10 @@ alias and `vitest` in the catalog. The rest goes by hand:
 
 Then review the rest of its diff. The `.gitignore` with `.vitest/` that it
 writes in the tooling and in the runtime stays: Vitest 5 writes its reports and
-test attachments to that folder. In the updates to Vite+ 1.7.0 and 1.11.1,
-`vp migrate` also proposed changes that the workspace did not take, because the
-build, the tests, the tarball scenarios and the validation of the copy passed
-without them:
+test attachments to that folder. In the updates to Vite+ 1.7.0, 1.11.1 and
+1.12.0, `vp migrate` also proposed changes that the workspace did not take,
+because the build, the tests, the tarball scenarios and the validation of the
+copy passed without them:
 
 - `vite` and `vitest` in the `devDependencies` of the tooling, and `vitest` in
   those of the copy, which already declares `vite`;

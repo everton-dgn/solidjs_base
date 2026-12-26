@@ -3,6 +3,7 @@ import { defineConfig } from 'vite-plus'
 export default defineConfig({
   run: {
     tasks: {
+      build: 'vp pack',
       // The tests create fixtures in temporary directories that the cache does
       // not track; every run has to execute for real. They load the icons
       // plugin from its build, and the tarball tests pack it with the tooling.

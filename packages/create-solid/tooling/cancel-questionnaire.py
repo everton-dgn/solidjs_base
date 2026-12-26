@@ -19,6 +19,7 @@ import tempfile
 import termios
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 from urllib.parse import quote
 
@@ -33,6 +34,9 @@ node = subprocess.check_output([found_node, "-p", "process.execPath"], text=True
 # A test writes this through the slave once the CLI has stopped, and reads up to it. The terminal hands its output over in
 # the order it was written, so all the CLI wrote before the stop comes before the mark. The screen model ignores it.
 MARK = b"\x1b[?9999h"
+
+# The tests spend most of their time waiting on the terminal, and each one has its own folder, processes and tmux server.
+WORKERS = 4
 
 
 class Screen:
@@ -5680,5 +5684,34 @@ Path(env['DONE']).touch()
         self.exercise(True)
 
 
+def test_names(suite):
+    for test in suite:
+        if isinstance(test, unittest.TestSuite):
+            yield from test_names(test)
+        else:
+            yield test.id().removeprefix("__main__.")
+
+
+def run_alone(name):
+    return subprocess.run([sys.executable, __file__, str(cli), name], capture_output=True, text=True)
+
+
+def run_all():
+    names = list(test_names(unittest.defaultTestLoader.loadTestsFromModule(sys.modules["__main__"])))
+    started = time.monotonic()
+    failures, skipped = [], 0
+    with ThreadPoolExecutor(WORKERS) as pool:
+        for result in pool.map(run_alone, names):
+            print("F" if result.returncode else ".", end="", flush=True)
+            if result.returncode:
+                failures.append(result.stdout + result.stderr)
+            skipped += sum(int(count) for count in re.findall(r"skipped=(\d+)", result.stderr))
+    print("", *failures, f"Ran {len(names)} tests in {time.monotonic() - started:.0f}s, failed={len(failures)}, skipped={skipped}", sep="\n")
+    return 1 if failures else 0
+
+
 if __name__ == "__main__":
-    unittest.main()
+    # With arguments, such as the name of a test, this process runs what they select.
+    if len(sys.argv) > 1:
+        unittest.main()
+    sys.exit(run_all())

@@ -375,7 +375,10 @@ describe('an icon import', () => {
             assert.ok(error instanceof Error)
             assert.match(error.message, /Invalid icon import/u, specifier)
             assert.doesNotMatch(error.message, new RegExp(SECRET, 'u'))
-            assert.doesNotMatch(error.message, /\/private\/|\/tmp\/|\/var\//u)
+            // The stack that Rolldown adds has the path of this clone, which can
+            // be in a temporary folder.
+            const withoutStack = error.message.replaceAll(/^ +at .*$/gmu, '')
+            assert.doesNotMatch(withoutStack, /\/private\/|\/tmp\/|\/var\//u)
             return true
           }
         )

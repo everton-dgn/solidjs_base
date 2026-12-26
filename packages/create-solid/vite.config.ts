@@ -7,6 +7,8 @@ export default defineConfig({
     tasks: {
       'prepare-build': {
         command: `node tooling/prepare-build.ts ../../apps/boilerplate ${APP_FILES}`,
+        // Keeps the previous build when the one of the tooling fails.
+        dependsOn: ['@evertondgn/solid-tooling#build'],
         cache: false
       },
       build: {

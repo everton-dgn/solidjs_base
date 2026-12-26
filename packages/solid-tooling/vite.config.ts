@@ -3,7 +3,21 @@ import { defineConfig } from 'vite-plus'
 export default defineConfig({
   run: {
     tasks: {
-      build: 'vp pack',
+      // WHY: a cache hit restores the files of the build and keeps any other file
+      // that it finds, which would then go into the package.
+      clean: {
+        command: `node -e "fs.rmSync('dist', { recursive: true, force: true })"`,
+        cache: false
+      },
+      build: {
+        command: 'vp pack',
+        dependsOn: ['clean'],
+        cache: {
+          // WHY: an update can change only the lockfile, and automatic tracking
+          // would keep the build of the previous dependency.
+          input: [{ auto: true }, { pattern: 'bun.lock', base: 'workspace' }]
+        }
+      },
       // The tests create fixtures in temporary directories that the cache does
       // not track; every run has to execute for real. They load the icons
       // plugin from its build, and the tarball tests pack it with the tooling.

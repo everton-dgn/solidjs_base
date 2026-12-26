@@ -17,6 +17,16 @@ vp exec -F @evertondgn/vite-plugin-solid-icons playwright install chromium
 application in `apps/boilerplate` imports the packages from there, so build them
 before running anything in the application.
 
+The builds are cached tasks: when no input changed, `vp run build` restores
+`dist/` and the template of the generator from `node_modules/.vite/task-cache`,
+also after those folders are deleted. `vp run --no-cache build` builds again.
+The jobs of the CI and of the release start without this cache, so they always
+build. The template comes from `git ls-files`, so the build task in
+`packages/create-solid/vite.config.ts` lists the folder of the application as an
+input: without it, a file added there would restore the old template. That task
+leaves out the paths that the application commands generate. A new generated
+path that it does not list only makes the build run again.
+
 The last command downloads the Chromium of the Playwright version the packages
 pin. `vp run validate` needs it: the browser tests of the runtime and of the
 icons plugin and the [client-only scenario](#client-only-build-in-a-browser)
@@ -536,12 +546,13 @@ bundle audit keeps rejecting translation modules. It tests unprefixed DOM
 navigation, query, hash, state, history and the single-language `setLocale`
 no-op. Its additional `isolated-language` case sets `language: 'zh-Hant-TW'`.
 The matrix has 17 installed application cases: 3 client-only, 11 SSR plain and 3
-SSR i18n. The `isolated-static` cases of the two SSR fixtures build with
-`output: 'static'`, serve `.output/public` as a static host does, and compare
-the inline scripts of each page with `csp-hashes.json`. The runner also
-registers five fast checks. The version checks and the example of the no-server
-guide run in `vp run test:consistency`. The alignment check resolves and
-compares every runtime production dependency against the workspace catalog and
+SSR i18n. Two run at a time, each in its own folder and with its own port. The
+`isolated-static` cases of the two SSR fixtures build with `output: 'static'`,
+serve `.output/public` as a static host does, and compare the inline scripts of
+each page with `csp-hashes.json`. The runner also registers five fast checks.
+The version checks and the example of the no-server guide run in
+`vp run test:consistency`. The alignment check resolves and compares every
+runtime production dependency against the workspace catalog and
 application/tooling pins.
 
 The locale negative probes use `SCENARIO_MUTATION=locale-provider` or

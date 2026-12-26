@@ -33,7 +33,8 @@
     "@clack/prompts": "1.9.0",
     "@evertondgn/solid-tooling": "workspace:*",
     "oxc-parser": "0.163.0",
-    "valibot": "catalog:"
+    "valibot": "catalog:",
+    "vite-plus": "catalog:"
   },
   "repository": {
     "type": "git",

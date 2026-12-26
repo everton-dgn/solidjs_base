@@ -65,9 +65,9 @@ const WARM_UP_TIMEOUT_MS = 5000
 const BEFORE_STALL_MS = 8000
 const PAST_STALL_MS = 2000
 
-// TODO: In development, Solid's Errored logs to the console the error that the
-// boundary caught when the fallback receives no
-// parameters. The test pins that behavior instead of leaving it in stderr.
+// In development, Solid's Errored logs to the console the error that the
+// boundary caught when fallback.length is zero. The test pins that behavior
+// instead of leaving it in stderr.
 function expectBoundaryReport(message: string): void {
   const { calls } = vi.mocked(console.error).mock
   expect(calls).toHaveLength(1)

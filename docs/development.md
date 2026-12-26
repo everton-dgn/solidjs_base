@@ -21,11 +21,15 @@ The builds are cached tasks: when no input changed, `vp run build` restores
 `dist/` and the template of the generator from `node_modules/.vite/task-cache`,
 also after those folders are deleted. `vp run --no-cache build` builds again.
 The jobs of the CI and of the release start without this cache, so they always
-build. The template comes from `git ls-files`, so the build task in
-`packages/create-solid/vite.config.ts` lists the folder of the application as an
-input: without it, a file added there would restore the old template. That task
-leaves out the paths that the application commands generate. A new generated
-path that it does not list only makes the build run again.
+build.
+
+A task without cache runs before each build and empties the folders that the
+build fills, because a restore keeps the other files that it finds there. In the
+generator, this task also saves the output of `git ls-files`, where the template
+comes from. The build takes that list as an input, so it runs again when a file
+of the application enters or leaves Git, or changes its executable bit. The
+three builds also take `bun.lock` as an input. They do not notice a link of
+`node_modules` changed by hand: use `--no-cache` in that case.
 
 The last command downloads the Chromium of the Playwright version the packages
 pin. `vp run validate` needs it: the browser tests of the runtime and of the
@@ -134,15 +138,16 @@ The full boilerplate application suites remain separate.
 | `vp run validate:generator`                             | Build the other packages, check the workspace, build the generator, test profiles and packed templates |
 
 `vp run test:tarball` and `vp run validate:generator` run the questionnaire
-harness of the generator, which needs Python 3, bash, tmux, `ps` and `pgrep`. A
-test that does not find bash, tmux, `ps` or `pgrep` fails with a message that
-names the missing tool. On macOS a run may leave crash reports in
-`~/Library/Logs/DiagnosticReports` for the processes that `test_step_quit_key`
-ends with SIGQUIT (`node`, the `bash` behind the `sh` of the fake installer, and
-its `sleep`): macOS keeps at most 25 reports for each name. On Linux each
-process that the Ctrl+\ cases end with SIGQUIT may leave a core dump where the
-`core_pattern` of the system sends it; in the CI, bash reported the launcher of
-the terminal-close test as `Quit (core dumped)`.
+harness of the generator, which needs Python 3, bash, tmux, `ps` and `pgrep`.
+The harness runs four tests at a time, each in its own process, and prints the
+output of the ones that fail. A test that does not find bash, tmux, `ps` or
+`pgrep` fails with a message that names the missing tool. On macOS a run may
+leave crash reports in `~/Library/Logs/DiagnosticReports` for the processes that
+`test_step_quit_key` ends with SIGQUIT (`node`, the `bash` behind the `sh` of
+the fake installer, and its `sleep`): macOS keeps at most 25 reports for each
+name. On Linux each process that the Ctrl+\ cases end with SIGQUIT may leave a
+core dump where the `core_pattern` of the system sends it; in the CI, bash
+reported the launcher of the terminal-close test as `Quit (core dumped)`.
 
 `vp run test:scenarios` and `node packages/create-solid/tooling/scenario.ts` run
 `test:browser:install` in each generated static and client application, which

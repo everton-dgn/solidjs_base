@@ -15,7 +15,7 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { env, stdout } from 'node:process'
-import { test } from 'node:test'
+import { describe, it, test } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 
 import * as v from 'valibot'
@@ -69,6 +69,7 @@ import { SCENARIOS } from './constants.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '../../../../..')
 const LINKERS = ['hoisted', 'isolated']
+const PARALLEL_CASES = 2
 const SCENARIO_TIMEOUT = 150_000
 const PREVIEW_TIMEOUT = 15_000
 const CHECK_TIMEOUT = 30_000
@@ -590,8 +591,31 @@ async function buildScenario({
   })
 }
 
-for (const scenario of SCENARIOS) {
-  for (const linker of [
+function setLanguage({ app, scenario }: Target): void {
+  const language = scenario === 'client-only' ? 'zh-Hant-TW' : 'de'
+  const config = path.join(app, 'vite.config.ts')
+  writeFileSync(
+    config,
+    readFileSync(config, 'utf8').replace(
+      'root: import.meta.dirname,',
+      `root: import.meta.dirname, language: '${language}',`
+    )
+  )
+  for (const name of [
+    'probe.locale.node.test.ts',
+    'probe.locale.dom.test.ts',
+    ...(scenario === 'client-only' ? ['probe.navigation.dom.test.tsx'] : [])
+  ]) {
+    const file = path.join(app, 'src/helpers/probe/__tests__', name)
+    writeFileSync(
+      file,
+      readFileSync(file, 'utf8').replaceAll("'en'", `'${language}'`)
+    )
+  }
+}
+
+const CASES = SCENARIOS.flatMap(scenario =>
+  [
     ...LINKERS,
     ...(scenario === 'client-only' ? [] : ['isolated-static']),
     ...(scenario === 'ssr-i18n' ? [] : ['isolated-language']),
@@ -602,8 +626,13 @@ for (const scenario of SCENARIOS) {
           ...PUBLICATION_PROFILES
         ]
       : [])
-  ]) {
-    test(`${scenario} / ${linker}`, { timeout: 180_000 }, async () => {
+  ].map(linker => ({ scenario, linker }))
+)
+
+// Each case has its own folder, processes and free port.
+describe('installed applications', { concurrency: PARALLEL_CASES }, () => {
+  for (const { scenario, linker } of CASES) {
+    it(`${scenario} / ${linker}`, { timeout: 180_000 }, async () => {
       const directory = mkdtempSync(path.join(tmpdir(), 'solid-app-scenario-'))
       const started = performance.now()
       const deadline = Date.now() + SCENARIO_TIMEOUT
@@ -665,30 +694,7 @@ for (const scenario of SCENARIOS) {
             })
           )
         }
-        if (linker === 'isolated-language') {
-          const language = scenario === 'client-only' ? 'zh-Hant-TW' : 'de'
-          const config = path.join(app, 'vite.config.ts')
-          writeFileSync(
-            config,
-            readFileSync(config, 'utf8').replace(
-              'root: import.meta.dirname,',
-              `root: import.meta.dirname, language: '${language}',`
-            )
-          )
-          for (const name of [
-            'probe.locale.node.test.ts',
-            'probe.locale.dom.test.ts',
-            ...(scenario === 'client-only'
-              ? ['probe.navigation.dom.test.tsx']
-              : [])
-          ]) {
-            const file = path.join(app, 'src/helpers/probe/__tests__', name)
-            writeFileSync(
-              file,
-              readFileSync(file, 'utf8').replaceAll("'en'", `'${language}'`)
-            )
-          }
-        }
+        if (linker === 'isolated-language') setLanguage({ app, scenario })
         await run({
           deadline,
           cwd: app,
@@ -805,4 +811,4 @@ export default (event, next) => next()
       }
     })
   }
-}
+})

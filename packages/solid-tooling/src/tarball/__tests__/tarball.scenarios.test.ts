@@ -11,6 +11,7 @@ import {
   rmSync,
   writeFileSync
 } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { env, stdout } from 'node:process'
@@ -805,7 +806,9 @@ export default (event, next) => next()
         mutateFontsScenario({ app, scenario, mutation: MUTATION })
         await buildScenario({ app, scenario, profile: linker, deadline })
       } finally {
-        rmSync(directory, { recursive: true, force: true })
+        // WHY: the case that runs at the same time shares this event loop, so a
+        // synchronous removal stops its requests past their time limit.
+        await rm(directory, { recursive: true, force: true })
         stdout.write(
           `${scenario} / ${linker}: ${Math.round(performance.now() - started)} ms including cleanup\n`
         )

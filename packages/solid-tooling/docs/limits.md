@@ -22,9 +22,10 @@ keep direct dependencies for imports in their own source and for Vite+:
 | Application libraries                         | Keep every direct import, including types and test helpers                              |
 
 `vite-plus` is an exact peer dependency. `@inlang/paraglide-js` remains an exact
-optional peer; install the versions in the tooling manifest. Bun reads
-`overrides` and patches from the application root, including when the affected
-package is transitive.
+optional peer; install the versions in the tooling manifest. The icons plugin
+that the package installs takes `@solidjs/web` as an exact peer, so an update of
+the tooling also moves Solid. Bun reads `overrides` and patches from the
+application root, including when the affected package is transitive.
 
 The tooling package supplies `@solidjs/vite-plugin`, `nitro`,
 `filesystem-routing`, `@evertondgn/vite-plugin-solid-icons`, `knip`, `tsrs` for

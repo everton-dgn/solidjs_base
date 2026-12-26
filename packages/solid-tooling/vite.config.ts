@@ -7,6 +7,8 @@ export default defineConfig({
       // that it finds, which would then go into the package.
       clean: {
         command: `node -e "fs.rmSync('dist', { recursive: true, force: true })"`,
+        // Keeps the previous build when the one of the icons plugin fails.
+        dependsOn: ['@evertondgn/vite-plugin-solid-icons#build'],
         cache: false
       },
       build: {

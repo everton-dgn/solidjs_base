@@ -25,11 +25,12 @@ build.
 
 A task without cache runs before each build and empties the folders that the
 build fills, because a restore keeps the other files that it finds there. In the
-generator, this task also saves the output of `git ls-files`, where the template
-comes from. The build takes that list as an input, so it runs again when a file
-of the application enters or leaves Git, or changes its executable bit. The
-three builds also take `bun.lock` as an input. They do not notice a link of
-`node_modules` changed by hand: use `--no-cache` in that case.
+generator, this task also lists the files of the application that Git has, where
+the template comes from, with the type and the mode of each one on disk. The
+build takes that list as an input, so it runs again when a file enters or leaves
+Git, becomes a symbolic link, or changes its executable bit. The three builds
+also take `bun.lock` as an input. They do not notice a link of `node_modules`
+changed by hand: use `--no-cache` in that case.
 
 The last command downloads the Chromium of the Playwright version the packages
 pin. `vp run validate` needs it: the browser tests of the runtime and of the

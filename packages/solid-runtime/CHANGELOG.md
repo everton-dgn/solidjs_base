@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.13.0](https://github.com/everton-dgn/solidjs_base/compare/solid-runtime@0.12.0...solid-runtime@0.13.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* **runtime:** Solid 2.0.6 types the function that reconcile returns as void and, on the server, that function no longer returns the state, as the client already did. Code that uses the result of reconcile(value)(state) reads the state after the call.
+* **runtime:** @evertondgn/solid-runtime takes solid-js and @solidjs/web 2.0.6 as its exact peers, up from 2.0.5. Update solid-js, @solidjs/web and, when the application declares it, @solidjs/diagnostics to 2.0.6 together, and set the overrides of @solidjs/signals to 2.0.6 and of @solidjs/compiler to 2.0.5. An application that relied on the Link preload header of the server render, for Early Hints, writes its own.
+
+### Bug Fixes
+
+* **runtime:** require Solid 2.0.6 ([3c00522](https://github.com/everton-dgn/solidjs_base/commit/3c00522b5bd45fae031f48990974440d9c09f9f6))
+
+
+### Documentation
+
+* **runtime:** point to the changelog of Solid for its own changes ([39c401f](https://github.com/everton-dgn/solidjs_base/commit/39c401f07da5b0d00311d35c5324ff3c5ab6fefa))
+
 ## [0.12.0](https://github.com/everton-dgn/solidjs_base/compare/solid-runtime@0.11.0...solid-runtime@0.12.0) (2026-12-21)
 
 

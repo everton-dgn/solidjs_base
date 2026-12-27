@@ -9,6 +9,9 @@ import { WORKSPACE } from './constants.ts'
 const ICONS_SCRIPT = fileURLToPath(
   new URL('../icons-generate.mjs', import.meta.url)
 )
+const CSS_MODULES_SCRIPT = fileURLToPath(
+  new URL('../css-modules-check.mjs', import.meta.url)
+)
 const ROOT = '/work/app'
 
 function fromWorkspace(pattern: string) {
@@ -63,6 +66,14 @@ it('writes the icon declarations before the lint and the check', () => {
     'lint-css',
     'icons-generate'
   ])
+})
+
+it('checks the class names of the CSS Modules after the lint', () => {
+  const tasks = createTasks({ root: ROOT, isCi: false, hasI18n: false })
+  assert.equal(
+    tasks['check-project']?.command,
+    `vp fmt --check && vp lint && node '${CSS_MODULES_SCRIPT}' '${ROOT}'`
+  )
 })
 
 it('writes the declarations of the installed collections without folders', () => {

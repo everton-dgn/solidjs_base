@@ -219,9 +219,10 @@ export function createTasks({
       cache: { env: ['NODE_ENV'], input: projectCheckInputs }
     },
     // In a monorepo, vp check uses the lint and fmt blocks of the root; vp fmt
-    // and vp lint read the config of the application folder.
+    // and vp lint read the config of the application folder. The class names of
+    // the CSS Modules come last, so the lint reports any other type error.
     'check-project': {
-      command: 'vp fmt --check && vp lint',
+      command: `vp fmt --check && vp lint && node ${quote(fileURLToPath(new URL('css-modules-check.mjs', import.meta.url)))} ${quote(root)}`,
       dependsOn: ['lint-css', 'icons-generate'],
       cache: { env: ['NODE_ENV'], input: projectCheckInputs }
     },

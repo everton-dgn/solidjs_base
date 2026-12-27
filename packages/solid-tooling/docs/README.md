@@ -41,7 +41,7 @@ or the
 
 ## Entry points
 
-The package exports 27 entries, counted from `exports` in its `package.json`:
+The package exports 28 entries, counted from `exports` in its `package.json`:
 
 | Entry                           | Content                                                                                                                                                                             |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -62,6 +62,7 @@ The package exports 27 entries, counted from `exports` in its `package.json`:
 | `./architecture-plugin`         | The `architecture` rule                                                                                                                                                             |
 | `./solid-plugin`                | Re-export of `eslint-plugin-solid`, resolved from the package                                                                                                                       |
 | `./css-filename`                | `cssFilenameError(path)`, the CSS naming check for a script outside lint, and `cssFilename`, the rule registered as `project/css-filename`                                          |
+| `./css-modules-check`           | Compiled check of the class names of the CSS Modules, run by the `check-project` task                                                                                               |
 | `./knip`                        | `defineKnipConfig(options)`, the Knip config                                                                                                                                        |
 | `./stylelint`                   | `checkCss(root)` and `defineStylelintConfig(root)`, the CSS lint                                                                                                                    |
 | `./commitlint`                  | The commitlint config                                                                                                                                                               |

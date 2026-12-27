@@ -299,7 +299,7 @@ new file mode 100644
 diff --git a/source/docs/architecture.md b/example/docs/architecture.md
 --- a/source/docs/architecture.md
 +++ b/example/docs/architecture.md
-@@ -85,12 +85,12 @@ CSS Module imports use the name `S`, for example,
+@@ -86,12 +86,12 @@ a class that the file does not declare.
  
  The split follows the
  [cohesion rule of AGENTS.md](../AGENTS.md#cohesion-and-size-of-modules).
@@ -318,7 +318,7 @@ diff --git a/source/docs/architecture.md b/example/docs/architecture.md
  
  ## Data and infrastructure
  
-@@ -104,7 +104,7 @@ and their helpers live in the runtime package.
+@@ -105,7 +105,7 @@ and their helpers live in the runtime package.
  `data/errorApi/` (normalization of domain errors from APIs) are conventions for
  the first consumers and do not have modules yet. Public errors that only the
  server uses are in
@@ -327,7 +327,7 @@ diff --git a/source/docs/architecture.md b/example/docs/architecture.md
  next to the protection of the backend operations; requests and persistence live
  in `infra/`.
  
-@@ -142,7 +142,7 @@ imports.
+@@ -143,7 +143,7 @@ imports.
  ## Dependencies between layers
  
  `architecture/layer-imports`, in
@@ -384,7 +384,7 @@ diff --git a/source/docs/development.md b/example/docs/development.md
  
  Nitro is defined in [package.json](../package.json). When updating it, check the
  Vercel build, the local preview and the E2E tests. The generated `.output/`,
-@@ -260,18 +242,18 @@ record the whole environment.
+@@ -261,18 +243,18 @@ record the whole environment.
  
  The automatic tracking records the files the type-aware lint reads, the types in
  `node_modules` included. `typecheck-node` declares its inputs explicitly,
@@ -415,7 +415,7 @@ diff --git a/source/docs/development.md b/example/docs/development.md
  
  The cache keeps `typeAware` and `typeCheck` on and tells in the output when it
  replays an earlier result. To run everything again, use `vp run --no-cache lint`
-@@ -288,194 +270,15 @@ as a document for scripts. To find out why a task missed the cache, run it with
+@@ -289,194 +271,15 @@ as a document for scripts. To find out why a task missed the cache, run it with
  included; `-vv` adds the unchanged inputs and the outputs a hit restores. The
  plan does not replace the invalidation check described above.
  
@@ -615,7 +615,7 @@ diff --git a/source/docs/development.md b/example/docs/development.md
  
  ## Maintenance conventions
  
-@@ -503,8 +306,8 @@ The generated application installs Lefthook through its prepare script. See the
+@@ -504,8 +307,8 @@ The generated application installs Lefthook through its prepare script. See the
  - The CI, the pre-push and `vp run validate` combine `check:ci` with
    `typecheck:node`, which runs `tsrs` with `tsconfig.node.json` and checks the
    tooling without the DOM types.
@@ -872,7 +872,7 @@ diff --git a/source/docs/testing.md b/example/docs/testing.md
  checks the names: `Name[.qualifier].environment.test.ts(x)` in `src`, with the
  `node`, `dom`, `browser` or `e2e` environment; `Name[.qualifier].test-d.ts(x)`
  for type-only tests; and `Name[.qualifier].test.ts` in `tooling`. `Name` is the
-@@ -151,8 +151,9 @@ error and success, each one in the initial SSR, in a call from the browser and
+@@ -152,8 +152,9 @@ error and success, each one in the initial SSR, in a call from the browser and
  in streaming, plus a reload that still fails, recovery after the backend comes
  back and the isolation of the client bundle. The initial SSR is also checked
  with JavaScript disabled. See [server errors](server-errors.md) for the failure
@@ -884,7 +884,7 @@ diff --git a/source/docs/testing.md b/example/docs/testing.md
  
  ### Publication load
  
-@@ -358,7 +359,7 @@ production routes. If an earlier `vp run test:e2e` left an E2E fixture build in
+@@ -359,7 +360,7 @@ production routes. If an earlier `vp run test:e2e` left an E2E fixture build in
  `.vercel/output`, Playwright stops before the preview and reports
  `TEST_PREBUILT found an e2e build`; run `vp run build` in the app to replace it
  with a production build, then run the prebuilt command again. The

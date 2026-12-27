@@ -167,7 +167,7 @@ const guides: Record<string, GuideEdit[]> = {
     ],
     [
       'middleware tests',
-      /The application retains its\s+Markdown suites, and /u,
+      /The\s+application\s+retains\s+its\s+Markdown\s+suites,\s+and\s+/u,
       ''
     ],
     [

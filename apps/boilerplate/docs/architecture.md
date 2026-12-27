@@ -79,7 +79,8 @@ to the entry layer, and `helpers`, `infra` and `primitives` do not import it.
 
 CSS Module imports use the name `S`, for example,
 `import S from './styles.module.css'`. The local lint rule
-`project/css-modules-import` requires that form.
+`project/css-modules-import` requires that form, and `vp run check:ci` fails on
+a class that the file does not declare.
 
 ## Cohesion of the tooling modules
 

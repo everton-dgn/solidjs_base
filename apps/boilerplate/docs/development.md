@@ -247,7 +247,8 @@ the cached tasks `lint-project`, `lint-css`, `check-project` and
 declare `dependsOn: ['lint-css', 'icons-generate']`: the CSS lint and the icon
 declarations run first, each with its own cache inputs, and a TypeScript-only
 change does not run them again. The two tasks share the same inputs.
-`check-project` runs `vp fmt --check && vp lint`. Formatting runs before lint
+`check-project` runs `vp fmt --check && vp lint` and then checks the class names
+of the CSS Modules, which `vp run lint` does not. Formatting runs before lint
 and type checking. `vp run typecheck:node` uses the `typecheck-node` task;
 `vp run test:tooling` uses the `test-tooling` task, without cache, because the
 tests depend on temporary folders the cache does not track. Vite+ reuses

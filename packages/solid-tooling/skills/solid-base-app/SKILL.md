@@ -47,7 +47,8 @@ to read and the commands that validate a change.
 - `vp lint`, `vp fmt` and `vp check` are Vite+ commands that read the `lint` and
   `fmt` blocks. The `check-project` and `lint-project` tasks run `lint-css` and
   `icons-generate` first, so with icons run `vp run icons-generate` before a
-  bare `vp lint` or `vp run tsrs`.
+  bare `vp lint` or `vp run tsrs`. `check-project` ends with the class names of
+  the CSS Modules, which a bare `vp lint` does not check.
 - `typecheck-node` checks `tsconfig.node.json`, `dead-code-project` runs Knip
   and then Knip `--strict`, `test-tooling` runs `node --test` over
   `tooling/**/__tests__` except `tooling/release/`, and `i18n-generate`

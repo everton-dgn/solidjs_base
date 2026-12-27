@@ -242,7 +242,7 @@ configuration requires neither of them.
 | `lint-css`          | `bun tooling/css/check.ts`                                                                                    |
 | `dead-code-project` | Package-owned Knip with `--config tooling/knip.ts`, then again with `--strict`                                |
 | `lint-project`      | `vp lint`, after `lint-css` and `icons-generate`                                                              |
-| `check-project`     | `vp fmt --check && vp lint`, after `lint-css` and `icons-generate`                                            |
+| `check-project`     | `vp fmt --check && vp lint`, then the class names of the CSS Modules, after `lint-css` and `icons-generate`   |
 | `typecheck-node`    | Package-owned `tsrs` with `--project tsconfig.node.json`                                                      |
 | `test-tooling`      | `node --test` over `tooling/**/__tests__` except `tooling/release/`, three workers on CI, with no cache       |
 | `doctor`            | The [installed package diagnostics](#installed-package-diagnostics), with the preset's options, with no cache |
@@ -273,6 +273,10 @@ cache cannot follow a folder outside the application, or one whose path has a
 glob character such as `*` or `[`, so with such a folder the task runs every
 time instead of restoring older declarations. The lint and format presets and
 Knip leave the file out; keep it out of Git too, as the boilerplate does.
+
+`check-project` ends with `@evertondgn/solid-tooling/css-modules-check`, which
+reports a class that a CSS Module does not declare
+([class names of CSS Modules](knip-and-css.md#class-names-of-css-modules)).
 
 The CSS and Knip commands run scripts of the boilerplate layout. An application
 without one of them replaces the task through `tasks`. Knip reads task commands

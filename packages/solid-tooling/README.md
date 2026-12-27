@@ -352,7 +352,7 @@ Every pull request that changes the code of a package runs these checks, and a
 release runs them again before it publishes, except those of the boilerplate app
 ([CI coverage](https://github.com/everton-dgn/solidjs_base/blob/main/docs/development.md#ci)):
 
-- 494 tests of the presets, rules and tasks, in 53 files, against fixtures in
+- 504 tests of the presets, rules and tasks, in 54 files, against fixtures in
   temporary folders.
 - A tarball test, which packs the package and installs it in a copy of the
   [lint consumer fixture](https://github.com/everton-dgn/solidjs_base/blob/main/fixtures/consumer/package.json)
@@ -400,7 +400,7 @@ list the rest.
 
 ## Entry points
 
-The package exports 27 entries. Besides `./vite`, an app imports `./lint` and
+The package exports 28 entries. Besides `./vite`, an app imports `./lint` and
 `./fmt`, the test presets `./vitest` and `./playwright`, and the configs of
 Knip, Stylelint and commitlint.
 [The full table](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/docs/README.md#entry-points)

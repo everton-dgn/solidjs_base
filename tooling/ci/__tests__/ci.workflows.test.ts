@@ -110,6 +110,7 @@ test('routes every classifier output and waits for every selected job', () => {
     docs: 'docs',
     packages: 'packages',
     consistency: 'consistency',
+    audit: 'audit',
     generator: 'generator',
     scenario: 'generator',
     app: 'app',

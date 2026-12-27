@@ -13,15 +13,17 @@
   resolves the package through the same condition, and the `tsconfig.app.json`
   of the tooling package sets it for TypeScript.
 - `solid-js`, `@solidjs/web` and `@solidjs/router` are peer dependencies, pinned
-  to the versions the package is tested with. `filesystem-routing` is a package
-  dependency: the routing helpers resolve from the runtime package. The
-  `StartMiddleware` type copies the one of `@solidjs/vite-plugin`, so the
-  plugin, and Vite with it, stays out of the production install.
-  `filesystem-routing` 0.5.0 declares its route scanner too, so a production
-  install also gets `oxc-parser`, `fast-glob`, `micromatch` and `magic-string`,
-  which the runtime never imports: it uses only `filesystem-routing/api`.
-  Applications retain a direct routing dependency only when their own source
-  imports it.
+  to the versions the package is tested with. An update of the package brings
+  the changes of those versions too: read the
+  [changelog of Solid](https://github.com/solidjs/solid/blob/main/packages/solid/CHANGELOG.md).
+  `filesystem-routing` is a package dependency: the routing helpers resolve from
+  the runtime package. The `StartMiddleware` type copies the one of
+  `@solidjs/vite-plugin`, so the plugin, and Vite with it, stays out of the
+  production install. `filesystem-routing` 0.5.0 declares its route scanner too,
+  so a production install also gets `oxc-parser`, `fast-glob`, `micromatch` and
+  `magic-string`, which the runtime never imports: it uses only
+  `filesystem-routing/api`. Applications retain a direct routing dependency only
+  when their own source imports it.
 - The published source reads the `nonce` and `renderMode` fields that the Solid
   plugin adds to `RequestEvent`. Your application type-checks them with no
   declaration of its own: they come from `@evertondgn/solid-tooling/app-env`,

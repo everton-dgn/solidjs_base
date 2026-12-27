@@ -22,9 +22,10 @@ keep direct dependencies for imports in their own source and for Vite+:
 | Application libraries                         | Keep every direct import, including types and test helpers                              |
 
 `vite-plus` is an exact peer dependency. `@inlang/paraglide-js` remains an exact
-optional peer; install the versions in the tooling manifest. Bun reads
-`overrides` and patches from the application root, including when the affected
-package is transitive.
+optional peer; install the versions in the tooling manifest. The icons plugin
+that the package installs takes `@solidjs/web` as an exact peer, so an update of
+the tooling also moves Solid. Bun reads `overrides` and patches from the
+application root, including when the affected package is transitive.
 
 The tooling package supplies `@solidjs/vite-plugin`, `nitro`,
 `filesystem-routing`, `@evertondgn/vite-plugin-solid-icons`, `knip`, `tsrs` for
@@ -167,7 +168,7 @@ include `node_modules/@evertondgn/solid-tooling/node-env.d.ts`.
 - The package is tested on macOS and, in the CI, on Linux. Windows is not
   tested: the `./playwright` server commands and the Git hooks need a POSIX
   shell, and some generated paths keep the separator of the system.
-- `tsrs` is a port of a prerelease TypeScript compiler and the only compiler the
+- `tsrs` is a port of the TypeScript 7.1 compiler and the only compiler the
   package ships: it has no `--init`, and its `--watch` does not run on Windows.
   pnpm with `trustPolicy: no-downgrade` rejects it until `trustPolicyExclude`
   lists it, which `vp migrate` writes. The type check of the lint reports only

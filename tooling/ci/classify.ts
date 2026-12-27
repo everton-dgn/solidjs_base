@@ -7,6 +7,7 @@ type Classification = {
   packages: boolean
   generator: boolean
   consistency: boolean
+  audit: boolean
   expected: Record<string, string[]>
 }
 
@@ -88,9 +89,10 @@ export function classify({
   count = 0
 }: Change): Classification {
   const isPush = event === 'push'
+  const isDailyOrManual = !['push', 'pull_request'].includes(event)
   // The compare API lists at most 300 files and the pull request API at most 3,000.
   const shouldRunAll =
-    (!isPush && event !== 'pull_request') ||
+    isDailyOrManual ||
     branch.startsWith('release-please--') ||
     isForced ||
     Math.max(files.length, count) >= (isPush ? COMPARE_LIMIT : PR_LIMIT)
@@ -107,6 +109,7 @@ export function classify({
     app: shouldCheckApp,
     generator: shouldCheckGenerator,
     consistency: shouldCheckConsistency,
+    audit: isDailyOrManual,
     expected: {
       changes: ['Changes'],
       'merge-message': isPush ? ['Merge commit body'] : [],
@@ -116,7 +119,8 @@ export function classify({
       packages: shouldCheckPackages ? ['Packages'] : [],
       app: shouldCheckApp ? ['Boilerplate app'] : [],
       generator: shouldCheckGenerator ? ['Generator'] : [],
-      consistency: shouldCheckConsistency ? ['Consistency'] : []
+      consistency: shouldCheckConsistency ? ['Consistency'] : [],
+      audit: isDailyOrManual ? ['Audit'] : []
     }
   }
 }

@@ -95,16 +95,16 @@
       "@inlang/plugin-message-format": "4.6.4"
     },
     "overrides": {
-      "@solidjs/compiler": "2.0.4",
-      "@solidjs/signals": "2.0.5",
-      "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+      "@solidjs/compiler": "2.0.5",
+      "@solidjs/signals": "2.0.6",
+      "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
       "vitest": "5.1.2"
     }
   },
   "dependencies": {
     "@commitlint/config-conventional": "21.3.0",
     "eslint-plugin-solid": "0.20.1",
-    "stylelint": "18.2.0",
+    "stylelint": "18.3.0",
     "stylelint-use-nesting": "6.0.2",
     "@inlang/sdk": "4.3.2",
     "valibot": "catalog:",
@@ -112,8 +112,8 @@
     "@solidjs/vite-plugin": "3.0.1",
     "filesystem-routing": "0.5.0",
     "semver": "7.8.6",
-    "knip": "6.56.2",
-    "nitro": "3.0.261211-rc",
+    "knip": "6.58.0",
+    "nitro": "3.0.26122300",
     "@evertondgn/vite-plugin-solid-icons": "workspace:*",
     "@commitlint/cli": "21.3.0",
     "lefthook": "2.3.3",
@@ -128,7 +128,7 @@
   },
   "peerDependencies": {
     "@inlang/paraglide-js": "3.5.1",
-    "vite-plus": "1.11.1"
+    "vite-plus": "1.12.0"
   },
   "devDependencies": {
     "@inlang/paraglide-js": "3.5.1",

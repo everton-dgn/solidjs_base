@@ -109,6 +109,7 @@ test('selects every suite without requesting a file listing', async () => {
       ]) {
         assert.ok(lines.includes(`${key}=true`))
       }
+      assert.ok(lines.includes(`audit=${event === 'schedule'}`))
       const expected = lines.find(line => line.startsWith('expected='))
       assert.ok(expected)
       const map: unknown = JSON.parse(expected.slice('expected='.length))
@@ -131,6 +132,19 @@ const cases: Record<string, Record<string, string[]>> = {
     app: ['Boilerplate app'],
     'app-e2e': ['Boilerplate app E2E'],
     consistency: ['Consistency'],
+    audit: [],
+    scenario: scenarios
+  },
+  schedule: {
+    changes: ['Changes'],
+    'merge-message': [],
+    docs: ['Docs'],
+    packages: ['Packages'],
+    generator: ['Generator'],
+    app: ['Boilerplate app'],
+    'app-e2e': ['Boilerplate app E2E'],
+    consistency: ['Consistency'],
+    audit: ['Audit'],
     scenario: scenarios
   },
   push: {
@@ -142,6 +156,7 @@ const cases: Record<string, Record<string, string[]>> = {
     app: [],
     'app-e2e': [],
     consistency: [],
+    audit: [],
     scenario: []
   },
   Release: { verify: ['Verify'], scenario: scenarios }

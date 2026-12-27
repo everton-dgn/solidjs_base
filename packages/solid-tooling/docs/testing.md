@@ -92,6 +92,24 @@ of your `customConditions`. Only the `solid` condition is handled: a package
 that publishes JSX under another condition, such as `import`, reaches the `node`
 project as written.
 
+A matcher that the application adds with `expect.extend` declares its type in
+`src/@types/solid.d.ts`, where the preset accepts `interface`. `R` is the type
+that a matcher returns, and `T` the type of the value that it receives:
+
+```ts
+// src/@types/solid.d.ts
+import 'vite-plus/test'
+
+declare module 'vite-plus/test' {
+  interface Matchers<
+    R extends void | Promise<void> = void | Promise<void>,
+    T = unknown
+  > {
+    toBeEven: () => R
+  }
+}
+```
+
 `definePlaywrightConfig` builds the Playwright config from the application root:
 
 ```ts

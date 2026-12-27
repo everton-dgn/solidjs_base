@@ -28,9 +28,8 @@ function relationsOf(value: string): string[] {
   return (rel?.quoted ?? rel?.bare ?? '').toLowerCase().split(/\s+/u)
 }
 
-// The Markdown keeps the Link values of the render, such as the preloads that
-// Solid writes, and announces the index once. Any spelling of the relation
-// counts, so a second one cannot hide.
+// The Markdown keeps the Link values of the render and announces the index
+// once. Any spelling of the relation counts, so a second one cannot hide.
 function describedBy(link: string | undefined): string[] {
   return (link ?? '')
     .split(/,\s*(?=<)/u)

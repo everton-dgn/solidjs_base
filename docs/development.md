@@ -92,10 +92,10 @@ alias and `vitest` in the catalog. The rest goes by hand:
 
 Then review the rest of its diff. The `.gitignore` with `.vitest/` that it
 writes in the tooling and in the runtime stays: Vitest 5 writes its reports and
-test attachments to that folder. In the updates to Vite+ 1.7.0 and 1.11.1,
-`vp migrate` also proposed changes that the workspace did not take, because the
-build, the tests, the tarball scenarios and the validation of the copy passed
-without them:
+test attachments to that folder. In the updates to Vite+ 1.7.0, 1.11.1 and
+1.12.0, `vp migrate` also proposed changes that the workspace did not take,
+because the build, the tests, the tarball scenarios and the validation of the
+copy passed without them:
 
 - `vite` and `vitest` in the `devDependencies` of the tooling, and `vitest` in
   those of the copy, which already declares `vite`;
@@ -432,6 +432,17 @@ request results ([ADR 0017](ADRs/0017-main-reuses-the-pull-request-run.md)).
 Pushes also check the merge commit body. CI required compares the direct
 dependencies and individual job results for its run attempt. In the `CI`
 workflow only, re-run all jobs when a partial rerun lacks an expected result.
+
+The daily schedule and manual runs also start Audit, which fails when a version
+in `bun.lock` has a known vulnerability. Dependabot alerts see only the versions
+of the `package.json` files, because the dependency graph of GitHub
+[does not support `bun.lock`](https://docs.github.com/en/code-security/reference/supply-chain-security/dependency-graph-supported-package-ecosystems).
+Pull requests and releases skip Audit: an advisory published today would stop a
+change that touches no dependency. To handle a failure, run `bun audit`, which
+also prints the ignored advisories, and `bun audit fix`, which upgrades within
+the declared ranges. When no version fits, add `--ignore` with the advisory to
+the job and a comment that says why this repository is not affected and when to
+remove it.
 
 Add each new job to the `required.needs` list in `ci.yml` and the expected job
 map in the classifier.

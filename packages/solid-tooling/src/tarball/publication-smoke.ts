@@ -34,7 +34,7 @@ function relationsOf(value: string): string[] {
 }
 
 // The values of the Link header with the describedby relation, in any
-// spelling, among the preloads that Solid writes there.
+// spelling, among the other values that the render may write there.
 function describedBy(link: string | null): string[] {
   return (link ?? '')
     .split(/,\s*(?=<)/u)
@@ -46,7 +46,7 @@ function assertNoPublication(response: Response): void {
     response.headers.get('content-type') ?? '',
     /text\/(?:plain|markdown)/u
   )
-  // The 404 page keeps the preload values that Solid writes in Link.
+  // The render of the 404 page may write other values in Link.
   assert.deepEqual(describedBy(response.headers.get('link')), [])
 }
 

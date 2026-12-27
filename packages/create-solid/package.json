@@ -24,7 +24,6 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "node tooling/build.ts",
     "test": "node --test __tests__/*.test.ts",
     "test:validated": "node --test __tests__/*.test.ts __tests__/prepared-artifacts.validation.ts",
     "test:tarball": "node tooling/parity.ts"
@@ -34,7 +33,8 @@
     "@clack/prompts": "1.9.0",
     "@evertondgn/solid-tooling": "workspace:*",
     "oxc-parser": "0.163.0",
-    "valibot": "catalog:"
+    "valibot": "catalog:",
+    "vite-plus": "catalog:"
   },
   "repository": {
     "type": "git",

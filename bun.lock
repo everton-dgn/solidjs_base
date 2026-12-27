@@ -49,6 +49,7 @@
         "@evertondgn/solid-tooling": "workspace:*",
         "oxc-parser": "0.163.0",
         "valibot": "catalog:",
+        "vite-plus": "catalog:",
       },
     },
     "packages/solid-runtime": {

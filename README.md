@@ -422,7 +422,7 @@ changes a package runs these suites ([CI coverage](docs/development.md#ci)):
 
 | Suite                           | What runs                                 |
 | ------------------------------- | ----------------------------------------- |
-| Tooling package                 | 494 tests                                 |
+| Tooling package                 | 499 tests                                 |
 | Runtime package                 | 1,071 tests in 109 files                  |
 | Icons plugin                    | 199 tests                                 |
 | Installed application scenarios | 17 applications                           |

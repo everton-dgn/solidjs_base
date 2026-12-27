@@ -52,6 +52,7 @@
     "./cli": "./dist/cli.mjs",
     "./commitlint": "./dist/commitlint.mjs",
     "./css-filename": "./dist/css-filename.mjs",
+    "./css-modules-check": "./dist/css-modules-check.mjs",
     "./fmt": "./dist/fmt.mjs",
     "./i18n-generate": "./dist/i18n-generate.mjs",
     "./icons-generate": "./dist/icons-generate.mjs",
@@ -124,7 +125,8 @@
     "@vitest/ui": "catalog:",
     "@testing-library/jest-dom": "8.0.0",
     "@types/node": "26.6.12",
-    "tsrs": "catalog:"
+    "tsrs": "catalog:",
+    "css-modules-content-mapper": "1.0.1"
   },
   "peerDependencies": {
     "@inlang/paraglide-js": "3.5.1",

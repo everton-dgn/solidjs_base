@@ -121,6 +121,33 @@ export default async function configureKnip() {
 }
 ```
 
+## Class names of CSS Modules
+
+Vite declares every `*.module.css` with any class name, so `S.dott` passes
+`vp lint` when the file only has `.dot`. The `check-project` task ends with a
+type check that reads the names from the CSS files, and `vp run check:ci` fails
+with the line and the closest name:
+
+```text
+src/Badge/index.tsx(13,22): error TS2551: Property 'dott' does not exist on type '{ readonly badge: string; readonly dot: string; }'. Did you mean 'dot'?
+```
+
+It takes the files and the options of the `tsconfig.json` of the application and
+needs no other config. Behind it are `tsrs` and
+[`css-modules-content-mapper`](https://github.com/remcohaszing/css-modules-content-mapper),
+a content mapper of TypeScript 7.1 that the check runs with `--runExternalCode`.
+
+- A name chosen at run time needs a type with the possible classes. With
+  `variant: string`, `S[variant]` is an error; with
+  `variant: 'solid' | 'ghost'`, the check looks for both classes.
+- `vp lint`, `vp run lint-project` and the editor do not see these errors. The
+  type check of the lint refuses a `tsconfig.json` with `contentMappers`
+  ([voidzero-dev/vite-plus#3476](https://github.com/voidzero-dev/vite-plus/issues/3476)),
+  so do not add the mapper to yours.
+- A class that no component uses is not an error.
+- With a `tsconfig.json` that only has `references`, the task says that it did
+  not check the classes and passes.
+
 ## CSS lint
 
 `checkCss(root)` lints `src/**/*.css` with Stylelint and the CSS policy of the

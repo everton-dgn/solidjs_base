@@ -139,7 +139,8 @@ a content mapper of TypeScript 7.1 that the check runs with `--runExternalCode`.
 
 - A name chosen at run time needs a type with the possible classes. With
   `variant: string`, `S[variant]` is an error; with
-  `variant: 'solid' | 'ghost'`, the check looks for both classes.
+  `variant: 'solid' | 'ghost'`, the check looks for both classes. An application
+  with `noImplicitAny` off does not get these two errors.
 - `vp lint`, `vp run lint-project` and the editor do not see these errors. The
   type check of the lint refuses a `tsconfig.json` with `contentMappers`
   ([voidzero-dev/vite-plus#3476](https://github.com/voidzero-dev/vite-plus/issues/3476)),

@@ -1,6 +1,6 @@
 /* oxlint-disable node/no-sync -- The test owns each temporary application and inspects artifacts between awaited commands. */
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { spawn, type ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
 import {
   existsSync,
@@ -11,12 +11,13 @@ import {
   rmSync,
   writeFileSync
 } from 'node:fs'
-import { createServer } from 'node:net'
+import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { env, stdout } from 'node:process'
-import { test } from 'node:test'
+import { describe, it, test } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
+import { stripVTControlCharacters } from 'node:util'
 
 import * as v from 'valibot'
 
@@ -69,8 +70,12 @@ import { SCENARIOS } from './constants.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '../../../../..')
 const LINKERS = ['hoisted', 'isolated']
+const PARALLEL_CASES = 2
 const SCENARIO_TIMEOUT = 150_000
 const PREVIEW_TIMEOUT = 15_000
+// Vite takes the next free port when this one is in use, and prints it.
+const PREVIEW_PORT = '4173'
+const PREVIEW_ORIGIN = /Local: +(?<origin>http:\/\/127\.0\.0\.1:\d+)\//u
 const CHECK_TIMEOUT = 30_000
 const REQUEST_TIMEOUT = 1000
 const POLL_INTERVAL = 100
@@ -258,17 +263,33 @@ async function regenerateIconTypes({ app, deadline }: AppRun): Promise<void> {
   assert.ok(existsSync(path.join(app, ICON_TYPES)))
 }
 
-async function freePort(): Promise<number> {
-  const server = createServer()
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  const address = server.address()
-  assert.ok(address !== null && typeof address === 'object')
-  const { port } = address
-  const closed = once(server, 'close')
-  server.close()
-  await closed
-  return port
+type PreviewProcess = {
+  child: ChildProcess
+  pathname: string
+  readOutput: () => string
+}
+type Preview = { origin: string; response: Response }
+
+async function openPreview({
+  child,
+  pathname,
+  readOutput
+}: PreviewProcess): Promise<Preview> {
+  const deadline = Date.now() + PREVIEW_TIMEOUT
+  while (Date.now() < deadline) {
+    const output = readOutput()
+    assert.equal(child.exitCode, null, output)
+    const origin = PREVIEW_ORIGIN.exec(stripVTControlCharacters(output))?.groups
+      ?.origin
+    if (origin) {
+      try {
+        const signal = AbortSignal.timeout(REQUEST_TIMEOUT)
+        return { origin, response: await fetch(origin + pathname, { signal }) }
+      } catch {}
+    }
+    await delay(POLL_INTERVAL)
+  }
+  return assert.fail(`Preview did not start: ${readOutput()}`)
 }
 
 async function smoke({
@@ -276,10 +297,9 @@ async function smoke({
   scenario,
   hasInvalidPort = false
 }: PreviewTarget): Promise<void> {
-  const port = await freePort()
   const child = spawn(
     path.join(app, 'node_modules/.bin/vp'),
-    ['preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'],
+    ['preview', '--host', '127.0.0.1', '--port', PREVIEW_PORT],
     {
       cwd: app,
       env: {
@@ -300,24 +320,12 @@ async function smoke({
     output += chunk
   })
   const closed = once(child, 'close')
-  const deadline = Date.now() + PREVIEW_TIMEOUT
   try {
-    let response: Response | undefined
-    while (Date.now() < deadline) {
-      assert.equal(child.exitCode, null, output)
-      try {
-        response = await fetch(
-          `http://127.0.0.1:${port}/${scenario === 'ssr-i18n' ? 'fr' : ''}`,
-          {
-            signal: AbortSignal.timeout(REQUEST_TIMEOUT)
-          }
-        )
-        break
-      } catch {
-        await delay(POLL_INTERVAL)
-      }
-    }
-    assert.ok(response, `Preview did not start: ${output}`)
+    const { origin, response } = await openPreview({
+      child,
+      pathname: scenario === 'ssr-i18n' ? '/fr' : '/',
+      readOutput: () => output
+    })
     if (hasInvalidPort) {
       assert.equal(
         response.status,
@@ -345,7 +353,6 @@ async function smoke({
           : /<html[^>]* lang="fr-FR"/u,
         'Runtime localeTag must set the document language tag'
       )
-      const origin = `http://127.0.0.1:${port}`
       await smokeTheme({ mutation: MUTATION, html, response, origin })
       const redirect = await fetch(origin, {
         redirect: 'manual',
@@ -401,14 +408,10 @@ async function smoke({
       response.headers.get('content-security-policy') ?? '',
       /script-src/u
     )
-    await smokeServerErrors({ origin: `http://127.0.0.1:${port}`, scenario })
-    await smokeMiddleware({ origin: `http://127.0.0.1:${port}`, scenario })
-    await smokeSeo({ app, scenario, origin: `http://127.0.0.1:${port}`, html })
-    await smokePublication({
-      app,
-      scenario,
-      origin: `http://127.0.0.1:${port}`
-    })
+    await smokeServerErrors({ origin, scenario })
+    await smokeMiddleware({ origin, scenario })
+    await smokeSeo({ app, scenario, origin, html })
+    await smokePublication({ app, scenario, origin })
   } finally {
     stopChild(child)
     await closed
@@ -590,8 +593,31 @@ async function buildScenario({
   })
 }
 
-for (const scenario of SCENARIOS) {
-  for (const linker of [
+function setLanguage({ app, scenario }: Target): void {
+  const language = scenario === 'client-only' ? 'zh-Hant-TW' : 'de'
+  const config = path.join(app, 'vite.config.ts')
+  writeFileSync(
+    config,
+    readFileSync(config, 'utf8').replace(
+      'root: import.meta.dirname,',
+      `root: import.meta.dirname, language: '${language}',`
+    )
+  )
+  for (const name of [
+    'probe.locale.node.test.ts',
+    'probe.locale.dom.test.ts',
+    ...(scenario === 'client-only' ? ['probe.navigation.dom.test.tsx'] : [])
+  ]) {
+    const file = path.join(app, 'src/helpers/probe/__tests__', name)
+    writeFileSync(
+      file,
+      readFileSync(file, 'utf8').replaceAll("'en'", `'${language}'`)
+    )
+  }
+}
+
+const CASES = SCENARIOS.flatMap(scenario =>
+  [
     ...LINKERS,
     ...(scenario === 'client-only' ? [] : ['isolated-static']),
     ...(scenario === 'ssr-i18n' ? [] : ['isolated-language']),
@@ -602,8 +628,13 @@ for (const scenario of SCENARIOS) {
           ...PUBLICATION_PROFILES
         ]
       : [])
-  ]) {
-    test(`${scenario} / ${linker}`, { timeout: 180_000 }, async () => {
+  ].map(linker => ({ scenario, linker }))
+)
+
+// Each case has its own folder, processes and free port.
+describe('installed applications', { concurrency: PARALLEL_CASES }, () => {
+  for (const { scenario, linker } of CASES) {
+    it(`${scenario} / ${linker}`, { timeout: 180_000 }, async () => {
       const directory = mkdtempSync(path.join(tmpdir(), 'solid-app-scenario-'))
       const started = performance.now()
       const deadline = Date.now() + SCENARIO_TIMEOUT
@@ -665,30 +696,7 @@ for (const scenario of SCENARIOS) {
             })
           )
         }
-        if (linker === 'isolated-language') {
-          const language = scenario === 'client-only' ? 'zh-Hant-TW' : 'de'
-          const config = path.join(app, 'vite.config.ts')
-          writeFileSync(
-            config,
-            readFileSync(config, 'utf8').replace(
-              'root: import.meta.dirname,',
-              `root: import.meta.dirname, language: '${language}',`
-            )
-          )
-          for (const name of [
-            'probe.locale.node.test.ts',
-            'probe.locale.dom.test.ts',
-            ...(scenario === 'client-only'
-              ? ['probe.navigation.dom.test.tsx']
-              : [])
-          ]) {
-            const file = path.join(app, 'src/helpers/probe/__tests__', name)
-            writeFileSync(
-              file,
-              readFileSync(file, 'utf8').replaceAll("'en'", `'${language}'`)
-            )
-          }
-        }
+        if (linker === 'isolated-language') setLanguage({ app, scenario })
         await run({
           deadline,
           cwd: app,
@@ -798,11 +806,13 @@ export default (event, next) => next()
         mutateFontsScenario({ app, scenario, mutation: MUTATION })
         await buildScenario({ app, scenario, profile: linker, deadline })
       } finally {
-        rmSync(directory, { recursive: true, force: true })
+        // WHY: the case that runs at the same time shares this event loop, so a
+        // synchronous removal stops its requests past their time limit.
+        await rm(directory, { recursive: true, force: true })
         stdout.write(
           `${scenario} / ${linker}: ${Math.round(performance.now() - started)} ms including cleanup\n`
         )
       }
     })
   }
-}
+})

@@ -41,7 +41,6 @@
     "access": "public"
   },
   "scripts": {
-    "build": "vp pack",
     "dev": "vp pack --watch",
     "test": "vp run test-plugin",
     "test:tarball": "vp run test-tarball",

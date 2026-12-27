@@ -18,6 +18,9 @@ type RefusedSvg = [name: string, svg: string, message: RegExp]
 type FilesInput = { root: string; files: Files }
 type TextScope = { page: Page; scope: string }
 
+const CLONE_URL = pathToFileURL(
+  path.resolve(import.meta.dirname, '../../../..')
+).href
 // Text and a value that would run code if the markup reached the module or
 // the page as it is written. The metadata is editor data, which the plugin
 // leaves out of the component and of the raw text.
@@ -375,7 +378,10 @@ describe('an icon import', () => {
             assert.ok(error instanceof Error)
             assert.match(error.message, /Invalid icon import/u, specifier)
             assert.doesNotMatch(error.message, new RegExp(SECRET, 'u'))
-            assert.doesNotMatch(error.message, /\/private\/|\/tmp\/|\/var\//u)
+            // The stack that Rolldown adds has the path of this clone, which can
+            // be in a temporary folder. The application is outside the clone.
+            const withoutClone = error.message.replaceAll(CLONE_URL, '')
+            assert.doesNotMatch(withoutClone, /\/private\/|\/tmp\/|\/var\//u)
             return true
           }
         )

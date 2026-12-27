@@ -44,9 +44,9 @@ download another Chromium build.
 
 The root `package.json` lists two workspace folders:
 
-- `packages/*`: the private application generator and the published packages
-  `@evertondgn/solid-tooling`, `@evertondgn/solid-runtime` and
-  `@evertondgn/vite-plugin-solid-icons`, which the tooling depends on.
+- `packages/*`: the published packages `@evertondgn/solid-tooling`,
+  `@evertondgn/solid-runtime`, `@evertondgn/vite-plugin-solid-icons`, which the
+  tooling depends on, and the application generator `@evertondgn/create-solid`.
 - `apps/*`: applications that use the packages through the workspace. They are
   never published.
 
@@ -820,6 +820,5 @@ The tracked application exercises the workspace source. Run package tests at the
 root when editing lint policies in `packages/solid-tooling/src/` or runtime
 helpers in `packages/solid-runtime/src/`. Root validation also checks the
 tarballs against installed applications. The generated application installs
-registry pins and configures its own hooks. While the generator is private,
-template changes cannot release it. Once it joins the group, a `fix` or `feat`
-that updates its template digest will trigger a linked release.
+registry pins and configures its own hooks. A `fix` or `feat` that updates its
+template digest starts a release of the group.

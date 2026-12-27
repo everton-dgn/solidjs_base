@@ -1,7 +1,6 @@
 {
-  "private": true,
   "name": "@evertondgn/create-solid",
-  "version": "0.10.0",
+  "version": "0.13.0",
   "description": "Start a Solid 2 application with Vite+, TypeScript and tests set up.",
   "license": "MIT",
   "type": "module",

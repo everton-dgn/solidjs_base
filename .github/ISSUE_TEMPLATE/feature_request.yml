@@ -33,6 +33,7 @@ body:
         - '@evertondgn/solid-tooling'
         - '@evertondgn/solid-runtime'
         - '@evertondgn/vite-plugin-solid-icons'
+        - '@evertondgn/create-solid'
         - A new package
         - Not sure
     validations:

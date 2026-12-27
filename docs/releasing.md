@@ -536,63 +536,10 @@ Release or, failing that, its tag. Merging first leaves neither, so it collects
 the commits back to `bootstrap-sha` and proposes a release with the whole
 history of the package.
 
-Keep `@evertondgn/create-solid` private and outside the release group and
-manifest until the next group release, N. Once all its pins are on npm:
-
-1. Check out that release commit in a clean worktree. Run `vp run validate` and
-   `vp run validate:generator` while the generator is still private. For the
-   manual pack, set the generator version to N and remove its private flag in
-   that worktree. Build and pack it with the release commit's template and
-   dependencies.
-2. Extract the tarball and run its CLI outside the workspace. Keep the exact
-   registry pins, install from npm without local overrides, and run
-   `vp run check:ci` in the generated application. With `archive` set to the
-   absolute path of the tarball from step 1, run this gate before publishing:
-
-   ```sh
-   (
-     set -eu
-     cd "$(mktemp -d)"
-     tar -xzf "$archive"
-     node package/dist/create-solid.mjs app --pm bun --no-install --no-git \
-       --no-interactive
-     cd app
-     env -u NODE_ENV bun install
-     env -u NODE_ENV vp run check:ci
-     env -u NODE_ENV vp run build
-     env -u NODE_ENV vp run test
-   )
-   ```
-
-   On release day, run the pnpm gate from the same release commit's tarball.
-   Keep `pnpm-workspace.yaml` exactly as pnpm leaves it during installation.
-
-   ```sh
-   (
-     set -eu
-     cd "$(mktemp -d)"
-     tar -xzf "$archive"
-     node package/dist/create-solid.mjs app --pm pnpm --no-install --no-git \
-       --no-interactive
-     cd app
-     env -u NODE_ENV pnpm install
-     env -u NODE_ENV vp run check:ci
-   )
-   ```
-
-   While the pnpm gate fails, including on `ERR_PNPM_UNUSED_PATCH`, do not
-   publish the pnpm profile.
-
-   A nonzero exit stops the release.
-
-3. The owner publishes that same tarball by hand and tags the release commit
-   `create-solid@N`. Push that tag to origin before announcing the release.
-4. In a follow-up change, remove the private flag, set the package and manifest
-   versions to N, and add the component to the linked release group. In the same
-   change, switch the Publish job from `vp run build:published` to
-   `vp run build` so the published generator includes its CLI and template, and
-   replace the test of `packages/create-solid/__tests__/generate.test.ts` that
-   requires the generator to stay private and out of the release config.
+`@evertondgn/create-solid` took another order at `0.13.0`, because its template
+pins the versions of the other packages: it was packed from the release commit
+and tested with those versions from npm, was published by hand after them, and
+joined the release group in a later pull request.
 
 A version published this way has its tag and no GitHub Release, and the package
 has no `CHANGELOG.md` until its first automated release writes both, as with

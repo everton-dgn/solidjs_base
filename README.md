@@ -43,9 +43,12 @@ path in the [quick start](#quick-start).
   <img src="docs/assets/readme/fix-once-light.webp" alt="Copied configs drift between apps A, B and C. On Solid Base, thin app configs take one shared fix through vp run update-base." width="800" />
 </picture>
 
-The workspace also contains the private application generator in
-`packages/create-solid`. It joins the linked release group after its first
-manual registry release.
+To start a new application, run the generator and answer its questions
+([installation guide](packages/create-solid/docs/installation.md)):
+
+```sh
+bunx @evertondgn/create-solid@latest
+```
 
 ## Why it exists
 
@@ -449,7 +452,7 @@ published by hand and has none
 
 ## Documentation and roadmap
 
-The three packages share one version number: a release of one raises the others
+The four packages share one version number: a release of one raises the others
 to the same version. Each package ships its guides in a `docs/` folder of its
 own, so an installed app reads the guides of the version it has
 ([ADR 0040](docs/ADRs/0040-package-docs-ship-with-the-package.md)).
@@ -462,6 +465,7 @@ own, so an installed app reads the guides of the version it has
 | [Runtime reference](packages/solid-runtime/docs/README.md)                | The API of each feature and the 64 entry points                       |
 | [Icons plugin](packages/vite-plugin-solid-icons/README.md)                | Install, setup, the errors that name an icon, options and limits      |
 | [Icons plugin reference](packages/vite-plugin-solid-icons/docs/README.md) | Imports, collections, what happens to your SVG files, names and types |
+| [Application generator](packages/create-solid/README.md)                  | How to start an application and what each choice adds                 |
 | [Boilerplate app](apps/boilerplate/README.md)                             | The test bench, what each page shows, and its guides                  |
 | [Development](docs/development.md)                                        | Workspace setup, tests and CI                                         |
 | [Architecture](docs/architecture.md)                                      | Package boundaries and application ownership                          |

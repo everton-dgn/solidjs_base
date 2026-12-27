@@ -1,17 +1,5 @@
 # @evertondgn/create-solid
 
-> [!IMPORTANT]
-> The package is not on npm yet, so the `bunx` commands below work only after
-> its first release. Until then, run it from a clone of the repository:
->
-> ```sh
-> git clone https://github.com/everton-dgn/solidjs_base.git
-> cd solidjs_base
-> vp install
-> vp run build
-> node packages/create-solid/dist/create-solid.mjs ../my-app
-> ```
-
 Start the questionnaire in your terminal:
 
 ```sh

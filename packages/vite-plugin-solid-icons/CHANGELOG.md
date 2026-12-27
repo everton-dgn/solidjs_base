@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.13.0](https://github.com/everton-dgn/solidjs_base/compare/vite-plugin-solid-icons@0.12.0...vite-plugin-solid-icons@0.13.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* **icons:** @evertondgn/vite-plugin-solid-icons takes @solidjs/web 2.0.6 as its exact peer, up from 2.0.5. Update solid-js, @solidjs/web and, when the application declares it, @solidjs/diagnostics to 2.0.6 together, and set the overrides of @solidjs/signals to 2.0.6 and of @solidjs/compiler to 2.0.5.
+* **icons:** @evertondgn/vite-plugin-solid-icons takes vite-plus 1.12.0 as its exact peer, up from 1.11.1. Update vite-plus and the vite alias of the application with vp migrate.
+
+### Bug Fixes
+
+* **icons:** require Solid 2.0.6 ([8f6b055](https://github.com/everton-dgn/solidjs_base/commit/8f6b0554ad317d3c8c47aeed51a6079125d51270))
+* **icons:** require Vite+ 1.12.0 ([6ef52cf](https://github.com/everton-dgn/solidjs_base/commit/6ef52cf8011e8675df87bafa15927f0fa0278e94))
+* **icons:** update magic-string to 1.5.3 ([76ad5fb](https://github.com/everton-dgn/solidjs_base/commit/76ad5fb4ec6fc56201e47ddb77b86335544b7e8f))
+
 ## [0.12.0](https://github.com/everton-dgn/solidjs_base/compare/vite-plugin-solid-icons@0.11.0...vite-plugin-solid-icons@0.12.0) (2026-12-21)
 
 

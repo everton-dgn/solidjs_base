@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.13.0](https://github.com/everton-dgn/solidjs_base/compare/solid-tooling@0.12.0...solid-tooling@0.13.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* **tooling:** Vite+ 1.12.0 enables the lint rule vite-plus/vitest-matcher-types, which reports a custom matcher declared in Assertion<T>, and vp check --fix does not change the declaration. Declare the matcher in Matchers<R, T> of vite-plus/test, with R as its return type, as docs/testing.md shows.
+* **tooling:** @evertondgn/solid-tooling installs the @evertondgn/vite-plugin-solid-icons of the same version, which takes @solidjs/web 2.0.6 as its exact peer, up from 2.0.5. Update Solid as the notes of the @evertondgn/solid-runtime of the same version describe.
+* **tooling:** @evertondgn/solid-tooling takes vite-plus 1.12.0 as its exact peer, up from 1.11.1. Run vp run update-base in the application, which moves vite-plus and the vite alias together. The new Oxlint, Oxfmt and tsrs can report or reformat code that passed before, so run vp check --fix --continue-on-error once. A mirror set in NPM_CONFIG_REGISTRY no longer serves the package manager that Vite+ downloads: set it in VP_PM_REGISTRY or in the npm configuration of the user.
+
+### Bug Fixes
+
+* **tooling:** record the overrides of Solid 2.0.6 for update-base ([b252553](https://github.com/everton-dgn/solidjs_base/commit/b252553eb32be45988580759b5f57f99db80bb5e))
+* **tooling:** require Vite+ 1.12.0 ([906421c](https://github.com/everton-dgn/solidjs_base/commit/906421ce8ebedb0391e58a21661eaec1b0c92ace))
+* **tooling:** update Knip to 6.58.0 and Stylelint to 18.3.0 ([3de0f13](https://github.com/everton-dgn/solidjs_base/commit/3de0f138e29a14d8309e7551c20399a340dbf7aa))
+* **tooling:** update Knip to 6.59.0 ([15abc44](https://github.com/everton-dgn/solidjs_base/commit/15abc449d52c3ab2fc9ff8b12f7fc921382b8c99))
+* **tooling:** update Nitro to 3.0.26122300, whose development server asks other devices for an access code ([1aa9042](https://github.com/everton-dgn/solidjs_base/commit/1aa90428fcb85b788013431b3abb02daf7877b17))
+
+
+### Documentation
+
+* **tooling:** describe the types of a custom matcher ([a2e632e](https://github.com/everton-dgn/solidjs_base/commit/a2e632eacd2da2b1e86cc10015e9c8f0d46e8900))
+* **tooling:** say that an update of the tooling also moves Solid ([310d073](https://github.com/everton-dgn/solidjs_base/commit/310d073ed9ef6614a9fbc75fdcb3772d9ad2c5ba))
+
 ## [0.12.0](https://github.com/everton-dgn/solidjs_base/compare/solid-tooling@0.11.0...solid-tooling@0.12.0) (2026-12-21)
 
 

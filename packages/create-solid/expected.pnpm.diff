@@ -872,7 +872,7 @@ diff --git a/source/docs/testing.md b/example/docs/testing.md
  checks the names: `Name[.qualifier].environment.test.ts(x)` in `src`, with the
  `node`, `dom`, `browser` or `e2e` environment; `Name[.qualifier].test-d.ts(x)`
  for type-only tests; and `Name[.qualifier].test.ts` in `tooling`. `Name` is the
-@@ -151,8 +151,9 @@ error and success, each one in the initial SSR, in a call from the browser and
+@@ -152,8 +152,9 @@ error and success, each one in the initial SSR, in a call from the browser and
  in streaming, plus a reload that still fails, recovery after the backend comes
  back and the isolation of the client bundle. The initial SSR is also checked
  with JavaScript disabled. See [server errors](server-errors.md) for the failure
@@ -884,7 +884,7 @@ diff --git a/source/docs/testing.md b/example/docs/testing.md
  
  ### Publication load
  
-@@ -358,7 +359,7 @@ production routes. If an earlier `vp run test:e2e` left an E2E fixture build in
+@@ -359,7 +360,7 @@ production routes. If an earlier `vp run test:e2e` left an E2E fixture build in
  `.vercel/output`, Playwright stops before the preview and reports
  `TEST_PREBUILT found an e2e build`; run `vp run build` in the app to replace it
  with a production build, then run the prebuilt command again. The

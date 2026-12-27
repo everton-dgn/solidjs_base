@@ -59,7 +59,7 @@
     "@solidjs/vite-plugin": "3.0.1",
     "@solidjs/web": "2.0.6",
     "@types/node": "26.6.12",
-    "knip": "6.58.0",
+    "knip": "6.59.0",
     "playwright": "1.66.1",
     "solid-js": "2.0.6",
     "tsrs": "catalog:",

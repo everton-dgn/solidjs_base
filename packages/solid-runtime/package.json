@@ -258,7 +258,7 @@
     "@solidjs/vite-plugin": "3.0.1",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "catalog:",
-    "knip": "6.58.0",
+    "knip": "6.59.0",
     "nitro": "3.0.26122300",
     "solid-js": "2.0.6",
     "typescript": "7.1.2",

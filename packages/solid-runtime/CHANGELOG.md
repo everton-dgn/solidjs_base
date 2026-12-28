@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/everton-dgn/solidjs_base/compare/solid-runtime@0.13.0...solid-runtime@0.14.0) (2026-12-28)
+
+
+### Miscellaneous Chores
+
+* **solid-runtime:** Synchronize solid packages versions
+
 ## [0.13.0](https://github.com/everton-dgn/solidjs_base/compare/solid-runtime@0.12.0...solid-runtime@0.13.0) (2026-12-27)
 
 

@@ -328,9 +328,9 @@ Build audits check that these tools stay out of the app bundles.
 
 ## Update the packages
 
-The three packages share one version number. One command updates them together
-with the versions they were tested with, such as Solid, the router, Vite+ and
-the overrides:
+The packages share one version number. One command updates the tooling, the
+runtime and the icons plugin together with the versions they were tested with,
+such as Solid, the router, Vite+ and the overrides:
 
 ```bash
 vp run update-base --dry-run

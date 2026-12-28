@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/everton-dgn/solidjs_base/compare/solid-tooling@0.13.0...solid-tooling@0.14.0) (2026-12-28)
+
+
+### Features
+
+* **tooling:** report a CSS Module class that does not exist ([73ed8b0](https://github.com/everton-dgn/solidjs_base/commit/73ed8b0b5b198827ea0f0c14e4fa586f33a2675b))
+
 ## [0.13.0](https://github.com/everton-dgn/solidjs_base/compare/solid-tooling@0.12.0...solid-tooling@0.13.0) (2026-12-27)
 
 

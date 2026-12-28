@@ -61,7 +61,11 @@ function parentProfile(profile: Profile): Transition | undefined {
 function readSections(dir: string): Sections {
   const sections = new Map<string, string>()
   for (const file of ['AGENTS.md', ...guideFiles(dir)]) {
-    const content = readFileSync(path.join(dir, file), 'utf8')
+    // WHY: the links carry the version, and a release changes no guide edit.
+    const content = readFileSync(path.join(dir, file), 'utf8').replaceAll(
+      /\/create-solid@[^/\s]+\//gu,
+      '/create-solid@{version}/'
+    )
     const names: string[] = []
     for (const section of content.split(/(?=^#{1,3} )/mu)) {
       const title = section.split('\n', 1)[0] ?? ''

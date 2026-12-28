@@ -39,7 +39,7 @@
     },
     "packages/create-solid": {
       "name": "@evertondgn/create-solid",
-      "version": "0.10.0",
+      "version": "0.13.0",
       "bin": {
         "create-solid": "./dist/create-solid.mjs",
       },

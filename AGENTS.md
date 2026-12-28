@@ -1,6 +1,6 @@
 # Working in this repository
 
-This monorepo publishes three npm packages and keeps a copy of the boilerplate
+This monorepo publishes four npm packages and keeps a copy of the boilerplate
 application:
 
 | Folder                             | Content                                                                                         |
@@ -8,6 +8,7 @@ application:
 | `packages/solid-tooling`           | `@evertondgn/solid-tooling`: presets, lint rules, tasks and test setup                          |
 | `packages/solid-runtime`           | `@evertondgn/solid-runtime`: runtime helpers, published as TypeScript source                    |
 | `packages/vite-plugin-solid-icons` | `@evertondgn/vite-plugin-solid-icons`: the Vite plugin of the icons                             |
+| `packages/create-solid`            | `@evertondgn/create-solid`: the application generator                                           |
 | `apps/boilerplate`                 | The boilerplate application, with its own [AGENTS.md](apps/boilerplate/AGENTS.md)               |
 | `fixtures/apps`                    | Minimal applications for the installed application scenarios                                    |
 | `tooling/release`                  | The merge command, the wait in the publish job, the update check and the release lockfile check |
@@ -22,10 +23,6 @@ to `packages/` and `tooling/` too: "File and folder names of modules",
 parameters", "Events in JSX", "Conditionals and control flow", "Exports",
 "Functions that return a Promise", "Code comments", "Boolean names" and "Signal
 names".
-
-The workspace also contains the private application generator in
-`packages/create-solid`. It joins the linked release group after its first
-manual registry release.
 
 ## Validation
 

@@ -570,7 +570,7 @@ the minor version. Read the
 [changelog](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-runtime/CHANGELOG.md)
 for each release, and the
 [Solid Base overview](https://github.com/everton-dgn/solidjs_base/blob/main/README.md)
-for the three packages together.
+for all the packages together.
 
 [MIT](https://github.com/everton-dgn/solidjs_base/blob/main/LICENSE)
 

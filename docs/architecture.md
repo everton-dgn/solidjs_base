@@ -1,14 +1,10 @@
 # Architecture
 
-This repository publishes three npm packages and keeps a copy of the
+This repository publishes four npm packages and keeps a copy of the
 boilerplate_solidjs app that runs on them. This guide covers what each package
 owns, what stays in an application, how the packages depend on each other and
 how the copy and the fixture apps test them. Each package README holds its API,
 its entry points and its test counts.
-
-The workspace also contains the private application generator in
-`packages/create-solid`. It joins the linked release group after its first
-manual registry release.
 
 ## Where code lives
 
@@ -19,6 +15,7 @@ An application built on the packages takes code from four places.
 | `@evertondgn/solid-tooling`           | `defineSolidApp()`, which returns the whole `vite.config.ts` with its plugins and `vp run` tasks; the lint preset with the `project`, `backend`, `architecture` and `solid` plugins; the formatter preset; the TypeScript, Vitest, Playwright, Knip and Stylelint configs; the translation and icon type generators; the font CSS and the publication artifacts of the build; the commitlint config and the Git hooks | Compiled ES modules with type declarations                                |
 | `@evertondgn/solid-runtime`           | Security headers and CSP, the middleware chain, server error protection, locale requests, URLs and navigation, the theme, SEO, robots.txt, sitemaps, Markdown pages and `llms.txt`, environment schemas and font links                                                                                                                                                                                                | TypeScript source, with plain JavaScript for four entries that Node loads |
 | `@evertondgn/vite-plugin-solid-icons` | A Vite+ plugin that turns Iconify collections and folders of SVG files into Solid components imported by name, with generated types                                                                                                                                                                                                                                                                                   | Compiled ES modules with type declarations                                |
+| `@evertondgn/create-solid`            | The command that starts an application from the boilerplate app, with the features, languages and package manager you choose                                                                                                                                                                                                                                                                                          | Compiled ES modules and the template                                      |
 | The application                       | Pages, UI components, message catalogs, the theme palette, `App`, `Document`, the `entry-*` pair, the middleware file, header values, public error messages, page metadata, content sources, version pins and patches                                                                                                                                                                                                 | Its own repository                                                        |
 
 The packages ship in two forms because they run in two places. The tooling runs
@@ -29,7 +26,7 @@ version ([ADR 0003](ADRs/0003-runtime-package-as-source.md)). The icons plugin
 is loaded by `vite.config.ts` in Node, as the tooling is, and ships compiled the
 same way ([ADR 0037](ADRs/0037-icons-vite-plugin-package.md)).
 
-The three packages share one version number. `release-please-config.json` puts
+The four packages share one version number. `release-please-config.json` puts
 them in one `linked-versions` group, so a release of one raises the others to
 the same version ([Releasing](releasing.md)).
 
@@ -104,7 +101,7 @@ production dependencies, `@mdream/js`, `filesystem-routing`, `schema-dts` and
 `packages/solid-tooling/vite.config.ts`, with its type declarations, and writes
 the `exports` map from those entries. The map adds the two TypeScript configs,
 the declaration files of the app environment, the virtual modules and the icon
-modules, `lefthook.yml` and `package.json`: 27 entry points in all, which the
+modules, `lefthook.yml` and `package.json`: 28 entry points in all, which the
 [package README](../packages/solid-tooling/README.md#entry-points) lists.
 
 The lint preset registers the plugins in `lint.jsPlugins` by package specifier,

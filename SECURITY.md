@@ -10,6 +10,7 @@ version; older versions do not get patches.
 | `@evertondgn/solid-tooling`           | Latest `0.x` release |
 | `@evertondgn/solid-runtime`           | Latest `0.x` release |
 | `@evertondgn/vite-plugin-solid-icons` | Latest `0.x` release |
+| `@evertondgn/create-solid`            | Latest `0.x` release |
 
 ## Reporting a vulnerability
 

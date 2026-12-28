@@ -18,15 +18,15 @@ void it('exports the generator without parsing process arguments', async () => {
   assert.equal(typeof generator.generate, 'function')
 })
 
-void it('keeps the generator private until its first registry release', async () => {
+void it('releases the generator with the other packages', async () => {
   const { readFile } = await import('node:fs/promises')
   const read = async (file: string): Promise<unknown> =>
     JSON.parse(await readFile(file, 'utf8'))
   const manifest = v.parse(
-    v.object({ private: v.boolean() }),
+    v.looseObject({ version: v.string() }),
     await read('package.json')
   )
-  assert.equal(manifest.private, true)
+  assert.ok(!Object.hasOwn(manifest, 'private'))
   const packages = v.record(v.string(), v.unknown())
   const components = v.array(v.string())
   const plugins = v.array(v.object({ components }))
@@ -37,15 +37,17 @@ void it('keeps the generator private until its first registry release', async ()
     }),
     await read('../../release-please-config.json')
   )
-  assert.ok(!Object.hasOwn(config.packages, 'packages/create-solid'))
+  assert.deepEqual(config.packages['packages/create-solid'], {
+    component: 'create-solid'
+  })
   assert.ok(
-    config.plugins.every(plugin => !plugin.components.includes('create-solid'))
+    config.plugins.some(plugin => plugin.components.includes('create-solid'))
   )
   const versions = v.parse(
     v.record(v.string(), v.string()),
     await read('../../.release-please-manifest.json')
   )
-  assert.ok(!Object.hasOwn(versions, 'packages/create-solid'))
+  assert.equal(versions['packages/create-solid'], manifest.version)
 })
 
 void it('returns installation instructions to callers of generate', async context => {

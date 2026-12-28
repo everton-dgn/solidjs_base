@@ -160,6 +160,12 @@ jobs:
           if [ "$RELEASED" = packages/solid-tooling ]; then
             files+=(packages/solid-runtime/src/infra/server/publication)
           fi
+          # The build of the generator copies the boilerplate app, reads the Bun
+          # settings and uses the formatter and the Lefthook version of the
+          # tooling.
+          if [ "$RELEASED" = packages/create-solid ]; then
+            files+=(apps/boilerplate bunfig.toml packages/solid-tooling)
+          fi
           if ! git diff --exit-code --stat "$tag" HEAD -- "${files[@]}"; then
             echo "${files[*]}: a file here changed after $tag, so this commit cannot publish that version (docs/releasing.md#publishing-a-failed-version-again)." >&2
             exit 1
@@ -173,9 +179,9 @@ jobs:
       - name: Install dependencies
         run: vp install --frozen-lockfile
 
-      # create-solid needs the full build when it joins the release group.
+      # build:published leaves out the generator, which needs its CLI and template.
       - name: Build published packages
-        run: vp run build:published
+        run: vp run build
 
       - name: Check the npm version
         env:

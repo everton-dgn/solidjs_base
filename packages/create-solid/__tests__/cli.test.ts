@@ -35,11 +35,10 @@ function folder(context: TestContext) {
 }
 // WHY: The CLI kills a command that outlasts the signal, and does it within the limit of a test. Only the file that this command writes shows that the signal reached it.
 function writeInterruptedCommand(file: string): string {
-  const received = `${file}.interrupted`
   writeFileSync(
     file,
     `#!/bin/sh
-trap 'kill "$child"; : > "${received}"; exit 130' INT
+trap 'kill "$child"; : > "$0.interrupted"; exit 130' INT
 /bin/sleep 60 &
 child=$!
 kill -INT "$PPID"
@@ -47,7 +46,7 @@ wait
 `,
     { mode: executable }
   )
-  return received
+  return `${file}.interrupted`
 }
 
 void it('refuses Windows before creating the destination', context => {

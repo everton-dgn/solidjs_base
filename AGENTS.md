@@ -8,7 +8,7 @@ application:
 | `packages/solid-tooling`           | `@evertondgn/solid-tooling`: presets, lint rules, tasks and test setup                          |
 | `packages/solid-runtime`           | `@evertondgn/solid-runtime`: runtime helpers, published as TypeScript source                    |
 | `packages/vite-plugin-solid-icons` | `@evertondgn/vite-plugin-solid-icons`: the Vite plugin of the icons                             |
-| `packages/create-solid`            | `@evertondgn/create-solid`: the application generator |
+| `packages/create-solid`            | `@evertondgn/create-solid`: the application generator                                           |
 | `apps/boilerplate`                 | The boilerplate application, with its own [AGENTS.md](apps/boilerplate/AGENTS.md)               |
 | `fixtures/apps`                    | Minimal applications for the installed application scenarios                                    |
 | `tooling/release`                  | The merge command, the wait in the publish job, the update check and the release lockfile check |

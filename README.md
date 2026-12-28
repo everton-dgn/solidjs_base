@@ -13,20 +13,29 @@
 **Build your Solid app. Stop rebuilding its foundation.**
 
 Solid Base is three npm packages for SolidJS 2 apps on
-[Vite+](https://viteplus.dev/guide/). The tooling supplies the whole
-`vite.config.ts`, lint rules, test projects and Git hooks of your app. The
-runtime adds security headers with a nonce CSP, private server errors, links
-that keep the language, a theme set before hydration, and SEO and Markdown
-publication, one import at a time. Your app keeps its pages, components, content
-and backend adapters.
+[Vite+](https://viteplus.dev/guide/), and a generator that starts a new app with
+them. The tooling supplies the whole `vite.config.ts`, lint rules, test projects
+and Git hooks of your app. The runtime adds security headers with a nonce CSP,
+private server errors, links that keep the language, a theme set before
+hydration, and SEO and Markdown publication, one import at a time. Your app
+keeps its pages, components, content and backend adapters.
 
 | Package                                                                                                                                                                                                                                  | What your app gets                                                                                                                                     | Install                                                                                                                         |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | [`@evertondgn/solid-tooling`](packages/solid-tooling/README.md) [![solid-tooling version](https://img.shields.io/npm/v/@evertondgn/solid-tooling?label=%20)](packages/solid-tooling/CHANGELOG.md)                                        | The whole `vite.config.ts`, lint rules, test projects and Git hooks, as one dev dependency                                                             | `vp add -D @evertondgn/solid-tooling`                                                                                           |
 | [`@evertondgn/solid-runtime`](packages/solid-runtime/README.md) [![solid-runtime version](https://img.shields.io/npm/v/@evertondgn/solid-runtime?label=%20)](packages/solid-runtime/CHANGELOG.md)                                        | Security headers with a nonce CSP, private server errors, links that keep the language, a theme set before hydration, and SEO and Markdown publication | `vp add @evertondgn/solid-runtime`                                                                                              |
 | [`@evertondgn/vite-plugin-solid-icons`](packages/vite-plugin-solid-icons/README.md) [![icons plugin version](https://img.shields.io/npm/v/@evertondgn/vite-plugin-solid-icons?label=%20)](packages/vite-plugin-solid-icons/CHANGELOG.md) | Every icon of an Iconify collection or of your own SVG folder, imported by name as a typed component, with only the icons you use in the bundle        | Loaded by the tooling, or [installed alone](packages/vite-plugin-solid-icons/README.md#install) in any Vite+ app with SolidJS 2 |
+| [`@evertondgn/create-solid`](packages/create-solid/README.md) [![generator version](https://img.shields.io/npm/v/@evertondgn/create-solid?label=%20)](https://www.npmjs.com/package/@evertondgn/create-solid)                            | A new app from the boilerplate, with the rendering mode, features, languages and package manager you choose                                            | `bunx @evertondgn/create-solid@latest`                                                                                          |
 
-Install the tooling for development and the runtime for the app:
+Start a new app with the generator and answer its questions
+([installation guide](packages/create-solid/docs/installation.md)):
+
+```bash
+bunx @evertondgn/create-solid@latest
+```
+
+In an app you already have, install the tooling for development and the runtime
+for the app:
 
 ```bash
 vp add -D @evertondgn/solid-tooling
@@ -42,13 +51,6 @@ path in the [quick start](#quick-start).
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/fix-once-light.webp" />
   <img src="docs/assets/readme/fix-once-light.webp" alt="Copied configs drift between apps A, B and C. On Solid Base, thin app configs take one shared fix through vp run update-base." width="800" />
 </picture>
-
-To start a new application, run the generator and answer its questions
-([installation guide](packages/create-solid/docs/installation.md)):
-
-```sh
-bunx @evertondgn/create-solid@latest
-```
 
 ## Why it exists
 
@@ -121,12 +123,14 @@ replace one at a time with your own code. More answers are in
 Install the global [Vite+](https://viteplus.dev/guide/) CLI (`vp`) first, then
 pick the path that fits:
 
-1. [Add the packages to an existing app](#add-the-packages-to-an-existing-app):
+1. [Start a new app with the generator](packages/create-solid/README.md): answer
+   its questions and get an app with the features you choose.
+2. [Add the packages to an existing app](#add-the-packages-to-an-existing-app):
    the lint and format presets need one dev dependency and two keys of your
    Vite+ config.
-2. [Start a new app from a fixture](#start-a-new-app-from-a-fixture): copy a
+3. [Start a new app from a fixture](#start-a-new-app-from-a-fixture): copy a
    minimal app that CI installs from the packed tarballs.
-3. [See the complete app](#see-the-complete-app): clone this repository and run
+4. [See the complete app](#see-the-complete-app): clone this repository and run
    the boilerplate app.
 
 [Update the packages](#update-the-packages) is for an app that already uses
@@ -204,8 +208,8 @@ Open `http://127.0.0.1:3000/`: the app's `.env` sets that host and port. The
 ### Update the packages
 
 From the version after 0.11.0 on, one command of the installed tooling updates
-the three packages together with the versions they were tested with, such as
-Solid, the router, Vite+ and the overrides:
+the tooling, the runtime and the icons plugin together with the versions they
+were tested with, such as Solid, the router, Vite+ and the overrides:
 
 ```bash
 vp run update-base --dry-run
@@ -418,10 +422,11 @@ to see the features wired together:
 
 ## How it is verified
 
-The packages are tested as installed packages: CI packs the three, installs them
-in the [fixture apps](fixtures/apps) outside the workspace with Bun's `hoisted`
-and `isolated` linkers, and builds and runs each app. Every pull request that
-changes a package runs these suites ([CI coverage](docs/development.md#ci)):
+The packages are tested as installed packages: CI packs the tooling, the runtime
+and the icons plugin, installs them in the [fixture apps](fixtures/apps) outside
+the workspace with Bun's `hoisted` and `isolated` linkers, and builds and runs
+each app. Every pull request that changes a package runs these suites
+([CI coverage](docs/development.md#ci)):
 
 | Suite                           | What runs                                 |
 | ------------------------------- | ----------------------------------------- |
@@ -429,6 +434,7 @@ changes a package runs these suites ([CI coverage](docs/development.md#ci)):
 | Runtime package                 | 1,071 tests in 109 files                  |
 | Icons plugin                    | 199 tests                                 |
 | Installed application scenarios | 17 applications                           |
+| Application generator           | 10 generated applications                 |
 | Boilerplate app                 | 187 Vitest tests and 326 Playwright cases |
 | Release and CI automation       | 231 tests                                 |
 

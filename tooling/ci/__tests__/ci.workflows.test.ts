@@ -241,9 +241,10 @@ test('updates an application from the previous release after the publication', (
   const job = record(release['update-check'])
   assert.equal(job.name, UPDATE_CHECK_JOB)
   assert.deepEqual(job.needs, ['release-please', 'publish'])
+  // WHY: Without a status function, GitHub skips the job when any package fails to publish, even one that the check does not use.
   assert.equal(
     job.if,
-    "needs.release-please.outputs.releases-created == 'true'"
+    "!cancelled() && needs.publish.result != 'skipped' && needs.release-please.outputs.releases-created == 'true'"
   )
   assert.deepEqual(job.permissions, { contents: 'read' })
   assert.equal(job['continue-on-error'], undefined)

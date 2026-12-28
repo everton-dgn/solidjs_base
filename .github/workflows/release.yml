@@ -221,7 +221,12 @@ jobs:
   update-check:
     name: Update an application from the previous release
     needs: [release-please, publish]
-    if: needs.release-please.outputs.releases-created == 'true'
+    # WHY: a package that the check does not use, such as the generator, can
+    # fail alone, and the applications that update still need the check. When a
+    # package it uses is missing, the check stops at its wait for npm.
+    if: >-
+      !cancelled() && needs.publish.result != 'skipped' &&
+      needs.release-please.outputs.releases-created == 'true'
     runs-on: ubuntu-latest
     # Above the sum of the limits of the command, so a step that hangs fails
     # with its message before the job times out.

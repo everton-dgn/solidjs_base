@@ -102,7 +102,7 @@ read them.
 
 The installed scenarios install the packages of the commit from files, and
 `update-base` reads the versions of a release from npm. So after the publish
-jobs pass, the `Update an application from the previous release` job runs
+jobs end, the `Update an application from the previous release` job runs
 `tooling/release/check-update-base.ts` with the version of the release:
 
 1. It finds on npm the highest version of the tooling below the release. A
@@ -119,6 +119,11 @@ jobs pass, the `Update an application from the previous release` job runs
    the tooling and those three packages, plus the `solidBase` dependencies and
    the optional peers that the application declares.
 5. It runs `vp run doctor`.
+
+The job also runs when a publish job failed, because the failed package can be
+one that the check does not use, such as the generator. When the tooling, the
+runtime or the icons plugin is the one missing, the check stops at the wait of
+step 3.
 
 The job never stops a publication, because it starts after it. Its failure fails
 the run, and `release:merge` reports it after checking npm. To run the check by
@@ -799,9 +804,11 @@ before step 3 if someone edited them on GitHub.
 
 ## When the update check fails
 
-The packages are on npm, because the job starts only after every publish job
-passed. `release:merge` prints the jobs, checks each version on npm and then
-fails with the link of the job. Read the end of its log:
+When a publish job failed in the same run, start with
+[When the publish job fails](#when-the-publish-job-fails): `release:merge` stops
+before checking npm. When the update check is the only job that failed, the
+packages are on npm: `release:merge` prints the jobs, checks each version on npm
+and then fails with the link of the job. Read the end of its log:
 
 - `did not appear on npm within`: npm did not show the release within 10
   minutes. Once `npm view @evertondgn/solid-tooling@<version> version` prints

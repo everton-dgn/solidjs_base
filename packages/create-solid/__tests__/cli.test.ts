@@ -27,10 +27,26 @@ process.env.LC_ALL = 'C'
 
 const bin = path.resolve('dist/create-solid.mjs')
 const executable = 0o755
+const childTimeoutMs = 30_000
 function folder(context: TestContext) {
   const dir = mkdtempSync(path.join(tmpdir(), 'solid-cli-'))
   context.after(() => rmSync(dir, { recursive: true, force: true }))
   return dir
+}
+// WHY: The CLI kills a command that outlasts the signal, and does it within the limit of a test. Only the file that this command writes shows that the signal reached it.
+function writeInterruptedCommand(file: string): string {
+  writeFileSync(
+    file,
+    `#!/bin/sh
+trap 'kill "$child"; : > "$0.interrupted"; exit 130' INT
+/bin/sleep 60 &
+child=$!
+kill -INT "$PPID"
+wait
+`,
+    { mode: executable }
+  )
+  return `${file}.interrupted`
 }
 
 void it('refuses Windows before creating the destination', context => {
@@ -554,18 +570,19 @@ syncBuiltinESMExports()`
 void it('preserves the published project and gives a resume command on install cancellation', context => {
   const root = folder(context)
   const dir = path.join(root, 'app')
-  writeFileSync(
-    path.join(root, 'bun'),
-    '#!/bin/sh\nkill -INT "$PPID"\nexec /bin/sleep 10\n',
-    { mode: executable }
-  )
+  const received = writeInterruptedCommand(path.join(root, 'bun'))
   const result = spawnSync(
     process.execPath,
     [bin, dir, '--lang', 'es', '--no-git'],
-    { encoding: 'utf8', timeout: 5000, env: { ...process.env, PATH: root } }
+    {
+      encoding: 'utf8',
+      timeout: childTimeoutMs,
+      env: { ...process.env, PATH: root }
+    }
   )
   const canceled = 130
   assert.equal(result.status, canceled, result.stderr)
+  assert.ok(existsSync(received))
   assert.match(result.stderr, /^■ /u)
   assert.match(
     result.stderr,
@@ -589,7 +606,7 @@ void it('skips the questionnaire on terminal stdin with CI or no-interactive', c
       cwd,
       env: environment,
       encoding: 'utf8',
-      timeout: 5000
+      timeout: childTimeoutMs
     })
     assert.equal(child.status, expectedUsageExit)
     assert.ok(!child.stdout.includes('\u001B[?25'))
@@ -649,21 +666,18 @@ void it('preserves desktop metadata and an existing Git directory without runnin
 void it('reports cancellation during Git setup after publishing the tree', context => {
   const root = folder(context)
   const dir = path.join(root, 'my app')
-  writeFileSync(
-    path.join(root, 'git'),
-    '#!/bin/sh\nkill -INT "$PPID"\nexec /bin/sleep 10\n',
-    { mode: executable }
-  )
+  const received = writeInterruptedCommand(path.join(root, 'git'))
   writeFileSync(path.join(root, 'bun'), '#!/bin/sh\nexit 0\n', {
     mode: executable
   })
   const result = spawnSync(process.execPath, [bin, dir, '--lang', 'en'], {
     encoding: 'utf8',
-    timeout: 5000,
+    timeout: childTimeoutMs,
     env: { ...process.env, PATH: root }
   })
   const canceled = 130
-  assert.equal(result.status, canceled)
+  assert.equal(result.status, canceled, result.stderr)
+  assert.ok(existsSync(received))
   assert.match(result.stderr, /^■ Creating the Git repository$/mu)
   assert.match(result.stderr, /bun install\n\nCreation canceled\.\n$/u)
   assert.doesNotMatch(result.stderr, /Git initialization failed/u)

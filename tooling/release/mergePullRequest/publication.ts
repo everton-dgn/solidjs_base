@@ -146,9 +146,9 @@ export async function verifyPublication({
     if (!isSettled) unsettled.push(job)
     log(`  ${job.name}: ${result}${isSettled ? '' : ` ${job.url}`}`)
   }
-  // WHY: the update check starts after every publish job passed, so when it is
-  // the only job that did not pass, the packages are on npm and still get
-  // their check.
+  // WHY: a publish job that failed is in this list too, so when the update
+  // check is the only job that did not pass, the packages are on npm and still
+  // get their check.
   const updateCheck =
     unsettled.length === 1 && unsettled[0]?.name === UPDATE_CHECK_JOB
       ? unsettled[0]

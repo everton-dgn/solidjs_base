@@ -153,6 +153,14 @@ test('keeps the installed scenarios and package builds in their jobs', () => {
       publication.indexOf('Publish to npm')
   )
   assert.ok(publication.includes('Check the files of the release tag'))
+  const tagCheck = steps(release.publish).find(
+    ({ name }) => name === 'Check the files of the release tag'
+  )
+  // WHY: The generator is built from files outside its folder, so a later commit could publish another template under the released version.
+  assert.match(
+    readFields({ value: tagCheck, label: 'tag check' }).string('run'),
+    /packages\/create-solid \]; then\s+files\+=\(apps\/boilerplate bunfig\.toml packages\/solid-tooling\)/u
+  )
   for (const id of ['app', 'app-e2e']) {
     const step = steps(ci[id]).find(item => item.name === 'Build the packages')
     const command = readFields({ value: step, label: id }).string('run')

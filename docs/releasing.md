@@ -110,13 +110,14 @@ jobs pass, the `Update an application from the previous release` job runs
 2. It copies `fixtures/apps/ssr-plain` from the tag of that version, so the
    application declares the versions that release tested, adds the runtime and
    the tooling of that version, and installs it from npm.
-3. It waits up to 10 minutes for npm to have the three packages of the release,
-   then runs `vp run update-base --to <version>`, which is the command of the
-   previous release, as in an application that updates.
+3. It waits up to 10 minutes for npm to have the tooling, the runtime and the
+   icons plugin of the release, then runs `vp run update-base --to <version>`,
+   which is the command of the previous release, as in an application that
+   updates.
 4. It compares `node_modules` with the versions that the release lists on npm:
    the `solidBase` overrides, the peers of the runtime, the required peers of
-   the tooling and the three packages, plus the `solidBase` dependencies and the
-   optional peers that the application declares.
+   the tooling and those three packages, plus the `solidBase` dependencies and
+   the optional peers that the application declares.
 5. It runs `vp run doctor`.
 
 The job never stops a publication, because it starts after it. Its failure fails
@@ -756,8 +757,10 @@ the release. `0.2.0` was published this way after validation rejected the
 changelog that release-please had generated. The publish job compares the
 package folder and the root `package.json` with the tag and stops before the
 pack when one of them changed. For the tooling, it also compares the publication
-protocol of the runtime, which the tooling build includes. In that case, the
-next release publishes the change under its own version.
+protocol of the runtime, which the tooling build includes. For the generator, it
+also compares `apps/boilerplate`, `bunfig.toml` and `packages/solid-tooling`,
+which its build reads. When one of these files changed, the next release
+publishes the change under its own version.
 
 1. Open the fix as a pull request and keep it unmerged.
 2. Check that the package folder and the root `package.json` are the same in the
@@ -770,6 +773,8 @@ next release publishes the change under its own version.
    git diff --stat solid-tooling@0.2.0 origin/main -- packages/solid-tooling package.json
    git diff --stat origin/main origin/<fix-branch> -- packages/solid-tooling package.json
    ```
+
+   For the tooling and the generator, add the other files that the job compares.
 
 3. Delete the GitHub Release and the tag:
 

@@ -4,12 +4,20 @@ import { fileURLToPath } from 'node:url'
 
 import stylelint, { type Config } from 'stylelint'
 
-import { cssFilenameError } from '../css/css-filename.ts'
+import {
+  cssFilenameError,
+  type CssFilenameOptions
+} from '../css/css-filename.ts'
+import { NAME_CASES, type ClassCase } from '../css/name-cases.ts'
 import { escapeGlob } from '../escape-glob.ts'
 import { hasMatch } from '../has-match.ts'
 
 type ReferenceFiles = Pick<Config, 'referenceFiles' | '_resolvedReferenceFiles'>
 type TokenProperty = [name: string, families: string[], value?: string]
+
+type ReferenceInput = { root: string; patterns: string[] }
+type ClassNames = Pick<CssOptions, 'classCase' | 'classPrefixes'>
+type FilenameInput = { root: string; options: CssFilenameOptions }
 
 type FilenameDiagnostic = {
   file: string
@@ -37,12 +45,6 @@ const TOKEN_FAMILIES = [
   'font-size',
   'font-weight',
   'z-index'
-]
-// Without the matching file, Stylelint 18 throws for the whole run, so only the
-// references the application has are passed.
-const REFERENCE_FILES = [
-  'src/theme/tokens/**/*.css',
-  'src/theme/class/animation.css'
 ]
 // The type check skips values with a var() it cannot resolve; matching by name
 // reaches fallbacks and custom properties. The list has the deprecated system
@@ -90,32 +92,55 @@ const TOKEN_PROPERTIES: TokenProperty[] = [
   ['/^--font-(?!size-|weight-)/', ['/^--font-/'], FONT_TOKEN]
 ]
 
+function themeReferences(themeFolder: string): string[] {
+  const folder = escapeGlob(themeFolder)
+  return [`${folder}/tokens/**/*.css`, `${folder}/class/animation.css`]
+}
+
+function classPattern({
+  classCase = 'snake_case',
+  classPrefixes = []
+}: ClassNames): string {
+  const { pattern } = NAME_CASES[classCase]
+  if (classPrefixes.length === 0) return `^${pattern}$`
+  const prefixes = classPrefixes
+    .map(prefix => prefix.replaceAll(/[^\w-]/gu, String.raw`\$&`))
+    .join('|')
+  return String.raw`^(?:${pattern}|(?:${prefixes})-[\w-]+)$`
+}
+
+// Without the matching file, Stylelint 18 throws for the whole run, so only the
+// references the application has are passed.
 // WHY: Stylelint looks for these files from the working directory, and no escape
 // of a folder such as "app (web)" works when the command runs inside it
 // (stylelint/stylelint#9724). That folder passes the list of files, which is what
 // the search would return. The option is internal to Stylelint, whose version
 // this package pins.
-async function referenceFiles(root: string): Promise<ReferenceFiles> {
+async function referenceFiles({
+  root,
+  patterns
+}: ReferenceInput): Promise<ReferenceFiles> {
   if (escapeGlob(root) !== root) {
     const files: string[] = []
-    for await (const name of glob(REFERENCE_FILES, { cwd: root })) {
+    for await (const name of glob(patterns, { cwd: root })) {
       files.push(path.join(root, name))
     }
     return { _resolvedReferenceFiles: [{ files }] }
   }
-  const patterns = await Promise.all(
-    REFERENCE_FILES.map(async pattern =>
+  const found = await Promise.all(
+    patterns.map(async pattern =>
       (await hasMatch({ root, pattern })) ? [path.join(root, pattern)] : []
     )
   )
-  return { referenceFiles: patterns.flat() }
+  return { referenceFiles: found.flat() }
 }
 
 // The Stylelint glob skips dotfiles, node_modules and .stylelintignore; this
 // walk keeps every CSS file of src/ in the filename check.
-async function filenameDiagnostics(
-  root: string
-): Promise<FilenameDiagnostic[]> {
+async function filenameDiagnostics({
+  root,
+  options
+}: FilenameInput): Promise<FilenameDiagnostic[]> {
   const entries = await readdir(path.join(root, 'src'), {
     recursive: true,
     withFileTypes: true
@@ -125,22 +150,44 @@ async function filenameDiagnostics(
     const absolute = path.join(entry.parentPath, entry.name)
     const file = path.relative(root, absolute).split(path.sep).join('/')
     if (!file.endsWith('.css')) return []
-    const message = cssFilenameError(file)
+    const message = cssFilenameError(file, options)
     return message ? [{ file, message }] : []
   })
 }
 
-export async function defineStylelintConfig(appRoot: string): Promise<Config> {
+export type CssOptions = CssFilenameOptions & {
+  classCase?: ClassCase
+  // The prefixes of the classes of a library, such as cm for .cm-editor.
+  classPrefixes?: string[]
+  // Files that define the custom properties and the animations, relative to the
+  // application. They replace the ones of the theme folder.
+  referenceFiles?: string[]
+  ignoreProperties?: string[]
+  ignorePseudoClasses?: string[]
+}
+
+export async function defineStylelintConfig(
+  appRoot: string,
+  options: CssOptions = {}
+): Promise<Config> {
+  const { classCase = 'snake_case', themeFolder = 'src/theme' } = options
+  const theme = path.posix.join(themeFolder, '.').replace(/\/$/u, '')
   // Stylelint matches globs and overrides against absolute paths.
   const root = path.resolve(appRoot)
   return {
-    ...(await referenceFiles(root)),
+    ...(await referenceFiles({
+      root,
+      patterns: options.referenceFiles ?? themeReferences(theme)
+    })),
     reportDescriptionlessDisables: true,
     // The path keeps the plugin resolved from this package: by name, Stylelint
     // would look in the application and its working directory.
     plugins: [fileURLToPath(import.meta.resolve('stylelint-use-nesting'))],
     rules: {
-      'property-no-unknown': true,
+      'property-no-unknown': [
+        true,
+        { ignoreProperties: options.ignoreProperties ?? [] }
+      ],
       'declaration-property-value-no-unknown': true,
       'value-no-invalid': true,
       'unit-no-unknown': true,
@@ -152,7 +199,10 @@ export async function defineStylelintConfig(appRoot: string): Promise<Config> {
         { ignore: ['consecutive-duplicates-with-different-syntaxes'] }
       ],
       'declaration-block-no-shorthand-property-overrides': true,
-      'selector-pseudo-class-no-unknown': true,
+      'selector-pseudo-class-no-unknown': [
+        true,
+        { ignorePseudoClasses: options.ignorePseudoClasses ?? [] }
+      ],
       'selector-pseudo-element-no-unknown': true,
       'selector-type-no-unknown': true,
       'at-rule-no-unknown': true,
@@ -215,11 +265,13 @@ export async function defineStylelintConfig(appRoot: string): Promise<Config> {
             SYSTEM_COLOR
           ]
         },
-        { message: 'System colors belong in src/theme/.' }
+        { message: `System colors belong in ${theme}/.` }
       ],
       'selector-class-pattern': [
-        '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$',
-        { message: 'Use snake_case for CSS classes, as in variant_default.' }
+        classPattern(options),
+        {
+          message: `Use ${classCase} for CSS classes, as in ${NAME_CASES[classCase].example}.`
+        }
       ],
       'max-nesting-depth': 2,
       'nesting-selector-no-missing-scoping-root': true,
@@ -227,7 +279,7 @@ export async function defineStylelintConfig(appRoot: string): Promise<Config> {
     },
     overrides: [
       {
-        files: [path.join(escapeGlob(root), 'src/theme/**/*.css')],
+        files: [path.join(escapeGlob(root), escapeGlob(theme), '**/*.css')],
         rules: {
           'function-disallowed-list': [
             'rgb',
@@ -249,11 +301,14 @@ export async function defineStylelintConfig(appRoot: string): Promise<Config> {
   }
 }
 
-export async function checkCss(appRoot: string): Promise<CssCheck> {
+export async function checkCss(
+  appRoot: string,
+  options: CssOptions = {}
+): Promise<CssCheck> {
   const root = path.resolve(appRoot)
-  const config = await defineStylelintConfig(root)
+  const config = await defineStylelintConfig(root, options)
   const [filenames, result] = await Promise.all([
-    filenameDiagnostics(root),
+    filenameDiagnostics({ root, options }),
     stylelint.lint({
       cwd: root,
       files: [CSS_FILES],

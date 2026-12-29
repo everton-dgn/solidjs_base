@@ -58,6 +58,10 @@ These rules read import specifiers as text. They resolve relative paths and the
 any other alias are not checked, except in `seo.ts`, where a computed `import()`
 is an error.
 
+`project/css-filename` takes the folder and the file names of another theme in
+its `themeFolder` and `themeFileCase` options, described in
+[CSS options](knip-and-css.md#css-options).
+
 `architecture/layer-imports` checks these directions:
 
 - The base layer (`src/@types`, `constants`, `helpers`, `data`, `infra`,

@@ -5,9 +5,20 @@ import { describe, it, type TestContext } from 'node:test'
 import stylelint from 'stylelint'
 
 import { createAppFixture } from '../../testing/createAppFixture/index.ts'
-import { defineStylelintConfig } from '../index.ts'
+import { defineStylelintConfig, type CssOptions } from '../index.ts'
 
-type LinterOptions = { context: TestContext; file?: string }
+type LinterOptions = {
+  context: TestContext
+  file?: string
+  tokens?: string
+  options?: CssOptions
+}
+
+type ClassCaseExample = {
+  classCase: NonNullable<CssOptions['classCase']>
+  accepted: string[]
+  refused: string[]
+}
 
 type Lint = (code: string) => Promise<string[]>
 
@@ -28,18 +39,20 @@ const TOKENS = `:root {
 // The theme has only the tokens these cases use.
 async function createLinter({
   context,
-  file = 'src/components/atoms/Card/styles.module.css'
+  file = 'src/components/atoms/Card/styles.module.css',
+  tokens = 'src/theme/tokens/colors.css',
+  options
 }: LinterOptions): Promise<Lint> {
   const root = await createAppFixture({
     context,
-    files: { 'src/theme/tokens/colors.css': TOKENS }
+    files: { [tokens]: TOKENS }
   })
   return async code => {
     const result = await stylelint.lint({
       cwd: root,
       code,
       codeFilename: path.join(root, file),
-      config: await defineStylelintConfig(root)
+      config: await defineStylelintConfig(root, options)
     })
     return result.results.flatMap(item =>
       item.warnings.map(warning => warning.rule)
@@ -328,5 +341,112 @@ describe('stylelint theme exception', () => {
     const lint = await createLinter({ context })
     const rules = await lint(code)
     assert.ok(rules.includes('function-disallowed-list'))
+  })
+})
+
+describe('stylelint options of the application', () => {
+  it('checks the classes in the case of the application', async context => {
+    for (const { classCase, accepted, refused } of [
+      {
+        classCase: 'camelCase',
+        accepted: ['card', 'variantDefault'],
+        refused: ['variant_default', 'variant-default', 'VariantDefault']
+      },
+      {
+        classCase: 'kebab-case',
+        accepted: ['card', 'variant-default'],
+        refused: ['variant_default', 'variantDefault', 'variant--default']
+      }
+    ] satisfies ClassCaseExample[]) {
+      const lint = await createLinter({ context, options: { classCase } })
+      for (const name of accepted) {
+        assert.deepEqual(
+          await lint(`.${name} { color: var(--color-primary); }`),
+          [],
+          name
+        )
+      }
+      for (const name of refused) {
+        assert.deepEqual(
+          await lint(`.${name} { color: var(--color-primary); }`),
+          ['selector-class-pattern'],
+          name
+        )
+      }
+    }
+  })
+
+  it('accepts the classes of the listed libraries only', async context => {
+    const lint = await createLinter({
+      context,
+      options: { classPrefixes: ['cm', 'x.term'] }
+    })
+    assert.deepEqual(
+      await lint('.cm-lineNumbers { color: var(--color-primary); }'),
+      []
+    )
+    for (const name of ['cmd-line', 'xaterm-screen', 'my-cm-editor']) {
+      assert.deepEqual(
+        await lint(`.${name} { color: var(--color-primary); }`),
+        ['selector-class-pattern'],
+        name
+      )
+    }
+  })
+
+  it('accepts the CSS Modules syntax that the application lists', async context => {
+    const code =
+      '.card { composes: base from "./base.module.css"; color: var(--color-primary); } :global(.dark) .card:hover { color: var(--color-secondary); }'
+    const strict = await createLinter({ context })
+    assert.deepEqual(await strict(code), [
+      'property-no-unknown',
+      'selector-pseudo-class-no-unknown'
+    ])
+    const lint = await createLinter({
+      context,
+      options: {
+        ignoreProperties: ['composes'],
+        ignorePseudoClasses: ['global', 'local']
+      }
+    })
+    assert.deepEqual(await lint(code), [])
+  })
+
+  it('moves the theme to the folder of the application', async context => {
+    const options = { themeFolder: './src/styles/' }
+    const tokens = 'src/styles/tokens/colors.css'
+    const color = ':root { --color-accent: oklch(0.6 0.2 25); }'
+    const lintTheme = await createLinter({
+      context,
+      options,
+      tokens,
+      file: 'src/styles/global.css'
+    })
+    assert.deepEqual(await lintTheme(color), [])
+    const lintPreviousTheme = await createLinter({
+      context,
+      options,
+      tokens,
+      file: 'src/theme/tokens/accent.css'
+    })
+    const rules = await lintPreviousTheme(color)
+    assert.ok(rules.includes('function-disallowed-list'))
+    const lint = await createLinter({ context, options, tokens })
+    assert.deepEqual(await lint('.a { color: var(--color-primary); }'), [])
+  })
+
+  it('reads the custom properties from the listed files', async context => {
+    const tokens = 'src/styles/global.css'
+    const code = '.a { color: var(--color-primary); }'
+    const lint = await createLinter({
+      context,
+      tokens,
+      options: { referenceFiles: ['src/styles/*.css'] }
+    })
+    assert.deepEqual(await lint(code), [])
+    const withoutOption = await createLinter({ context, tokens })
+    assert.deepEqual(await withoutOption(code), [
+      'no-unknown-custom-properties'
+    ])
   })
 })

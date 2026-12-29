@@ -141,8 +141,10 @@ include `node_modules/@evertondgn/solid-tooling/node-env.d.ts`.
   `src/tests/pages/`, Paraglide output in `paraglide/` and `.env.test` at the
   root. With Paraglide, the `dom` project starts at `/<baseLocale>`, which fits
   `urlPatterns` that prefix every locale; `domUrl` sets another URL.
-- The Knip and CSS configs expect the same layout: pages in `src/routes/`,
-  fixture routes in `src/tests/fixtures/` and the theme in `src/theme/`.
+- The Knip config expects the same layout: pages in `src/routes/` and fixture
+  routes in `src/tests/fixtures/`. The CSS config expects the theme in
+  `src/theme/` unless [`themeFolder`](knip-and-css.md#css-options) names another
+  folder.
 - The Knip config ignores every unlisted dependency in its own file, not only
   this package.
 - With packaged test tools, Knip ignores `happy-dom`, `@vitest/coverage-v8` and

@@ -172,7 +172,8 @@ if (hasErrors) process.exitCode = 1
 ```
 
 `defineStylelintConfig(root)` returns the Stylelint config that `checkCss` uses.
-The policy:
+Both take [options](#css-options) as a second argument. The policy, without
+options:
 
 - Classes use snake_case, nesting goes at most two levels deep, and adjacent
   state selectors and media queries are nested (`stylelint-use-nesting`).
@@ -198,6 +199,43 @@ The policy:
 
 The boilerplate app's token files define 36 color, 11 font, 7 shadow, 6 grid, 5
 radius and 3 z-index custom properties.
+
+### CSS options
+
+An application that already has its own names and folders passes them as the
+second argument of `checkCss` and of `defineStylelintConfig`:
+
+```ts
+const { report, hasErrors } = await checkCss(root, {
+  classCase: 'camelCase',
+  classPrefixes: ['cm'],
+  themeFolder: 'src/styles',
+  themeFileCase: 'kebab-case',
+  ignoreProperties: ['composes'],
+  ignorePseudoClasses: ['global', 'local']
+})
+```
+
+| Option                | Default                                                      | Use                                                                                                             |
+| --------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `classCase`           | `'snake_case'`                                               | `'camelCase'` or `'kebab-case'` for the classes                                                                 |
+| `classPrefixes`       | none                                                         | Prefixes of the classes of a library: `'cm'` accepts `.cm-editor` and `.cm-lineNumbers` with any `classCase`    |
+| `themeFolder`         | `'src/theme'`                                                | The folder inside `src/` where the token rules are off and the files are global CSS                             |
+| `themeFileCase`       | `'camelCase'`                                                | `'kebab-case'` for the names of the files of `themeFolder`                                                      |
+| `referenceFiles`      | `tokens/**/*.css` and `class/animation.css` of `themeFolder` | Globs, relative to `root`, of the files with the custom properties and the animations. They replace the default |
+| `ignoreProperties`    | none                                                         | Property names that `property-no-unknown` accepts, such as `composes`                                           |
+| `ignorePseudoClasses` | none                                                         | Pseudo-classes that `selector-pseudo-class-no-unknown` accepts, such as `global` and `local`                    |
+
+- Give `themeFolder` and `themeFileCase` to the lint rule too, which checks the
+  imports of CSS files:
+  `'project/css-filename': ['error', { themeFolder: 'src/styles', themeFileCase: 'kebab-case' }]`
+  in an entry of [`lint.overrides`](lint.md#changing-the-preset).
+- `composes` stays an error by default because `defineSolidApp` names the
+  classes from the content of the file: two identical files share the names, and
+  a relative `composes` in them would point to different targets.
+- The token rules have no option. A literal fallback, as in
+  `var(--color-primary, #2f71e5)`, and a token of another family are errors in
+  every configuration.
 
 `stylelint` and `stylelint-use-nesting` are dependencies of this package. The
 config passes the plugin by a path resolved from the package, because Stylelint

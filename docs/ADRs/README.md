@@ -46,6 +46,7 @@ decided, what led to it and what it costs. The date is the day of the decision.
 | [0039](0039-tsrs-type-checker.md)                                      | tsrs checks the types instead of tsc                                   | Accepted                                                                          |
 | [0040](0040-package-docs-ship-with-the-package.md)                     | Package documentation ships with the package                           | Accepted                                                                          |
 | [0041](0041-static-output.md)                                          | Publish prerendered SSR as static files                                | Accepted                                                                          |
+| [0042](0042-conventions-as-options.md)                                 | Presets take the conventions of an application as options              | Accepted                                                                          |
 
 ## Adding a record
 

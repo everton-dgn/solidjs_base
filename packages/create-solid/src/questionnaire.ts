@@ -271,7 +271,7 @@ function renderFeatures({
       if (isCanceled) lines.push(grayBar)
       return lines.join('\n')
     }
-    const footer = formatInstructionFooter(output, [labels.featureKeys], true)
+    const footer = formatInstructionFooter([labels.featureKeys], true, output)
     const guideRows = 3
     const rows = limitOptions({
       output,

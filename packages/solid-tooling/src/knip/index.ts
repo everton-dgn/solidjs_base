@@ -87,7 +87,7 @@ async function discoverRouteModules({
 }: RouteScan): Promise<string[]> {
   const router = new PageFileSystemRouter({
     dir: path.join(root, directory),
-    // The fileRoutes plugin uses the same default list.
+    // The default list of the fileRoutes plugin.
     extensions: DEFAULT_EXTENSIONS,
     httpMethods: true
   })

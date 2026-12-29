@@ -47,27 +47,30 @@ export default defineSolidApp({
 })
 ```
 
-| Option            | Default                 | Use                                                                                                                                                                                |
-| ----------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `language`        | `en`                    | Single locale when no translation project exists; ignored when generated locale settings exist                                                                                     |
-| `root`            | required                | Application folder. `.env`, `.env.test`, `project.inlang/settings.json` and the icon folders resolve from it                                                                       |
-| `diagnostics`     | auto                    | `diagnostics` of the Solid plugin. Left out, `/__solid/diagnostics` runs in development when the application declares `@solidjs/diagnostics`; `false` turns it off                 |
-| `i18nPlugin`      | auto                    | Set `false` to disable only the automatic catalog and Paraglide plugins; locale providers, test setup and the generation task remain enabled by settings                           |
-| `ssr`             | `true`                  | `false` for a client-only application, which takes only `root`, `language`, `diagnostics`, `i18nPlugin`, `icons`, `fonts`, `e2e.routes`, `extend`, `tasks`, `workspace` and `test` |
-| `output`          | `vercel` with SSR       | `static` prerenders HTML and enabled publication files for a static host                                                                                                           |
-| `securityHeaders` | required with Vercel    | Values of `strict-transport-security`, `x-content-type-options` and `cross-origin-resource-policy` for the static files                                                            |
-| `seo`             | disabled                | Data-only options for robots, sitemap, Markdown and editorial indexes                                                                                                              |
-| `middleware`      | none                    | `start.middleware` of the Solid plugin. It has to sit inside the application folder                                                                                                |
-| `serverSetup`     | `serverFunctions: true` | `serverFunctions.serverSetup` of the Solid plugin                                                                                                                                  |
-| `e2e`             | production paths        | `{ middleware, routes }` for `--mode e2e`: the middleware chain and the route folder of the fixtures, without route types                                                          |
-| `icons`           | none                    | Folder collections of the icons plugin, as name to folder                                                                                                                          |
-| `publicAssets`    | none                    | `publicAssets` of Nitro. Each entry needs a `baseURL`, which also gets the static headers                                                                                          |
-| `staticPaths`     | none                    | Other static paths that get the headers, such as `/favicon/**`                                                                                                                     |
-| `routeRules`      | none                    | More Nitro route rules, applied after the static ones. A rule with the same path replaces the static one                                                                           |
-| `extend`          | none                    | `(context) => ({ plugins, nitroModules })`, for plugins and Nitro modules the application still owns                                                                               |
-| `tasks`           | none                    | Adds or replaces `vp run` tasks by name                                                                                                                                            |
-| `workspace`       | none                    | `{ dependsOn, inputs }` for an application inside a monorepo, whose lockfile, `bunfig.toml` and package builds sit at the root                                                     |
-| `test`            | defaults of `solidTest` | `{ domUrl, locale, sourcePackages }` for the test block, described in [Testing](testing.md)                                                                                        |
+| Option            | Default                 | Use                                                                                                                                                                                                                          |
+| ----------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `language`        | `en`                    | Single locale when no translation project exists; ignored when generated locale settings exist                                                                                                                               |
+| `root`            | required                | Application folder. `.env`, `.env.test`, `project.inlang/settings.json` and the icon folders resolve from it                                                                                                                 |
+| `diagnostics`     | auto                    | `diagnostics` of the Solid plugin. Left out, `/__solid/diagnostics` runs in development when the application declares `@solidjs/diagnostics`; `false` turns it off                                                           |
+| `i18nPlugin`      | auto                    | Set `false` to disable only the automatic catalog and Paraglide plugins; locale providers, test setup and the generation task remain enabled by settings                                                                     |
+| `ssr`             | `true`                  | `false` for a client-only application, which takes only `root`, `language`, `diagnostics`, `i18nPlugin`, `icons`, `customizeIcon`, `solidPlugin`, `routes`, `fonts`, `e2e.routes`, `extend`, `tasks`, `workspace` and `test` |
+| `output`          | `vercel` with SSR       | `static` prerenders HTML and enabled publication files for a static host                                                                                                                                                     |
+| `securityHeaders` | required with Vercel    | Values of `strict-transport-security`, `x-content-type-options` and `cross-origin-resource-policy` for the static files                                                                                                      |
+| `seo`             | disabled                | Data-only options for robots, sitemap, Markdown and editorial indexes                                                                                                                                                        |
+| `middleware`      | none                    | `start.middleware` of the Solid plugin. It has to sit inside the application folder                                                                                                                                          |
+| `serverSetup`     | `serverFunctions: true` | `serverFunctions.serverSetup` of the Solid plugin                                                                                                                                                                            |
+| `e2e`             | production paths        | `{ middleware, routes }` for `--mode e2e`: the middleware chain and the route folder of the fixtures, without route types                                                                                                    |
+| `icons`           | none                    | Folder collections of the icons plugin, as name to folder                                                                                                                                                                    |
+| `customizeIcon`   | none                    | Edits the attributes of the `<svg>` of every icon, after the `aria-hidden` of the preset ([Icons](#icons))                                                                                                                   |
+| `solidPlugin`     | none                    | Other options of `@solidjs/vite-plugin` ([Options of the plugins](#options-of-the-plugins))                                                                                                                                  |
+| `routes`          | none                    | `{ types, extensions, codeSplitting }` of `filesystem-routing` ([Options of the plugins](#options-of-the-plugins))                                                                                                           |
+| `publicAssets`    | none                    | `publicAssets` of Nitro. Each entry needs a `baseURL`, which also gets the static headers                                                                                                                                    |
+| `staticPaths`     | none                    | Other static paths that get the headers, such as `/favicon/**`                                                                                                                                                               |
+| `routeRules`      | none                    | More Nitro route rules, applied after the static ones. A rule with the same path replaces the static one                                                                                                                     |
+| `extend`          | none                    | `(context) => ({ plugins, nitroModules })`, for plugins and Nitro modules the application still owns                                                                                                                         |
+| `tasks`           | none                    | Adds or replaces `vp run` tasks by name                                                                                                                                                                                      |
+| `workspace`       | none                    | `{ dependsOn, inputs }` for an application inside a monorepo, whose lockfile, `bunfig.toml` and package builds sit at the root                                                                                               |
+| `test`            | defaults of `solidTest` | `{ domUrl, locale, sourcePackages }` for the test block, described in [Testing](testing.md)                                                                                                                                  |
 
 The preset serves `virtual:solid-app/locale` in development, builds and all
 Vitest projects. With `project.inlang/settings.json`, it re-exports the
@@ -78,18 +81,18 @@ are published at `@evertondgn/solid-tooling/virtual-modules` and loaded by
 `tsconfig.app.json`, like the declarations of the `icon:` imports at
 `@evertondgn/solid-tooling/icon-modules`.
 
-The preset fixes the rest:
+The preset sets the rest:
 
 - Plugins, in this order: the locale provider, the optional font plugin, the
   `extend` plugins, the catalog preparation and Paraglide plugins when i18n is
   present, `@evertondgn/vite-plugin-solid-icons` (`aria-hidden` on every icon,
   installed Iconify collections loaded by their name), `@solidjs/vite-plugin`
   with SSR and server functions, `filesystem-routing` with HTTP methods and the
-  route types in `src/@types/routes.d.ts`, and Nitro with the `vercel` preset.
-  The `dom` and `browser` test projects get the locale provider, optional fonts,
-  `extend` and i18n plugins, the icons, Solid with server functions only and the
-  routes. The `test` mode loads no application plugin and reads `.env.test` into
-  `process.env`.
+  route types in `src/@types/routes.d.ts` unless `routes.types` names another
+  file, and Nitro with the `vercel` preset. The `dom` and `browser` test
+  projects get the locale provider, optional fonts, `extend` and i18n plugins,
+  the icons, Solid with server functions only and the routes. The `test` mode
+  loads no application plugin and reads `.env.test` into `process.env`.
 - The static headers go to `/assets/**`, each `publicAssets` folder and the
   `staticPaths`. With `seo.markdown.static`, also to `/<locale>/**.md` for each
   locale, or `/**.md` without i18n, and `/_markdown/static.json`. `seo.llms`
@@ -114,10 +117,11 @@ Nitro compiles the route rules with the `preMerge` of h3, which refuses rules
 that overlap in part, such as `/pt/blog/**` next to `/pt/**.md`, and falls back
 to its simple mode, with the same result and a warning. `defineSolidApp` throws
 when a `publicAssets` entry has no `baseURL`, or one with a trailing slash, when
-a static path does not start with `/`, and when a client-only application sets
-an option that needs SSR. With `seo.markdown.static`, build, dev and preview
-fail to load the plugins when a `publicAssets` folder or a static path sits
-inside a locale folder.
+a static path does not start with `/`, when a client-only application sets an
+option that needs SSR, and when `solidPlugin` or `routes` has an option that the
+preset sets. With `seo.markdown.static`, build, dev and preview fail to load the
+plugins when a `publicAssets` folder or a static path sits inside a locale
+folder.
 
 ### Fonts
 
@@ -126,6 +130,46 @@ optional plugin follows the locale provider and emits external CSS and font
 assets. See [application fonts](fonts.md) for descriptors, `FontLinks`,
 client-only HTML injection and migration. Without the option there is no font
 plugin or generated font output.
+
+### Options of the plugins
+
+`solidPlugin` and `routes` go to the plugins of the application and of the `dom`
+and `browser` test projects:
+
+```ts
+export default defineSolidApp({
+  root: import.meta.dirname,
+  securityHeaders: SECURITY_HEADERS,
+  solidPlugin: { performanceTracks: false, solid: { hydratable: false } },
+  routes: { types: 'src/generated/routes.d.ts', extensions: ['ts', 'tsx'] }
+})
+```
+
+`solidPlugin` takes the options of `@solidjs/vite-plugin` except `ssr`, `start`,
+`serverFunctions` and `diagnostics`, which the preset sets from its own options.
+
+`routes` takes three options of `filesystem-routing`. The pages stay in
+`src/routes/`, where the publication, the lint rules and Knip read them:
+
+- `types`: the file of the generated types, relative to the application, which
+  the lint and the formatter then ignore, or `false` to write none. Add the file
+  to the `include` of `tsconfig.json` when it sits outside `src/`.
+- `extensions`: the extensions of the route files, without the dot. The e2e
+  fixtures and the static output use the same list. Knip keeps the default list
+  of the plugin.
+- `codeSplitting`: `false` puts every page in the initial bundle.
+
+With `codeSplitting: false`, the module of the router imports every route file.
+A route that reads the router while its module loads closes an import cycle and
+finds it undefined, and the build stops at `/llms.txt` with a 500. Give
+`createLlms` an object that reads the router on each request:
+
+```ts
+export const GET = createLlms({
+  site: SITE,
+  router: { match: path => Router.match(path) }
+})
+```
 
 ### Icons
 
@@ -138,6 +182,19 @@ describes the imports, the names and what the build refuses in an SVG file. The
 plugin reads the installed collections from the `package.json` of the Vite root,
 the folder where Vite runs, and writes the declarations of the names there; it
 is `root` when Vite runs in the application folder, as `vp run` does.
+
+`customizeIcon` is the
+[option of the plugin](https://github.com/everton-dgn/solidjs_base/blob/main/packages/vite-plugin-solid-icons/README.md)
+with the same name. It runs after the preset writes `aria-hidden`, so it can
+change that attribute too:
+
+```ts
+customizeIcon: ({ name, attributes }) => {
+  attributes.width = '24'
+  attributes.height = '24'
+  attributes['data-icon'] = name
+}
+```
 
 #### Migrating from `~icons/`
 

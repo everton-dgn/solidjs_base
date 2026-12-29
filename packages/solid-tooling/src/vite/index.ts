@@ -10,6 +10,7 @@ import { validatePublicationFeatures } from '../publication/options.ts'
 import type { SeoOptions } from '../seo-module.ts'
 import { solidTest } from '../vitest/index.ts'
 import { appPlugins, testPlugins } from './plugins.ts'
+import { ignoreRouteTypes } from './route-types.ts'
 import { createTasks } from './tasks.ts'
 import type {
   ClientAppOptions,
@@ -39,6 +40,9 @@ const SERVER_OPTIONS = [
   'publication',
   'seo'
 ]
+
+const PRESET_SOLID_OPTIONS = ['ssr', 'start', 'serverFunctions', 'diagnostics']
+const ROUTE_OPTIONS = new Set(['types', 'extensions', 'codeSplitting'])
 
 // The options of a JavaScript config arrive without their types.
 function validateStaticSeo({ sitemap, markdown }: SeoOptions): void {
@@ -117,7 +121,27 @@ function validateClientOptions(options: ClientAppOptions): void {
   }
 }
 
+// The preset would replace one of these options, or the pages that it publishes
+// would not be the ones of the routing plugin.
+function validatePluginOptions({
+  solidPlugin = {},
+  routes = {}
+}: SolidAppOptions): void {
+  const refused = [
+    ...PRESET_SOLID_OPTIONS.filter(key => key in solidPlugin).map(
+      key => `solidPlugin.${key}`
+    ),
+    ...Object.keys(routes)
+      .filter(key => !ROUTE_OPTIONS.has(key))
+      .map(key => `routes.${key}`)
+  ].at(0)
+  if (refused !== undefined) {
+    throw new Error(`defineSolidApp: ${refused} is set by the preset.`)
+  }
+}
+
 function validateOptions(options: SolidAppOptions): void {
+  validatePluginOptions(options)
   if (options.ssr === false) {
     validateClientOptions(options)
     return
@@ -202,8 +226,8 @@ export function defineSolidApp(
       server: { ...server, forwardConsole: true },
       preview: server,
       plugins: mode === 'test' ? [] : appPlugins({ options, mode }),
-      fmt,
-      lint,
+      fmt: ignoreRouteTypes(fmt, options),
+      lint: ignoreRouteTypes(lint, options),
       test: solidTest({
         ...options.test,
         root,

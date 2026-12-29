@@ -1,3 +1,6 @@
+import type { IconCustomizer } from '@evertondgn/vite-plugin-solid-icons'
+import type { Options as SolidPluginOptions } from '@solidjs/vite-plugin'
+import type { FileRoutesOptions } from 'filesystem-routing/vite'
 import type { NitroConfig, NitroModuleInput, PublicAssetDir } from 'nitro/types'
 import type { PluginOption, UserConfig } from 'vite-plus'
 
@@ -17,6 +20,11 @@ type E2eOptions = { middleware?: string; routes?: string }
 
 type WorkspaceOptions = { dependsOn: string[]; inputs: string[] }
 
+type RouteOptions = Pick<FileRoutesOptions, 'extensions' | 'codeSplitting'> & {
+  // The declarations of the routes, relative to the application, or false to write none.
+  types?: string | false
+}
+
 type StaticAssetDir = PublicAssetDir & { baseURL: string }
 
 type RouteRule = NonNullable<NitroConfig['routeRules']>[string]
@@ -28,6 +36,14 @@ type StaticSeoOptions = Omit<SeoOptions, 'sitemap' | 'markdown'> & {
 }
 
 type SharedOptions = {
+  // The other options of the plugin belong to the preset, which reads them from
+  // ssr, middleware, serverSetup and diagnostics.
+  solidPlugin?: Omit<
+    SolidPluginOptions,
+    'ssr' | 'start' | 'serverFunctions' | 'diagnostics'
+  >
+  routes?: RouteOptions
+  customizeIcon?: IconCustomizer
   diagnostics?: boolean
   fonts?: readonly FontFamily[]
   i18nPlugin?: false

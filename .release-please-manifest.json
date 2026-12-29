@@ -1,6 +1,6 @@
 {
-  "packages/solid-tooling": "0.14.0",
-  "packages/solid-runtime": "0.14.0",
-  "packages/vite-plugin-solid-icons": "0.14.0",
-  "packages/create-solid": "0.14.0"
+  "packages/solid-tooling": "0.14.1",
+  "packages/solid-runtime": "0.14.1",
+  "packages/vite-plugin-solid-icons": "0.14.1",
+  "packages/create-solid": "0.14.1"
 }

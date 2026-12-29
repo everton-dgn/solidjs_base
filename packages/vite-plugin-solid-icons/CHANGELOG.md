@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.1](https://github.com/everton-dgn/solidjs_base/compare/vite-plugin-solid-icons@0.14.0...vite-plugin-solid-icons@0.14.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **icons:** update magic-string to 1.5.4 ([dda056c](https://github.com/everton-dgn/solidjs_base/commit/dda056c34833841f9e5957300eb9ba07d5caaff7))
+
 ## [0.14.0](https://github.com/everton-dgn/solidjs_base/compare/vite-plugin-solid-icons@0.13.0...vite-plugin-solid-icons@0.14.0) (2026-12-28)
 
 

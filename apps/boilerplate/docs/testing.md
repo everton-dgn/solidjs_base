@@ -20,7 +20,8 @@ exact subject, which by default is the folder that contains `__tests__`, such as
 lowercase letter and continue in camelCase, as in `Home.themeCss.e2e.test.ts`.
 Suites without a colocated module, such as those of `src/__tests__/` and
 `tooling/__tests__/`, and each page in `src/tests/pages/<Folder>/` declare their
-subjects in the `subjects` map of that file. The first E2E suite of a new page
+subjects in the `subjects` map of that file. An installed application adds its
+own in the `subjects` option of the rule. The first E2E suite of a new page
 requires the matching entry, and the files of those folders use only the `e2e`
 environment.
 

@@ -1,3 +1,4 @@
+import { existsSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { cwd } from 'node:process'
@@ -5,7 +6,9 @@ import { cwd } from 'node:process'
 import type { UserConfig } from 'vite-plus'
 
 import backendPolicy from './backendPolicy/index.ts'
+import { escapeGlob } from './escape-glob.ts'
 import { ICON_TYPES_FILE } from './icons/constants.ts'
+import { appSettings } from './lint/app-roots.ts'
 import { environmentRules } from './lint/rules/environment.ts'
 import { importRules } from './lint/rules/imports.ts'
 import { javascriptRules } from './lint/rules/javascript.ts'
@@ -14,41 +17,33 @@ import { typescriptRules } from './lint/rules/typescript.ts'
 import { unicornRules } from './lint/rules/unicorn.ts'
 import type { LintRules } from './lint/types.ts'
 
-type JsPlugin = { name: string; specifier: string }
+type LintConfig = NonNullable<UserConfig['lint']>
+type AppFolder = { root: string; app: string }
+
+type LintOptions = {
+  root: string
+  // The folders of the applications, relative to root.
+  apps: string[]
+}
 
 const TEST_FILES = ['**/*.test.{ts,tsx}', '**/*.test-d.{ts,tsx}', '**/tests/**']
 const PARAGLIDE_PLUGIN = '@inlang/paraglide-js/eslint'
 
-// Oxlint loads the plugins by specifier from the folder where lint runs. An
-// application without Paraglide gets neither its plugin nor its rule.
-function resolvesFromApplication(specifier: string): boolean {
-  try {
-    createRequire(path.join(cwd(), 'package.json')).resolve(specifier)
-    return true
-  } catch {
-    return false
-  }
-}
-
-const hasParaglide = resolvesFromApplication(PARAGLIDE_PLUGIN)
-const paraglidePlugins: JsPlugin[] = hasParaglide
-  ? [{ name: 'paraglide', specifier: PARAGLIDE_PLUGIN }]
-  : []
-const paraglideRules: LintRules = hasParaglide
-  ? {
-      'paraglide/no-dynamic-message-access': [
-        'error',
-        {
-          messageModules: [
-            '@paraglide/messages.js',
-            '@paraglide/messages/_index.js'
-          ]
-        }
+const PARAGLIDE_RULES: LintRules = {
+  'paraglide/no-dynamic-message-access': [
+    'error',
+    {
+      messageModules: [
+        '@paraglide/messages.js',
+        '@paraglide/messages/_index.js'
       ]
     }
-  : {}
+  ]
+}
+// Oxlint anchors a pattern with a slash to the folder of the config.
+const APP_PATTERN = /^(?:public|src|tooling)\//u
 
-export const lint: NonNullable<UserConfig['lint']> = {
+const PRESET: LintConfig = {
   ignorePatterns: [
     'public/**',
     'src/assets/**',
@@ -79,7 +74,6 @@ export const lint: NonNullable<UserConfig['lint']> = {
       name: 'architecture',
       specifier: '@evertondgn/solid-tooling/architecture-plugin'
     },
-    ...paraglidePlugins,
     { name: 'solid', specifier: '@evertondgn/solid-tooling/solid-plugin' },
     { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }
   ],
@@ -222,8 +216,7 @@ export const lint: NonNullable<UserConfig['lint']> = {
     ...importRules,
     ...typescriptRules,
     ...unicornRules,
-    ...testRules,
-    ...paraglideRules
+    ...testRules
   },
   settings: {
     'jsx-a11y': {
@@ -232,5 +225,84 @@ export const lint: NonNullable<UserConfig['lint']> = {
       }
     },
     solid: { version: 2 }
+  }
+}
+
+function resolveFrom(folder: string): string | undefined {
+  try {
+    return createRequire(path.join(folder, 'package.json')).resolve(
+      PARAGLIDE_PLUGIN
+    )
+  } catch {
+    return undefined
+  }
+}
+
+// An application without Paraglide gets neither its plugin nor its rule.
+function withParaglide(specifier: string | undefined): LintConfig {
+  if (specifier === undefined) return PRESET
+  return {
+    ...PRESET,
+    jsPlugins: [...(PRESET.jsPlugins ?? []), { name: 'paraglide', specifier }],
+    rules: { ...PRESET.rules, ...PARAGLIDE_RULES }
+  }
+}
+
+function appFolder({ root, app }: AppFolder): string {
+  const folder = path
+    .relative(root, path.resolve(root, app))
+    .split(path.sep)
+    .join('/')
+  if (folder === '') return folder
+  const isInside = !/^\.\.(?:\/|$)/u.test(folder) && !path.isAbsolute(folder)
+  // oxlint-disable-next-line node/no-sync -- Vite+ reads the lint config synchronously.
+  if (!isInside || !existsSync(path.join(root, folder, 'src'))) {
+    throw new Error(
+      `defineLintConfig: ${app} must be a folder inside root with a src/ folder.`
+    )
+  }
+  return folder
+}
+
+export const lint: LintConfig = withParaglide(
+  resolveFrom(cwd()) && PARAGLIDE_PLUGIN
+)
+
+// The preset for a config that lints more than one application, such as the one
+// at the root of a monorepo. The root keeps the patterns of the preset.
+export function defineLintConfig(options: LintOptions): LintConfig {
+  const { apps } = options
+  const root = path.resolve(options.root)
+  const folders = [
+    ...new Set(apps.map(app => appFolder({ root, app })))
+  ].filter(folder => folder !== '')
+  // WHY: the rules receive the real path of each file, and a root reached by a
+  // symbolic link would match none.
+  const appRoots = ['', ...folders].map(folder =>
+    // oxlint-disable-next-line node/no-sync -- Vite+ reads the lint config synchronously.
+    realpathSync(path.join(root, folder))
+  )
+  // WHY: a package installed only in an application does not resolve by its name
+  // from the root, so the plugin goes by path.
+  const preset = withParaglide(
+    appRoots.map(folder => resolveFrom(folder)).find(file => file !== undefined)
+  )
+  const forEachApp = (patterns: string[]): string[] =>
+    patterns.flatMap(pattern =>
+      APP_PATTERN.test(pattern)
+        ? [
+            pattern,
+            ...folders.map(folder => `${escapeGlob(folder)}/${pattern}`)
+          ]
+        : [pattern]
+    )
+  return {
+    ...preset,
+    ignorePatterns: forEachApp(preset.ignorePatterns ?? []),
+    overrides: preset.overrides?.map(override => ({
+      ...override,
+      files: forEachApp(override.files)
+    })),
+    settings: { ...preset.settings, ...appSettings(appRoots) }
   }
 }

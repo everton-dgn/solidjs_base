@@ -1,9 +1,16 @@
 import path from 'node:path'
 
+import * as v from 'valibot'
 import { defineRule } from 'vite-plus/lint/plugins'
 
+import { locateAppFile } from './lint/app-roots.ts'
+
+type Subjects = Record<string, readonly string[]>
+type RuleOptions = v.InferInput<typeof optionsSchema>
+type DeclaredQuery = { directory: string; subjects: Subjects }
+
 // Suites without a colocated module declare their own subjects explicitly.
-const subjects: Record<string, readonly string[]> = {
+const PRESET_SUBJECTS: Subjects = {
   'tooling/__tests__': [
     'lint',
     'patched-dependencies',
@@ -32,21 +39,33 @@ const subjects: Record<string, readonly string[]> = {
   'tooling/release/__tests__': ['automatic-release', 'versioning']
 }
 
+const namesSchema = v.array(v.string())
+const subjectsSchema = v.record(v.string(), namesSchema)
+const optionsSchema = v.object({ subjects: v.optional(subjectsSchema) })
+
 const DOTTED_SUBJECT = 'subject'
 
-type E2eFile = { directory: string; normalized: string }
+type E2eFile = DeclaredQuery & { normalized: string }
 
 type DottedSubjectOptions = {
-  expected: readonly string[] | undefined
+  expected: readonly string[]
   basename: string
 }
 
-function expectedSubjects(directory: string): readonly string[] | undefined {
-  const declared = subjects[directory]
-  if (declared || path.posix.basename(directory) !== '__tests__') {
-    return declared
-  }
-  return [path.posix.basename(path.posix.dirname(directory))]
+function declaredSubjects({ directory, subjects }: DeclaredQuery): string[] {
+  return [...(PRESET_SUBJECTS[directory] ?? []), ...(subjects[directory] ?? [])]
+}
+
+function expectedSubjects({ directory, subjects }: DeclaredQuery): string[] {
+  const isModuleFolder =
+    path.posix.basename(directory) === '__tests__' &&
+    PRESET_SUBJECTS[directory] === undefined
+  return [
+    ...(isModuleFolder
+      ? [path.posix.basename(path.posix.dirname(directory))]
+      : []),
+    ...declaredSubjects({ directory, subjects })
+  ]
 }
 
 // Route folders such as llms.txt have a dot in the name; the whole subject is
@@ -55,7 +74,7 @@ function dottedSubject({
   expected,
   basename
 }: DottedSubjectOptions): string | undefined {
-  return expected?.find(
+  return expected.find(
     name => name.includes('.') && basename.startsWith(`${name}.`)
   )
 }
@@ -73,17 +92,25 @@ function isTestSupportModule(file: string): boolean {
   )
 }
 
-function e2eError({ directory, normalized }: E2eFile): string | undefined {
+function e2eError({
+  directory,
+  normalized,
+  subjects
+}: E2eFile): string | undefined {
   if (normalized.endsWith('.tsx')) {
     return 'End an e2e test in .e2e.test.ts: Playwright does not collect a .tsx file.'
   }
-  if (!isPagesFolder(directory) || !subjects[directory]) {
-    return 'Place e2e tests in src/tests/pages/<Page>/. The accepted pages are listed in @evertondgn/solid-tooling; for another page, turn off project/test-filename for its folder in lint.overrides.'
+  const isDeclared = declaredSubjects({ directory, subjects }).length > 0
+  if (!isPagesFolder(directory) || !isDeclared) {
+    return 'Place e2e tests in src/tests/pages/<Page>/ and declare the page in the subjects option of project/test-filename, as in { subjects: { "src/tests/pages/Checkout": ["Checkout"] } }.'
   }
   return undefined
 }
 
-export function testFilenameError(file: string): string | undefined {
+export function testFilenameError(
+  file: string,
+  { subjects = {} }: RuleOptions = {}
+): string | undefined {
   const normalized = path.posix.normalize(file.replaceAll('\\', '/'))
   if (!/^(?:src|tooling)\//u.test(normalized)) return undefined
   const basename = path.posix.basename(normalized)
@@ -94,7 +121,7 @@ export function testFilenameError(file: string): string | undefined {
   if (!/\.(?:test|spec|test-d)\.[cm]?[jt]sx?$/u.test(basename) && !isInTests) {
     return undefined
   }
-  const expected = expectedSubjects(directory)
+  const expected = expectedSubjects({ directory, subjects })
   const dotted = dottedSubject({ expected, basename })
   const candidate = dotted
     ? `${DOTTED_SUBJECT}${basename.slice(dotted.length)}`
@@ -116,11 +143,11 @@ export function testFilenameError(file: string): string | undefined {
     return 'Page tests must use the e2e environment.'
   }
   if (environment === 'e2e') {
-    const error = e2eError({ directory, normalized })
+    const error = e2eError({ directory, normalized, subjects })
     if (error) return error
   }
-  if (!expected) {
-    return 'Place the test in a __tests__ folder inside the module folder, as in Button/__tests__/Button.dom.test.tsx. For a test folder without a module, turn off project/test-filename for its files in lint.overrides.'
+  if (expected.length === 0) {
+    return 'Place the test in a __tests__ folder inside the module folder, as in Button/__tests__/Button.dom.test.tsx. For a test folder without a module, declare its names in the subjects option of project/test-filename.'
   }
   if (!subject || !expected.includes(subject)) {
     return `Use the exact name of the subject under test: ${expected.join(', ')}. Qualifiers use a dot and camelCase.`
@@ -129,12 +156,27 @@ export function testFilenameError(file: string): string | undefined {
 }
 
 export const testFilename = defineRule({
-  meta: { type: 'problem', schema: [] },
+  meta: {
+    type: 'problem',
+    schema: [
+      {
+        type: 'object',
+        properties: {
+          subjects: {
+            type: 'object',
+            additionalProperties: { type: 'array', items: { type: 'string' } }
+          }
+        },
+        additionalProperties: false
+      }
+    ]
+  },
   create(context) {
+    const options = v.parse(optionsSchema, context.options[0] ?? {})
     return {
       Program(node): void {
-        const relative = path.relative(context.cwd, context.filename)
-        const message = testFilenameError(relative)
+        const { file } = locateAppFile(context)
+        const message = testFilenameError(file, options)
         if (message) context.report({ node, message })
       }
     }

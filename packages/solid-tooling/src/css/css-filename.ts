@@ -2,6 +2,7 @@ import path from 'node:path'
 
 import { defineRule, type ESTree } from 'vite-plus/lint/plugins'
 
+import { locateAppFile } from '../lint/app-roots.ts'
 import {
   readStaticSpecifier,
   resolveProjectPath
@@ -31,13 +32,15 @@ export function cssFilenameError(file: string): string | undefined {
 export const cssFilename = defineRule({
   meta: { type: 'problem', schema: [] },
   create(context) {
+    const { root } = locateAppFile(context)
+
     function check(node: CssImportNode): void {
       const specifier = readStaticSpecifier(node)
       if (specifier === undefined) return
       const relative = resolveProjectPath({
         specifier,
         filename: context.filename,
-        root: context.cwd
+        root
       })
       if (!relative.startsWith('src/') || !relative.endsWith('.css')) return
       const message = cssFilenameError(relative)

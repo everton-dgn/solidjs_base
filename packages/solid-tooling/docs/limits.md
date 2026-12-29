@@ -131,11 +131,9 @@ include `node_modules/@evertondgn/solid-tooling/node-env.d.ts`.
   excluded.
 - The package ships compiled JavaScript. Node refuses to run TypeScript from
   `node_modules`, and Vite+ loads `vite.config.ts` in Node.
-- `project/test-filename` has no options. Test folders without a module, such as
-  the page tests in `src/tests/pages/`, are listed inside the package with the
-  names used in boilerplate_solidjs. For any other folder of that kind, turn the
-  rule off in `lint.overrides`, as shown in
-  [Changing the preset](lint.md#changing-the-preset).
+- Lint from the root of a monorepo needs `defineLintConfig` with the list of the
+  applications. With `lint`, the rules that read a path report nothing there:
+  see [Applications of a monorepo](lint.md#applications-of-a-monorepo).
 - Some rule messages point to `docs/architecture.md` and `AGENTS.md`. Those
   files belong to the application created from boilerplate_solidjs.
 - The test presets expect the boilerplate layout: tests named by suffix

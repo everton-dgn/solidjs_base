@@ -144,8 +144,11 @@ covers client-only apps. A server that renders on each request gets only
 They need no folder layout, but a few rules follow the boilerplate's
 conventions, such as `project/test-filename`, which expects each test in
 `__tests__` next to its module. You can turn such a rule off in
-`lint.overrides`. The full `defineSolidApp` preset, the test presets, Knip and
-the CSS policy expect the boilerplate layout ([known limits](#known-limits)).
+`lint.overrides`. In a monorepo that lints from its root, `defineLintConfig`
+takes
+[the list of the applications](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/docs/lint.md#applications-of-a-monorepo).
+The full `defineSolidApp` preset, the test presets, Knip and the CSS policy
+expect the boilerplate layout ([known limits](#known-limits)).
 
 **What happens when a new Solid version ships?** The package pins the Solid,
 Nitro, router and icons plugins to versions tested together. Wait for a package
@@ -189,9 +192,9 @@ preset, as the fixture's
 [`tsconfig.json`](https://github.com/everton-dgn/solidjs_base/blob/main/fixtures/consumer/tsconfig.json)
 does. These presets need no folder layout, but a few rules follow the
 boilerplate's conventions: `project/test-filename` expects each test in
-`__tests__` next to its module, and you turn it off in `lint.overrides` for
-other test folders
-([known limits](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/docs/limits.md#known-limits)).
+`__tests__` next to its module, and you declare other test folders in its
+`subjects` option
+([rules of this package](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/docs/lint.md#rules-of-this-package)).
 See
 [TypeScript and formatting](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/docs/typescript-and-format.md).
 

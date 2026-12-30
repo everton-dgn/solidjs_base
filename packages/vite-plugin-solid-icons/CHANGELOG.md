@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/everton-dgn/solidjs_base/compare/vite-plugin-solid-icons@0.14.1...vite-plugin-solid-icons@0.15.0) (2026-12-30)
+
+
+### Miscellaneous Chores
+
+* **vite-plugin-solid-icons:** Synchronize solid packages versions
+
 ## [0.14.1](https://github.com/everton-dgn/solidjs_base/compare/vite-plugin-solid-icons@0.14.0...vite-plugin-solid-icons@0.14.1) (2026-12-29)
 
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.15.0](https://github.com/everton-dgn/solidjs_base/compare/solid-tooling@0.14.1...solid-tooling@0.15.0) (2026-12-30)
+
+
+### Features
+
+* **tooling:** lint every application from the root of a monorepo ([3f67516](https://github.com/everton-dgn/solidjs_base/commit/3f67516175e9a37aab979832300e6c3669960764))
+* **tooling:** take options of the Solid, routing and icons plugins ([18ca84a](https://github.com/everton-dgn/solidjs_base/commit/18ca84af76fab9feb7627f0a71ac391b3e8e0526))
+* **tooling:** take the CSS conventions of an application as options ([4e91757](https://github.com/everton-dgn/solidjs_base/commit/4e91757093d579eb3be3e0f5f565de40624d3c60))
+* **tooling:** take the extensions of the routes in the Knip config ([d9dd121](https://github.com/everton-dgn/solidjs_base/commit/d9dd1217e3c2064731a76f3b1ec1995077bb8643))
+
+
+### Bug Fixes
+
+* **tooling:** match the folders of each application in the monorepo lint ([bef2438](https://github.com/everton-dgn/solidjs_base/commit/bef24388b58bda291fb4d3ef55266049329e10b0))
+* **tooling:** prefer the longest declared subject of a test name ([c2fb447](https://github.com/everton-dgn/solidjs_base/commit/c2fb44755af76bcac261914a4762097d50ba93c7))
+
 ## [0.14.1](https://github.com/everton-dgn/solidjs_base/compare/solid-tooling@0.14.0...solid-tooling@0.14.1) (2026-12-29)
 
 

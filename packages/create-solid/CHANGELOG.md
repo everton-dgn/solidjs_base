@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/everton-dgn/solidjs_base/compare/create-solid@0.14.1...create-solid@0.15.0) (2026-12-30)
+
+
+### Miscellaneous Chores
+
+* **create-solid:** Synchronize solid packages versions
+
 ## [0.14.1](https://github.com/everton-dgn/solidjs_base/compare/create-solid@0.14.0...create-solid@0.14.1) (2026-12-29)
 
 

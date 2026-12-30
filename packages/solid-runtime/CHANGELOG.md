@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/everton-dgn/solidjs_base/compare/solid-runtime@0.14.1...solid-runtime@0.15.0) (2026-12-30)
+
+
+### Features
+
+* **runtime:** match the pages of llms.txt without the application router ([d6c72df](https://github.com/everton-dgn/solidjs_base/commit/d6c72df2585f813019db31df5b51a749cbd7fe4a))
+
 ## [0.14.1](https://github.com/everton-dgn/solidjs_base/compare/solid-runtime@0.14.0...solid-runtime@0.14.1) (2026-12-29)
 
 

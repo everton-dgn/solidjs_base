@@ -52,11 +52,16 @@ export function preparePublicationScenario(options: Preparation): void {
   const markdown = features.markdown ? { static: features.static } : false
   const budget = mutation === 'llms-budget' ? { maxBytes: 1 } : {}
   const llms = features.llms ? budget : false
+  // This profile loads every route file with the manifest.
+  const routes =
+    options.profile === 'isolated-llms-only'
+      ? 'routes: { codeSplitting: false }, '
+      : ''
   writeFileSync(
     config,
     source.replace(
       'seo: {',
-      `seo: { markdown: ${JSON.stringify(markdown)}, llms: ${JSON.stringify(llms)}, llmsFull: ${features.full ? '{}' : 'false'},`
+      `${routes}seo: { markdown: ${JSON.stringify(markdown)}, llms: ${JSON.stringify(llms)}, llmsFull: ${features.full ? '{}' : 'false'},`
     )
   )
   if (!existsSync(path.join(app, 'src/seo-site.ts'))) {
@@ -152,10 +157,9 @@ import { site } from './seo-site.ts'
       app,
       file: 'src/routes/llms.txt/index.ts',
       source: `import { createLlms } from '@evertondgn/solid-runtime/seo/llms'
-import { publicationRouter } from '../../publication-router.ts'
 import { site } from '../../seo-site.ts'
 
-export const GET = createLlms({site, router: publicationRouter, notes: ['Independent editorial selection'], fullPage: {path: '/llms-full.txt', title: 'Full pages', description: 'Static documents', section: 'Optional', isOptional: true}})
+export const GET = createLlms({site, notes: ['Independent editorial selection'], fullPage: {path: '/llms-full.txt', title: 'Full pages', description: 'Static documents', section: 'Optional', isOptional: true}})
 `
     })
   }

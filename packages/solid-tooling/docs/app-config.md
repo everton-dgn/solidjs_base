@@ -159,17 +159,10 @@ export default defineSolidApp({
   of the plugin.
 - `codeSplitting`: `false` puts every page in the initial bundle.
 
-With `codeSplitting: false`, the module of the router imports every route file.
-A route that reads the router while its module loads closes an import cycle and
-finds it undefined, and the build stops at `/llms.txt` with a 500. Give
-`createLlms` an object that reads the router on each request:
-
-```ts
-export const GET = createLlms({
-  site: SITE,
-  router: { match: path => Router.match(path) }
-})
-```
+With `codeSplitting: false`, every route file loads with the module of the
+router. A route file that imports the router closes an import cycle, so use the
+router only inside a component or a handler, never while the module loads. The
+`llms.txt` route needs no router: leave the `router` option out of `createLlms`.
 
 ### Icons
 

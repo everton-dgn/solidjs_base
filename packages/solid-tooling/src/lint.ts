@@ -8,7 +8,7 @@ import type { UserConfig } from 'vite-plus'
 import backendPolicy from './backendPolicy/index.ts'
 import { escapeGlob } from './escape-glob.ts'
 import { ICON_TYPES_FILE } from './icons/constants.ts'
-import { appSettings } from './lint/app-roots.ts'
+import { appSettings, isInsideRoot } from './lint/app-roots.ts'
 import { environmentRules } from './lint/rules/environment.ts'
 import { importRules } from './lint/rules/imports.ts'
 import { javascriptRules } from './lint/rules/javascript.ts'
@@ -40,8 +40,9 @@ const PARAGLIDE_RULES: LintRules = {
     }
   ]
 }
-// Oxlint anchors a pattern with a slash to the folder of the config.
-const APP_PATTERN = /^(?:public|src|tooling)\//u
+// Oxlint anchors a pattern with a slash to the folder of the config. One without
+// a slash, such as vite.config.ts, already matches in every application.
+const APP_PATTERN = /^(?:\.agents|\.claude|public|src|tooling)\//u
 
 const PRESET: LintConfig = {
   ignorePatterns: [
@@ -254,14 +255,19 @@ function appFolder({ root, app }: AppFolder): string {
     .split(path.sep)
     .join('/')
   if (folder === '') return folder
-  const isInside = !/^\.\.(?:\/|$)/u.test(folder) && !path.isAbsolute(folder)
   // oxlint-disable-next-line node/no-sync -- Vite+ reads the lint config synchronously.
-  if (!isInside || !existsSync(path.join(root, folder, 'src'))) {
+  if (!isInsideRoot(folder) || !existsSync(path.join(root, folder, 'src'))) {
     throw new Error(
       `defineLintConfig: ${app} must be a folder inside root with a src/ folder.`
     )
   }
   return folder
+}
+
+// WHY: Oxlint reads a leading ! as a negation, and the pattern of one folder
+// would then match the files of all the others.
+function folderPattern(folder: string): string {
+  return escapeGlob(folder).replace(/^!/u, String.raw`\!`)
 }
 
 export const lint: LintConfig = withParaglide(
@@ -292,7 +298,7 @@ export function defineLintConfig(options: LintOptions): LintConfig {
       APP_PATTERN.test(pattern)
         ? [
             pattern,
-            ...folders.map(folder => `${escapeGlob(folder)}/${pattern}`)
+            ...folders.map(folder => `${folderPattern(folder)}/${pattern}`)
           ]
         : [pattern]
     )

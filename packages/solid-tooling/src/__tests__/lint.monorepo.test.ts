@@ -85,6 +85,51 @@ it('gives the same reports from the folder of the application', context => {
   assert.deepEqual(pathReports(stdout), EXPECTED)
 })
 
+it('reads the name of an application that starts with ! as a folder', context => {
+  const report = 'src/helpers/report/index.ts'
+  const { stdout } = lintFixture({
+    context,
+    config: CONFIG.replace("'packages/app', 'packages/site'", "'web', '!web'"),
+    sources: {
+      ...inFolder('web'),
+      ...inFolder('!web'),
+      'web/src/assets/icon.ts': BROKEN_APP[report],
+      '!web/src/assets/icon.ts': BROKEN_APP[report]
+    }
+  })
+  assert.deepEqual(
+    pathReports(stdout),
+    ['web', '!web']
+      .flatMap(folder =>
+        EXPECTED.map(line => line.replace(' src/', ` ${folder}/src/`))
+      )
+      .toSorted((a, b) => a.localeCompare(b))
+  )
+})
+
+it('leaves the config file and the agent folders of each application out, as in its own folder', context => {
+  const script =
+    "import path from 'node:path'\n\nconsole.log(path.join('a', 'b'))\n"
+  const { stdout } = lintFixture({
+    context,
+    config: CONFIG,
+    sources: {
+      'packages/app/src/App.tsx': 'export const APP = 1\n',
+      'packages/site/src/App.tsx': 'export const APP = 1\n',
+      'packages/app/src/helpers/report/index.ts': script,
+      'packages/app/vite.config.ts':
+        "import path from 'node:path'\n\nexport const root = path.join('a', 'b')\n",
+      'packages/app/.agents/run.ts': script,
+      'packages/app/.claude/run.ts': script
+    }
+  })
+  const { diagnostics } = v.parse(reportSchema, JSON.parse(stdout))
+  assert.deepEqual(
+    [...new Set(diagnostics.map(({ filename }) => filename))],
+    ['packages/app/src/helpers/report/index.ts']
+  )
+})
+
 it('keeps the patterns of the root and repeats them for each application', async context => {
   const root = await createAppFixture({
     context,
@@ -101,7 +146,9 @@ it('keeps the patterns of the root and repeats them for each application', async
     'src/icon-collections.d.ts',
     'apps/[[]web[]]/src/icon-collections.d.ts',
     '.agents/**',
-    '.claude/**'
+    'apps/[[]web[]]/.agents/**',
+    '.claude/**',
+    'apps/[[]web[]]/.claude/**'
   ])
   const files = config.overrides?.flatMap(override => override.files) ?? []
   const presetFiles = lint.overrides?.flatMap(override => override.files) ?? []

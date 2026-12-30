@@ -241,8 +241,8 @@ export default defineConfig({
   application.
 - The rules do not judge an import from one application to another.
 
-`fmt` has the same patterns, relative to the root. Add the generated files of
-each application to its `ignorePatterns`:
+`fmt` has the same patterns, relative to the root. Add the generated files and
+the agent folders of each application to its `ignorePatterns`:
 
 ```ts
 fmt: {
@@ -252,7 +252,9 @@ fmt: {
     'packages/*/public/**',
     'packages/*/src/assets/**',
     'packages/*/src/@types/routes.d.ts',
-    'packages/*/src/icon-collections.d.ts'
+    'packages/*/src/icon-collections.d.ts',
+    'packages/*/.agents/**',
+    'packages/*/.claude/**'
   ]
 }
 ```

@@ -17,6 +17,12 @@ function readAppRoots(settings: Settings): string[] {
     : []
 }
 
+// A relative path is absolute on Windows when the two folders are on different
+// drives.
+export function isInsideRoot(relative: string): boolean {
+  return !/^\.\.(?:\/|$)/u.test(relative) && !path.isAbsolute(relative)
+}
+
 export function appSettings(appRoots: string[]): AppSettings {
   return { 'solid-tooling': { appRoots } }
 }
@@ -30,9 +36,8 @@ export function locateAppFile({
 }: LintedFile): AppFile {
   const root =
     readAppRoots(settings)
-      .filter(
-        candidate =>
-          !relativePath({ root: candidate, file: filename }).startsWith('../')
+      .filter(candidate =>
+        isInsideRoot(relativePath({ root: candidate, file: filename }))
       )
       .toSorted((a, b) => b.length - a.length)
       .at(0) ?? cwd

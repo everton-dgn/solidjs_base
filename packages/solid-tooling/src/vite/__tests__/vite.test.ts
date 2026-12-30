@@ -1,67 +1,31 @@
 import assert from 'node:assert/strict'
-import { execFile } from 'node:child_process'
-import {
-  access,
-  mkdir,
-  mkdtemp,
-  realpath,
-  rm,
-  writeFile
-} from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { access, mkdir, realpath, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { env, execPath } from 'node:process'
-import { it, type TestContext } from 'node:test'
+import { it } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { promisify } from 'node:util'
 
 import * as v from 'valibot'
 
 import {
   ALL_PUBLICATION_SEO,
   HEADERS,
-  LOCALES,
   SOURCE_PACKAGE,
   TASKS,
   WORKSPACE
 } from './constants.ts'
-import { childScript, type Scenario } from './fixtures.ts'
+import {
+  createRoot,
+  hasKey,
+  optionsOf,
+  readSummary,
+  splitSolidCalls,
+  type Summary
+} from './fixtures.ts'
 
-type Summary = v.InferOutput<typeof summarySchema>
-type CallQuery = { summary: Summary; name: string }
-type KeyQuery = { value: unknown; key: string }
 type WorkspaceGlob = { pattern: string; base: string }
-type RootOptions = { hasI18n?: boolean }
 
 const I18N_COMMAND = `bun '${fileURLToPath(new URL('../../../dist/i18n-generate.mjs', import.meta.url))}'`
-const exec = promisify(execFile)
 const namesSchema = v.array(v.string())
-const callSchema = v.tuple([v.string(), v.unknown()])
-const extendCallSchema = v.object({ target: v.string(), mode: v.string() })
-const pluginsSchema = v.object({
-  app: namesSchema,
-  dom: namesSchema,
-  browser: namesSchema
-})
-const nullableTextSchema = v.nullable(v.string())
-const testSchema = v.object({
-  domUrl: v.string(),
-  locale: v.string(),
-  source: nullableTextSchema
-})
-const summarySchema = v.object({
-  error: nullableTextSchema,
-  calls: v.array(callSchema),
-  extendCalls: v.array(extendCallSchema),
-  plugins: pluginsSchema,
-  tasks: v.record(v.string(), v.unknown()),
-  build: v.unknown(),
-  server: v.unknown(),
-  preview: v.unknown(),
-  setupFiles: namesSchema,
-  testEnv: nullableTextSchema,
-  test: v.nullable(testSchema)
-})
 const commandSchema = v.object({ command: v.string() })
 const nitroSchema = v.object({
   routeRules: v.record(v.string(), v.unknown())
@@ -76,25 +40,6 @@ const nitroModulesSchema = v.object({
   modules: v.array(v.string()),
   publicAssets: v.array(v.unknown())
 })
-
-async function createRoot(
-  context: TestContext,
-  { hasI18n = true }: RootOptions = {}
-): Promise<string> {
-  const root = await mkdtemp(path.join(tmpdir(), 'solid-app-root-'))
-  // Sandbox created by this test: removing it directly is the right cleanup.
-  context.after(() => rm(root, { recursive: true, force: true }))
-  if (hasI18n) {
-    await mkdir(path.join(root, 'project.inlang'))
-    await writeFile(
-      path.join(root, 'project.inlang/settings.json'),
-      JSON.stringify({ baseLocale: 'en', locales: LOCALES })
-    )
-  }
-  await writeFile(path.join(root, '.env'), 'HOST=127.0.0.1\nPORT=4999\n')
-  await writeFile(path.join(root, '.env.test'), 'SOLID_APP_TEST_PROBE=loaded\n')
-  return root
-}
 
 // A package that ships TypeScript source under the solid condition. Returns
 // the real path of its source file.
@@ -112,46 +57,8 @@ async function installSourcePackage(root: string): Promise<string> {
   return realpath(path.join(folder, 'src/headers.ts'))
 }
 
-async function readSummary(scenario: Scenario): Promise<Summary> {
-  // loadEnv gives the process variables priority over .env.
-  const {
-    CI: _ci,
-    HOST: _host,
-    PORT: _port,
-    SOLID_APP_TEST_PROBE: _probe,
-    VP_RESOLVING_CONFIG_METADATA: _metadata,
-    ...inherited
-  } = env
-  const { stdout } = await exec(
-    execPath,
-    ['--input-type=module', '--eval', childScript(scenario)],
-    { env: { ...inherited, ...scenario.variables } }
-  )
-  return v.parse(summarySchema, JSON.parse(stdout))
-}
-
-function optionsOf({ summary, name }: CallQuery): unknown[] {
-  return summary.calls
-    .filter(([callName]) => callName === name)
-    .map(([, options]) => options)
-}
-
 function importsOf(summary: Summary): unknown[] {
   return optionsOf({ summary, name: 'import' })
-}
-
-function hasKey({ value, key }: KeyQuery): boolean {
-  return value !== null && typeof value === 'object' && key in value
-}
-
-// The test projects may finish before the application, so the Solid call of the
-// application is the one that turns on SSR.
-function splitSolidCalls(summary: Summary): [unknown, unknown[]] {
-  const calls = optionsOf({ summary, name: 'solid' })
-  return [
-    calls.find(value => hasKey({ value, key: 'ssr' })),
-    calls.filter(value => !hasKey({ value, key: 'ssr' }))
-  ]
 }
 
 function fromWorkspace(pattern: string): WorkspaceGlob {

@@ -84,6 +84,17 @@ it('lists the convention entries, the routes and the fixture routes', async cont
   assert.ok(config.project.includes('tooling/**/*.ts'))
 })
 
+it('lists only the routes with the extensions of the routing plugin', async context => {
+  const root = await createApp(context)
+  const { entry } = await readConfig({
+    root,
+    options: { routeExtensions: ['tsx'] }
+  })
+  assert.ok(entry.includes('src/routes/index.tsx!'))
+  assert.ok(entry.includes('src/tests/fixtures/e2e/routes/probe.tsx'))
+  assert.ok(!entry.includes('src/routes/health.ts!'))
+})
+
 it('gives the folder of a dynamic route to Knip as a literal path', async context => {
   const root = await createAppFixture({
     context,

@@ -41,6 +41,25 @@ it('publishes the root catch-all response at /404.html', async t => {
   assert.equal(route.fileName, '/404.html')
 })
 
+it('publishes the pages with the extensions of the routing plugin', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'static-extensions-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  for (const file of ['about/index.tsx', 'legacy/index.jsx']) {
+    const target = path.join(root, 'src/routes', file)
+    await mkdir(path.dirname(target), { recursive: true })
+    await writeFile(target, 'export default () => null')
+  }
+  const readRoutes = async (extensions?: string[]) => {
+    const { prerender } = await staticOutput({
+      options: { root, output: 'static', routes: { extensions } },
+      locales: []
+    })
+    return prerender?.routes.toSorted()
+  }
+  assert.deepEqual(await readRoutes(), ['/', '/about', '/legacy'])
+  assert.deepEqual(await readRoutes(['tsx']), ['/', '/about'])
+})
+
 it('fails when Nitro omits an expected page', async t => {
   const config = await fixture({ t })
   assert.throws(

@@ -15,6 +15,8 @@ type LintFixture = {
   context: TestContext
   sources: Record<string, string>
   config?: string
+  // Runs the lint of the whole folder, instead of the listed files.
+  folder?: string
 }
 
 const ROOT = path.resolve(import.meta.dirname, '../../..')
@@ -32,7 +34,8 @@ const PROJECT_LINT_CONFIG =
 export function lintFixture({
   context,
   sources,
-  config
+  config,
+  folder
 }: LintFixture): SpawnSyncReturns<string> {
   const directory = mkdtempSync(path.join(tmpdir(), 'solid-lint-fixture-'))
   // Sandbox created by this test: removing it directly is the right cleanup.
@@ -65,7 +68,11 @@ export function lintFixture({
   }
   return spawnSync(
     path.join(WORKSPACE_ROOT, 'node_modules/.bin/vp'),
-    ['lint', ...Object.keys(sources), '--format', 'json'],
-    { cwd: directory, encoding: 'utf8', timeout: 30_000 }
+    ['lint', ...(folder ? [] : Object.keys(sources)), '--format', 'json'],
+    {
+      cwd: path.join(directory, folder ?? ''),
+      encoding: 'utf8',
+      timeout: 30_000
+    }
   )
 }

@@ -56,13 +56,19 @@ export const markdownContent = createMarkdownContent({
 // src/routes/(seo)/llms.txt/index.ts
 export const GET = createLlms({
   site: SITE,
-  router: Router,
   notes: LLMS_NOTES,
   pages: LLMS_USE_CASES,
   cacheControl: SITE_CACHE_CONTROL,
   fullPage: LLMS_FULL_PAGE
 })
 ```
+
+`createLlms` matches its pages against the route files. Pass `router` only when
+the router of the application has routes that are not files, a `base` or a
+`transformUrl` other than `delocalizePathname`. Importing that router from a
+route file closes an import cycle, which an application with
+[`codeSplitting: false`](https://github.com/everton-dgn/solidjs_base/blob/main/packages/solid-tooling/docs/app-config.md#options-of-the-plugins)
+cannot load.
 
 `publication` is the controller shared with sitemaps. The
 [complete module](https://github.com/everton-dgn/solidjs_base/blob/main/apps/boilerplate/src/middleware/markdownContent/index.ts)

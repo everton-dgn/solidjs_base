@@ -43,7 +43,7 @@ async function readStaticRoutes({ options, directory }: StaticOutputInput) {
   const { DEFAULT_EXTENSIONS } = await import('filesystem-routing/vite')
   const router = new PageFileSystemRouter({
     dir: path.resolve(options.root, directory ?? 'src/routes'),
-    extensions: [...DEFAULT_EXTENSIONS],
+    extensions: [...(options.routes?.extensions ?? DEFAULT_EXTENSIONS)],
     httpMethods: true,
     serverComponents: true
   })

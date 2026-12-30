@@ -1,44 +1,12 @@
-import { createRouter, type RouteDefinition } from '@solidjs/router'
-
-import { delocalizePathname } from '#solid-runtime/i18n/urls/index.ts'
+import { createPageMatcher } from '#solid-runtime/routing/createPageMatcher/index.ts'
 import type { StaticRoute } from '#solid-runtime/routing/walkStaticRoutes/types.ts'
-
-type ConvertOptions = {
-  route: StaticRoute
-  parent: string
-  identities: WeakMap<object, string>
-}
-
-function toDefinition({
-  route,
-  parent,
-  identities
-}: ConvertOptions): RouteDefinition {
-  const path =
-    `${parent}/${route.path}`.replaceAll(/\/+/gu, '/').replace(/\/$/u, '') ||
-    '/'
-  const definition = route.$$route?.require().route
-  const info = { ...definition?.info }
-  identities.set(info, path)
-  return {
-    path: route.path,
-    matchFilters: definition?.matchFilters,
-    info,
-    children: route.children?.map(child =>
-      toDefinition({ route: child, parent: path, identities })
-    )
-  }
-}
 
 export function matchSitemapRoute(
   routes: readonly StaticRoute[]
 ): (path: string) => string | undefined {
-  const identities = new WeakMap<object, string>()
-  const router = createRouter({
-    routes: routes.map(route => toDefinition({ route, parent: '', identities }))
-  })
+  const { match, identify } = createPageMatcher(routes)
   return path => {
-    const match = router.match(delocalizePathname(path)).at(-1)
-    return match?.info ? identities.get(match.info) : undefined
+    const info = match(path).at(-1)?.info
+    return info ? identify(info) : undefined
   }
 }

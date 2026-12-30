@@ -1,7 +1,6 @@
-import path from 'node:path'
-
 import { definePlugin, defineRule, type ESTree } from 'vite-plus/lint/plugins'
 
+import { locateAppFile } from '../lint/app-roots.ts'
 import {
   readStaticSpecifier,
   resolveProjectPath
@@ -86,10 +85,7 @@ const layerImports = defineRule({
     }
   },
   create(context) {
-    const importer = path
-      .relative(context.cwd, context.filename)
-      .split(path.sep)
-      .join('/')
+    const { root, file: importer } = locateAppFile(context)
     const from = layer(importer)
     if (!from || from === 'test' || from === 'tooling') return {}
     const forbidden = FORBIDDEN[from] ?? []
@@ -100,7 +96,7 @@ const layerImports = defineRule({
       const target = resolveProjectPath({
         specifier,
         filename: context.filename,
-        root: context.cwd
+        root
       })
       const to = layer(target)
       if (to && (to === 'test' || to === 'tooling' || forbidden.includes(to))) {

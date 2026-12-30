@@ -1,7 +1,6 @@
-import path from 'node:path'
-
 import { defineRule, type ESTree } from 'vite-plus/lint/plugins'
 
+import { locateAppFile } from '../lint/app-roots.ts'
 import {
   readStaticSpecifier,
   resolveProjectPath
@@ -49,11 +48,8 @@ export const seoModule = defineRule({
     }
   },
   create(context) {
-    const relative = path
-      .relative(context.cwd, context.filename)
-      .split(path.sep)
-      .join('/')
-    if (!SEO_MODULE.test(relative)) return {}
+    const { root, file } = locateAppFile(context)
+    if (!SEO_MODULE.test(file)) return {}
 
     // An alias into the routes tree pulls in the page module just like a
     // relative path does.
@@ -66,7 +62,7 @@ export const seoModule = defineRule({
       const target = resolveProjectPath({
         specifier,
         filename: context.filename,
-        root: context.cwd
+        root
       })
       if (LOCAL_SPECIFIER.test(specifier) || target.startsWith(ROUTES_DIR)) {
         context.report({ node, messageId: 'localImport' })

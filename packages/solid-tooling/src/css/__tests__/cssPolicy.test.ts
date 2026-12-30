@@ -26,6 +26,27 @@ describe('css filenames', () => {
     }
   })
 
+  it('follows the theme folder and the file names of the application', () => {
+    const options = {
+      themeFolder: 'src/styles',
+      themeFileCase: 'kebab-case'
+    } as const
+    for (const file of [
+      'src/styles/tokens/z-index.css',
+      'src/routes/styles.module.css'
+    ]) {
+      assert.equal(cssFilenameError(file, options), undefined)
+    }
+    assert.equal(
+      cssFilenameError('src/styles/zIndex.css', options),
+      'Use kebab-case-name.css inside src/styles/.'
+    )
+    assert.equal(
+      cssFilenameError('src/theme/colors.css', options),
+      'Use styles.module.css outside src/styles/, including in routes.'
+    )
+  })
+
   it('checks imports, reexports and dynamic imports through the Oxlint rule', () => {
     const rule = plugin.rules['css-filename']
     assert.ok(rule)
@@ -58,6 +79,22 @@ describe('css filenames', () => {
         ]
       }))
     })
+  })
+})
+
+it('takes the theme folder from the options of the Oxlint rule', () => {
+  const rule = plugin.rules['css-filename']
+  assert.ok(rule)
+  const code = 'import "./styles/tokens/z-index.css"'
+  new RuleTester({ cwd: ROOT }).run('css-filename', rule, {
+    valid: [
+      {
+        filename: 'src/App.tsx',
+        code,
+        options: [{ themeFolder: 'src/styles', themeFileCase: 'kebab-case' }]
+      }
+    ],
+    invalid: [{ filename: 'src/App.tsx', code, errors: 1 }]
   })
 })
 

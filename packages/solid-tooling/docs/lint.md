@@ -5,7 +5,9 @@
 ## Project layout the preset expects
 
 The rules match file paths relative to the folder where lint runs, so run it
-from the application root. They know these locations:
+from the application root. In a monorepo that lints from its root, list the
+applications: see [Applications of a monorepo](#applications-of-a-monorepo). The
+rules know these locations:
 
 | Path                                          | Meaning                                                  |
 | --------------------------------------------- | -------------------------------------------------------- |
@@ -29,7 +31,8 @@ override the rules that do not fit. See
   `unicorn` and `vitest`.
 - JavaScript plugins: `solid`, `vite-plus` and the three plugins of this package
   (`project`, `backend`, `architecture`), plus `paraglide` when
-  `@inlang/paraglide-js` resolves from the folder where lint runs.
+  `@inlang/paraglide-js` resolves from the folder where lint runs, or from one
+  of the applications of `defineLintConfig`.
 - Type-aware rules and type checking (`typeAware`, `typeCheck`).
 - Warnings fail the run (`denyWarnings`), and an unused disable directive is an
   error.
@@ -54,6 +57,10 @@ These rules read import specifiers as text. They resolve relative paths and the
 `@/`, `@paraglide/` and `/src/` prefixes. An `import()` with a computed path and
 any other alias are not checked, except in `seo.ts`, where a computed `import()`
 is an error.
+
+`project/css-filename` takes the folder and the file names of another theme in
+its `themeFolder` and `themeFileCase` options, described in
+[CSS options](knip-and-css.md#css-options).
 
 `architecture/layer-imports` checks these directions:
 
@@ -80,6 +87,33 @@ and `middleware`, at the root of `src/`.
 `Name` is the folder that holds `__tests__`. A qualifier may follow it:
 `Button.focus.dom.test.tsx`. End-to-end tests are the exception: they live in
 `src/tests/pages/<Page>/` and are named after the page.
+
+The package knows the pages and the suites without a module of
+boilerplate_solidjs. Declare yours in the `subjects` option, which maps a folder
+of the application to the names its tests may use. The names add to the ones the
+rule already accepts there:
+
+```ts
+{
+  files: ['src/**'],
+  rules: {
+    'project/test-filename': [
+      'error',
+      {
+        subjects: {
+          'src/tests/pages/Checkout': ['Checkout'],
+          'src/__tests__': ['entry-server']
+        }
+      }
+    ]
+  }
+}
+```
+
+It is an entry of `lint.overrides`, as in
+[Changing the preset](#changing-the-preset). An option of an entry replaces the
+one of the previous entries for the same file, so keep the folders of an
+application in one entry.
 
 ### Backend restrictions
 
@@ -162,8 +196,65 @@ keep the existing ones:
 overrides: [
   ...(lint.overrides ?? []),
   {
-    files: ['src/tests/pages/Checkout/**'],
+    files: ['src/legacy/**'],
     rules: { 'project/test-filename': 'off' }
   }
 ]
+```
+
+With `defineSolidApp`, merge the entry into its result, as in
+[Changing the result](app-config.md#changing-the-result):
+`mergeConfig(app(env), { lint: { overrides: [...] } })`.
+
+## Applications of a monorepo
+
+In a monorepo, `vp check` uses the `lint` block of the root. The paths of the
+preset, such as `src/routes/`, then match nothing inside `packages/app/`, and
+the layer, test name, CSS name, SEO and backend rules stop reporting without a
+warning. `defineLintConfig` returns the preset for the applications you list:
+
+```ts
+// vite.config.ts at the root of the monorepo
+import { defineLintConfig } from '@evertondgn/solid-tooling/lint'
+import { defineConfig } from 'vite-plus'
+
+export default defineConfig({
+  lint: defineLintConfig({
+    root: import.meta.dirname,
+    apps: ['packages/app', 'packages/website']
+  })
+})
+```
+
+- Each folder of `apps` is relative to `root` and needs a `src/` folder. Another
+  path throws, because its files would go unchecked.
+- `src/`, `tooling/`, `public/` and the `@/`, `@paraglide/` and `/src/` prefixes
+  of an import mean the ones of the application that holds the file. The rules
+  give the same reports from the root and from the folder of an application.
+- The root keeps the patterns of the preset, so its own `tooling/` stays
+  covered. A package that is not in `apps` gets only the rules without a path.
+- The result is a plain object, changed like `lint`. In an override, write the
+  path from the root: `packages/app/src/**`. The folders of the `subjects`
+  option stay relative to the application.
+- `@evertondgn/solid-tooling` has to resolve from the root, where Oxlint looks
+  for its plugins. `@inlang/paraglide-js` may be installed only in an
+  application.
+- The rules do not judge an import from one application to another.
+
+`fmt` has the same patterns, relative to the root. Add the generated files and
+the agent folders of each application to its `ignorePatterns`:
+
+```ts
+fmt: {
+  ...fmt,
+  ignorePatterns: [
+    ...(fmt.ignorePatterns ?? []),
+    'packages/*/public/**',
+    'packages/*/src/assets/**',
+    'packages/*/src/@types/routes.d.ts',
+    'packages/*/src/icon-collections.d.ts',
+    'packages/*/.agents/**',
+    'packages/*/.claude/**'
+  ]
+}
 ```

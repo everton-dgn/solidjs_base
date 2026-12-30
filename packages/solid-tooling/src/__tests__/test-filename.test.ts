@@ -99,6 +99,32 @@ describe('test filename policy', () => {
     })
   }
 
+  it('accepts the subjects that the application declares', () => {
+    const subjects = {
+      'src/tests/pages/Checkout': ['Checkout'],
+      'src/__tests__': ['entry-server'],
+      'src/helpers/isTheme/__tests__': ['themeNames']
+    }
+    for (const file of [
+      'src/tests/pages/Checkout/Checkout.payment.e2e.test.ts',
+      'src/tests/pages/Home/Home.e2e.test.ts',
+      'src/__tests__/entry-server.node.test.ts',
+      'src/__tests__/App.dom.test.tsx',
+      'src/helpers/isTheme/__tests__/themeNames.node.test.ts',
+      'src/helpers/isTheme/__tests__/isTheme.node.test.ts'
+    ]) {
+      assert.equal(testFilenameError(file, { subjects }), undefined, file)
+    }
+    for (const file of [
+      'src/tests/pages/Checkout/Checkout.dom.test.tsx',
+      'src/tests/pages/Checkout/Cart.e2e.test.ts',
+      'src/tests/pages/Cart/Cart.e2e.test.ts',
+      'src/__tests__/entry-client.node.test.ts'
+    ]) {
+      assert.equal(typeof testFilenameError(file, { subjects }), 'string', file)
+    }
+  })
+
   // WHY: lint runs from the workspace root, where the rule only sees src/ and
   // tooling/. The workspace treats package sources as the application's
   // tooling/, so the package tests are checked here with the same function.
@@ -131,6 +157,18 @@ describe('test filename policy', () => {
           {
             filename: 'src/components/Button/__tests__/Button.dom.test.tsx',
             code: ''
+          },
+          {
+            filename: 'src/tests/pages/Checkout/Checkout.e2e.test.ts',
+            code: '',
+            options: [
+              { subjects: { 'src/tests/pages/Checkout': ['Checkout'] } }
+            ]
+          },
+          {
+            filename: 'src/__tests__/api.v1.1.node.test.ts',
+            code: '',
+            options: [{ subjects: { 'src/__tests__': ['api.v1', 'api.v1.1'] } }]
           }
         ],
         invalid: [

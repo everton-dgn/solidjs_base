@@ -131,11 +131,9 @@ include `node_modules/@evertondgn/solid-tooling/node-env.d.ts`.
   excluded.
 - The package ships compiled JavaScript. Node refuses to run TypeScript from
   `node_modules`, and Vite+ loads `vite.config.ts` in Node.
-- `project/test-filename` has no options. Test folders without a module, such as
-  the page tests in `src/tests/pages/`, are listed inside the package with the
-  names used in boilerplate_solidjs. For any other folder of that kind, turn the
-  rule off in `lint.overrides`, as shown in
-  [Changing the preset](lint.md#changing-the-preset).
+- Lint from the root of a monorepo needs `defineLintConfig` with the list of the
+  applications. With `lint`, the rules that read a path report nothing there:
+  see [Applications of a monorepo](lint.md#applications-of-a-monorepo).
 - Some rule messages point to `docs/architecture.md` and `AGENTS.md`. Those
   files belong to the application created from boilerplate_solidjs.
 - The test presets expect the boilerplate layout: tests named by suffix
@@ -143,8 +141,10 @@ include `node_modules/@evertondgn/solid-tooling/node-env.d.ts`.
   `src/tests/pages/`, Paraglide output in `paraglide/` and `.env.test` at the
   root. With Paraglide, the `dom` project starts at `/<baseLocale>`, which fits
   `urlPatterns` that prefix every locale; `domUrl` sets another URL.
-- The Knip and CSS configs expect the same layout: pages in `src/routes/`,
-  fixture routes in `src/tests/fixtures/` and the theme in `src/theme/`.
+- The Knip config expects the same layout: pages in `src/routes/` and fixture
+  routes in `src/tests/fixtures/`. The CSS config expects the theme in
+  `src/theme/` unless [`themeFolder`](knip-and-css.md#css-options) names another
+  folder.
 - The Knip config ignores every unlisted dependency in its own file, not only
   this package.
 - With packaged test tools, Knip ignores `happy-dom`, `@vitest/coverage-v8` and

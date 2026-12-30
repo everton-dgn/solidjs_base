@@ -7,14 +7,16 @@ import { withLocaleContext } from '#solid-runtime/i18n/localeContext/index.ts'
 import { localizeHref } from '#solid-runtime/i18n/urls/index.ts'
 import { logServerFailure } from '#solid-runtime/infra/server/logServerFailure/index.ts'
 import { readPublicationPhase } from '#solid-runtime/infra/server/readPublicationPhase/index.ts'
+import { createPageMatcher } from '#solid-runtime/routing/createPageMatcher/index.ts'
 
 import { isMarkdownRoute, markdownPath } from '../markdownRoute/index.ts'
 import { siteCacheControl } from '../siteCacheControl/index.ts'
 import { buildLlmsText } from './helpers/buildLlmsText/index.ts'
 import { collectLlmsPages } from './helpers/collectLlmsPages/index.ts'
 import { memoizeOnce } from './helpers/memoizeOnce/index.ts'
-import type { LlmsPage, LlmsOptions } from './types.ts'
+import type { LlmsPage, LlmsOptions, LlmsRouter } from './types.ts'
 
+type LocalizeOptions = { page: LlmsPage; router: LlmsRouter }
 type LocalizedPage = { page: LlmsPage; hasStaticMarkdown: boolean }
 
 const ROUTE_PARAMETER = /[:*]/u
@@ -30,9 +32,26 @@ function missingArtifact(): Response {
   })
 }
 
+// Only parameter-free markdown: true routes become build artifacts.
+// Dynamic opt-ins and parameters keep request-time conversion.
+function localizePage({ page, router }: LocalizeOptions): LocalizedPage {
+  const path = localizeHref({ href: page.path, locale: baseLocale })
+  const matches = router.match(path)
+  const info = matches.map(match => match.info)
+  if (!llms.hasMarkdown || !isMarkdownRoute(info)) {
+    return { page: { ...page, path }, hasStaticMarkdown: false }
+  }
+  return {
+    page: { ...page, path: markdownPath(path) },
+    hasStaticMarkdown:
+      info.at(-1)?.markdown === true &&
+      !ROUTE_PARAMETER.test(matches.at(-1)?.pattern ?? '')
+  }
+}
+
 export function createLlms({
   site: SITE,
-  router: Router,
+  router: applicationRouter,
   notes: LLMS_NOTES = [],
   pages: LLMS_USE_CASES = [],
   fullPage: LLMS_FULL_PAGE,
@@ -42,29 +61,14 @@ export function createLlms({
   if (llms.hasLlmsFull && !LLMS_FULL_PAGE) {
     throw new Error('llmsFull requires an editorial fullPage')
   }
-  // Only parameter-free markdown: true routes become build artifacts.
-  // Dynamic opt-ins and parameters keep request-time conversion.
-  function localizePage(page: LlmsPage): LocalizedPage {
-    const path = localizeHref({ href: page.path, locale: baseLocale })
-    const matches = Router.match(path)
-    const info = matches.map(match => match.info)
-    if (!llms.hasMarkdown || !isMarkdownRoute(info)) {
-      return { page: { ...page, path }, hasStaticMarkdown: false }
-    }
-    return {
-      page: { ...page, path: markdownPath(path) },
-      hasStaticMarkdown:
-        info.at(-1)?.markdown === true &&
-        !ROUTE_PARAMETER.test(matches.at(-1)?.pattern ?? '')
-    }
-  }
 
   // The build checks that the announcement matches the documents in llms-full.txt.
   function collectPages(): LlmsPage[] {
+    const router = applicationRouter ?? createPageMatcher(pageRoutes)
     const localized = [
       ...LLMS_USE_CASES,
       ...collectLlmsPages({ routes: pageRoutes, site: SITE })
-    ].map(page => localizePage(page))
+    ].map(page => localizePage({ page, router }))
     const pages = localized.map(({ page }) => page)
     return llms.hasLlmsFull &&
       LLMS_FULL_PAGE &&

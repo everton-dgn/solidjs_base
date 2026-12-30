@@ -8,6 +8,7 @@ import { hasI18n, I18N_SETTINGS } from '../has-i18n.ts'
 import { localeModule } from '../locale-module.ts'
 import type { publicationBuild } from '../publication/index.ts'
 import { seoModule } from '../seo-module.ts'
+import { ROUTE_TYPES_FILE } from './route-types.ts'
 import { staticOutput, staticBuildPlugin } from './static-output.ts'
 import { staticFilePaths } from './static-paths.ts'
 import type {
@@ -29,8 +30,7 @@ type PluginSetup = {
   mode: string
 }
 type IconsInput = { modules: PluginModules; options: SolidAppOptions }
-
-const ROUTE_TYPES = 'src/@types/routes.d.ts'
+type RoutesInput = IconsInput & { directory?: string }
 
 // The plugins are imported only when Vite really runs. vp lint, fmt, check,
 // staged and the editor tooling read the config without paying that cost or
@@ -58,8 +58,21 @@ async function readExtension({
 
 // Left out, the Solid plugin serves /__solid/diagnostics in development when
 // the application declares @solidjs/diagnostics.
-function diagnosticsOption({ diagnostics }: SolidAppOptions) {
-  return diagnostics === undefined ? {} : { diagnostics }
+function sharedSolidOptions({ diagnostics, solidPlugin }: SolidAppOptions) {
+  return {
+    ...solidPlugin,
+    ...(diagnostics === undefined ? {} : { diagnostics })
+  }
+}
+
+// The fixture routes of the e2e build get no types.
+function routesPlugin({ modules, options, directory }: RoutesInput) {
+  const { types = ROUTE_TYPES_FILE, ...routes } = options.routes ?? {}
+  return modules.fileRoutes({
+    ...routes,
+    ...(directory ? { dir: directory } : { types }),
+    httpMethods: true
+  })
 }
 
 async function i18nPlugins(options: SolidAppOptions): Promise<PluginOption[]> {
@@ -121,8 +134,9 @@ function iconsPlugin({ modules, options }: IconsInput) {
         path.resolve(options.root, folder)
       ])
     ),
-    customizeIcon: ({ attributes }) => {
-      attributes['aria-hidden'] = 'true'
+    customizeIcon: icon => {
+      icon.attributes['aria-hidden'] = 'true'
+      return options.customizeIcon?.(icon)
     }
   })
 }
@@ -168,12 +182,8 @@ function clientPlugins({
     ...(extension.plugins ?? []),
     ...i18n,
     iconsPlugin({ modules, options }),
-    modules.solid({ ssr: false, ...diagnosticsOption(options) }),
-    modules.fileRoutes(
-      e2eRoutes
-        ? { dir: e2eRoutes, httpMethods: true }
-        : { types: ROUTE_TYPES, httpMethods: true }
-    )
+    modules.solid({ ...sharedSolidOptions(options), ssr: false }),
+    routesPlugin({ modules, options, directory: e2eRoutes })
   ]
 }
 
@@ -234,18 +244,14 @@ async function serverPlugins({
     ...i18n,
     iconsPlugin({ modules, options }),
     modules.solid({
+      ...sharedSolidOptions(options),
       start: startMiddleware ? { middleware: startMiddleware } : {},
       ssr: true,
       serverFunctions: options.serverSetup
         ? { serverSetup: options.serverSetup }
-        : true,
-      ...diagnosticsOption(options)
+        : true
     }),
-    modules.fileRoutes(
-      e2eRoutes
-        ? { dir: e2eRoutes, httpMethods: true }
-        : { types: ROUTE_TYPES, httpMethods: true }
-    ),
+    routesPlugin({ modules, options, directory: e2eRoutes }),
     // The Vercel function runs the Node of engines.node. The SSR stays on
     // Node until Bun keeps the contracts of Response and of the failure log.
     nitro({
@@ -304,10 +310,10 @@ export function testPlugins({
       ...i18n,
       iconsPlugin({ modules, options }),
       modules.solid({
-        ...(options.ssr === false ? {} : { serverFunctions: true }),
-        ...diagnosticsOption(options)
+        ...sharedSolidOptions(options),
+        ...(options.ssr === false ? {} : { serverFunctions: true })
       }),
-      modules.fileRoutes({ types: ROUTE_TYPES, httpMethods: true })
+      routesPlugin({ modules, options })
     ]
   })
 }

@@ -3,7 +3,7 @@ import type { SeoSite } from '../types.ts'
 import type { LlmsRouterMetadata } from './router.d.ts'
 
 type LlmsMatch = MarkdownMatch & { info?: LlmsRouterMetadata }
-type LlmsRouter = { match: (url: string) => readonly LlmsMatch[] }
+export type LlmsRouter = { match: (url: string) => readonly LlmsMatch[] }
 
 export type LlmsSelection = {
   shouldInclude: boolean
@@ -21,7 +21,9 @@ export type LlmsPage = {
 
 export type LlmsOptions = {
   site: SeoSite
-  router: LlmsRouter
+  // Only for a router with routes or options of its own. Without it, the pages
+  // match against the route files.
+  router?: LlmsRouter
   notes?: readonly string[]
   pages?: readonly LlmsPage[]
   fullPage?: LlmsPage

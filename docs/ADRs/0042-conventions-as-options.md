@@ -44,8 +44,8 @@ The options were:
 - Each option is part of the public contract, so removing one is a breaking
   change.
 - Some combinations need care in the application. With
-  `routes.codeSplitting: false`, a route that reads the router while its module
-  loads closes an import cycle, which
+  `routes.codeSplitting: false`, a route file that reads the router while its
+  module loads finds it undefined, which
   [Application config](../../packages/solid-tooling/docs/app-config.md#options-of-the-plugins)
   describes.
 - An application with raw values in its CSS still has to move them to tokens

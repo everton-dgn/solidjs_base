@@ -164,6 +164,11 @@ describe('test filename policy', () => {
             options: [
               { subjects: { 'src/tests/pages/Checkout': ['Checkout'] } }
             ]
+          },
+          {
+            filename: 'src/__tests__/api.v1.1.node.test.ts',
+            code: '',
+            options: [{ subjects: { 'src/__tests__': ['api.v1', 'api.v1.1'] } }]
           }
         ],
         invalid: [

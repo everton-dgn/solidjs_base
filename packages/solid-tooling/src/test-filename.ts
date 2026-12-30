@@ -69,14 +69,16 @@ function expectedSubjects({ directory, subjects }: DeclaredQuery): string[] {
 }
 
 // Route folders such as llms.txt have a dot in the name; the whole subject is
-// taken out of the pattern before the qualifiers are read.
+// taken out of the pattern before the qualifiers are read. The longest name wins,
+// because api.v1 is also the start of a test of api.v1.1.
 function dottedSubject({
   expected,
   basename
 }: DottedSubjectOptions): string | undefined {
-  return expected.find(
-    name => name.includes('.') && basename.startsWith(`${name}.`)
-  )
+  return expected
+    .filter(name => name.includes('.') && basename.startsWith(`${name}.`))
+    .toSorted((a, b) => b.length - a.length)
+    .at(0)
 }
 
 function isPagesFolder(directory: string): boolean {

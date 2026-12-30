@@ -27,6 +27,8 @@ type KnipOptions = AppSettings & {
   entry?: string[]
   solidPluginImport?: SolidPluginImport
   packagedTestTools?: boolean
+  // The routes.extensions of defineSolidApp.
+  routeExtensions?: readonly string[]
 }
 
 type ConfigureKnip = () => Promise<KnipConfiguration>
@@ -36,7 +38,10 @@ type RouteDirectory = {
   isProduction: boolean
 }
 
-type RouteScan = RouteDirectory & { root: string }
+type RouteScan = RouteDirectory & {
+  root: string
+  extensions: readonly string[]
+}
 
 type ConventionScan = { root: string; patterns: string[] }
 
@@ -83,12 +88,12 @@ function routeSources(route: RouteManifestEntry): string[] {
 async function discoverRouteModules({
   root,
   directory,
-  isProduction
+  isProduction,
+  extensions
 }: RouteScan): Promise<string[]> {
   const router = new PageFileSystemRouter({
     dir: path.join(root, directory),
-    // The default list of the fileRoutes plugin.
-    extensions: DEFAULT_EXTENSIONS,
+    extensions: [...extensions],
     httpMethods: true
   })
   const routes = await router.getRoutes()
@@ -120,6 +125,7 @@ export function defineKnipConfig({
   entry = [],
   solidPluginImport = 'lazy',
   packagedTestTools = true,
+  routeExtensions = DEFAULT_EXTENSIONS,
   ignoreBinaries,
   ignoreDependencies,
   ignoreIssues = {},
@@ -135,7 +141,11 @@ export function defineKnipConfig({
         conventionEntries({ root, patterns }),
         Promise.all(
           ROUTE_DIRECTORIES.map(route =>
-            discoverRouteModules({ root, ...route })
+            discoverRouteModules({
+              root,
+              extensions: routeExtensions,
+              ...route
+            })
           )
         ),
         hasMatch({ root, pattern: TOOLING_PROJECT }),

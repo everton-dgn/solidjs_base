@@ -155,8 +155,8 @@ export default defineSolidApp({
   the lint and the formatter then ignore, or `false` to write none. Add the file
   to the `include` of `tsconfig.json` when it sits outside `src/`.
 - `extensions`: the extensions of the route files, without the dot. The e2e
-  fixtures and the static output use the same list. Knip keeps the default list
-  of the plugin.
+  fixtures and the static output use the same list. Pass it to Knip too, in the
+  [`routeExtensions`](knip-and-css.md#knip) of `defineKnipConfig`.
 - `codeSplitting`: `false` puts every page in the initial bundle.
 
 With `codeSplitting: false`, every route file loads with the module of the

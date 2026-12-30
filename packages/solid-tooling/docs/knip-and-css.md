@@ -91,16 +91,17 @@ The config turns on `treatConfigHintsAsErrors`, and Knip reports an entry or a
 project pattern without files as a configuration hint. So each default above
 enters only when the application has the file or the folder.
 
-| Option               | Default           | Use                                                            |
-| -------------------- | ----------------- | -------------------------------------------------------------- |
-| `root`               | required          | The application folder                                         |
-| `configFile`         | `tooling/knip.ts` | Path of the config file, relative to `root`                    |
-| `entry`              | none              | More entries, such as a public API that only test fixtures use |
-| `solidPluginImport`  | `'lazy'`          | `'static'` when `vite.config.ts` imports `solid()` statically  |
-| `ignoreBinaries`     | none              | Passed to Knip as is                                           |
-| `ignoreDependencies` | none              | Passed to Knip as is                                           |
-| `ignoreIssues`       | none              | Passed to Knip, merged with the entry for `configFile`         |
-| `exclude`            | none              | Issue types to leave out, such as `catalogReferences`          |
+| Option               | Default            | Use                                                                                                    |
+| -------------------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `root`               | required           | The application folder                                                                                 |
+| `configFile`         | `tooling/knip.ts`  | Path of the config file, relative to `root`                                                            |
+| `entry`              | none               | More entries, such as a public API that only test fixtures use                                         |
+| `solidPluginImport`  | `'lazy'`           | `'static'` when `vite.config.ts` imports `solid()` statically                                          |
+| `routeExtensions`    | list of the plugin | The [`routes.extensions`](app-config.md#options-of-the-plugins) of `defineSolidApp`, when it sets them |
+| `ignoreBinaries`     | none               | Passed to Knip as is                                                                                   |
+| `ignoreDependencies` | none               | Passed to Knip as is                                                                                   |
+| `ignoreIssues`       | none               | Passed to Knip, merged with the entry for `configFile`                                                 |
+| `exclude`            | none               | Issue types to leave out, such as `catalogReferences`                                                  |
 
 Knip adds the file given to `--config` to the entries in production mode, and
 `--strict` only accepts `dependencies` there, so it reports this package as an
